@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 02.11.2026, 01:20
+  ~  * Created by Vladimir Belov on 24.11.2026, 14:45
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 30.10.2026, 18:49
+  ~  * Last modified 24.11.2026, 12:10
   ~  */
   -->
 
@@ -354,7 +354,8 @@
 Не говори что нет времени. У тебя столько же часов в сутках, сколько было у Да Винчи
 Знать путь и пройти его — не одно и тоже (Матрица)
 Никогда ничего не объясняйте — вашим друзьям это не нужно, а враги все равно не поверят (Элберт Грин Хаббард)
-Не объясняй своих решений тем, кто не спрашивал. Живи — и результат объяснит всё сам"</item>
+Не объясняй своих решений тем, кто не спрашивал. Живи — и результат объяснит всё сам
+Лучший способ научиться — учить самому (Фрэнк Оппенгеймер)"</item>
     </string-array>
 
     <string-array name="facts2" translatable="false" tools:ignore="UnusedResources">
@@ -711,7 +712,8 @@ Use envy as a compass, not a cage
 Courage is resistance to fear, mastery of fear — not absence of fear (Mark Twain)
 Luck is what happens when preparation meets opportunity (Seneca)
 It’s like looking for a black cat in a dark room — especially when there’s no cat
-There's a difference between knowing the path and walking the path (Matrix)"</item>
+There's a difference between knowing the path and walking the path (Matrix)
+The best way to learn is to teach (Frank Oppenheimer)"</item>
     </string-array>
 
     <string-array name="facts4" translatable="false" tools:ignore="UnusedResources">
