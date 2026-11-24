@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 20.11.2026, 01:56
+ *  * Created by Vladimir Belov on 29.11.2026, 23:22
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 20.11.2026, 01:26
+ *  * Last modified 27.11.2026, 22:02
  *
  */
 package org.vovka.birthdaycountdown;
@@ -54,6 +54,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
 /**
  Класс WidgetMenuActivity отвечает за отображение контекстного меню
  для определенного события, на которое нажали на виджете. Он предоставляет различные действия,
@@ -261,8 +262,14 @@ public class WidgetMenuActivity extends Activity {
                 menuIcons.add(AppCompatResources.getDrawable(this, android.R.drawable.ic_menu_share));
                 menuActions.add(Constants.ContextMenu_ShareAsText);
 
+                if (eventsData.isFeatureEnabled(Constants.FEATURE_ADV_ACTIONS)) {
+                    menuItems.add(getString(R.string.menu_context_event_info));
+                    menuIcons.add(AppCompatResources.getDrawable(this, android.R.drawable.ic_menu_view));
+                    menuActions.add(Constants.ContextMenu_EventInfo);
+                }
+
             } else {
-                // ✅ Режим фактов
+                // Режим фактов
                 isFactMode = true;
                 recentFactsLocal = new ArrayList<>(eventsData.getRecentFacts());
                 if (eventsData.eventListFacts.isEmpty()) {
@@ -488,6 +495,10 @@ public class WidgetMenuActivity extends Activity {
                                 Constants.ContextMenu_PrevFact,
                                 1);
                     }
+                    return;
+
+                case Constants.ContextMenu_EventInfo:
+                    eventsData.showEventDetails(singleEventArray, this);
                     return;
             }
 

@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 06.11.2026, 10:12
+ *  * Created by Vladimir Belov on 29.11.2026, 23:22
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 06.11.2026, 10:06
+ *  * Last modified 27.11.2026, 20:37
  *
  */
 
@@ -14,7 +14,7 @@ buildscript {
     }
     dependencies {
         //https://developer.android.com/build/releases/gradle-plugin
-        classpath 'com.android.tools.build:gradle:9.5.1'
+        classpath 'com.android.tools.build:gradle:9.5.3'
     }
 }
 

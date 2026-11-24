@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 11.10.2026, 02:50
+ *  * Created by Vladimir Belov on 29.11.2026, 23:22
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 11.10.2026, 00:46
+ *  * Last modified 27.11.2026, 20:52
  *
  */
 
@@ -556,7 +556,7 @@ public class StringUtils {
         }
     }
 
-    /** Возвращает данные события в виде строки (разделитель: \n)
+    /** Возвращает данные события в пронумерованном виде в виде строки (разделитель: \n)
      * @param event Массив с данными события
      * @param res Ресурсы
      * @return Строка

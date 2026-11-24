@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 19.11.2026, 23:29
+ *  * Created by Vladimir Belov on 29.11.2026, 23:22
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 19.11.2026, 15:10
+ *  * Last modified 27.11.2026, 21:46
  *
  */
 
@@ -25,7 +25,6 @@ import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.Color;
-import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -83,7 +82,6 @@ import androidx.core.text.HtmlCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
-import androidx.core.widget.TextViewCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import org.vovka.birthdaycountdown.utils.AppDateUtils;
@@ -655,7 +653,7 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
 
             } else if (itemId == Constants.ContextMenu_EventInfo) {
 
-                showEventDetails();
+                eventsData.showEventDetails(selectedEvent, this);
                 return true;
 
             } else if (itemId == Constants.ContextMenu_AddToFavorites) {
@@ -846,74 +844,6 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
             ToastExpander.showDebugMsg(this, StringUtils.getMethodName(3) + ": " + e);
         }
         return false;
-    }
-
-    private void showEventDetails() {
-        try {
-
-            final String eventInfo = StringUtils.getEventDataAsString(selectedEvent, eventsData.getResources());
-            final String eventSubType = selectedEvent[ContactsEvents.Position_eventSubType];
-            int roundingFactor;
-            if (eventSubType.equals(Constants.EventType_Calendar) || eventSubType.equals(Constants.EventType_File)) {
-                roundingFactor = 1;
-            } else {
-                roundingFactor = eventsData.preferences_list_photostyle;
-            }
-
-            TextView customTitle = new TextView(this);
-            customTitle.setText(StringUtils.getFullName(selectedEvent, eventsData.preferences_name_format));
-            customTitle.setTextIsSelectable(true);
-            customTitle.setSingleLine(false);
-            customTitle.setEllipsize(null);
-            customTitle.setMaxLines(2);
-
-            TypedValue tv = new TypedValue();
-            this.getTheme().resolveAttribute(android.R.attr.textAppearanceLarge, tv, true);
-            TextViewCompat.setTextAppearance(customTitle, tv.resourceId);
-
-            int iconSizePx = (int) (48 * getResources().getDisplayMetrics().density);
-            Drawable icon = new BitmapDrawable(resources, ContactsEvents.getInstance().getEventPhoto(selectedEvent_str, true, false, false, roundingFactor));
-            icon.setBounds(0, 0, iconSizePx, iconSizePx);
-            customTitle.setCompoundDrawablesRelative(icon, null, null, null);
-            customTitle.setCompoundDrawablePadding((int) (16 * getResources().getDisplayMetrics().density));
-
-            int paddingPx = (int) (24 * getResources().getDisplayMetrics().density);
-            customTitle.setPadding(paddingPx, paddingPx, paddingPx, 0);
-
-            AlertDialog.Builder builder = new AlertDialog.Builder(this)
-                    .setCustomTitle(customTitle)
-                    .setMessage(eventInfo)
-                    .setPositiveButton(R.string.button_ok, (dialog, which) -> dialog.dismiss());
-            AlertDialog alertToShow = builder.create();
-
-            //Этот блок для того, чтобы границы выделения текста были с прозрачным фоном
-            Window window = alertToShow.getWindow();
-            Context themeContext = new ContextThemeWrapper(this, ContactsEvents.getInstance().preferences_theme.themeDialog);
-            int textColor = ImageUtils.resolveThemeColor(themeContext, android.R.attr.textColor);
-            if (window != null) {
-                int dialogBgColor = ImageUtils.resolveThemeColor(themeContext, android.R.attr.background);
-                if (dialogBgColor != 0) {
-                    window.setBackgroundDrawable(new ColorDrawable(dialogBgColor));
-                }
-            }
-
-            alertToShow.setOnShowListener(arg0 -> {
-                customTitle.setTextColor(textColor);
-                TextView messageView = alertToShow.findViewById(android.R.id.message);
-                if (messageView != null) {
-                    messageView.setTextColor(textColor);
-                    messageView.setTextIsSelectable(true);
-                }
-
-                alertToShow.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ta.getColor(R.styleable.Theme_dialogTextColor, 0));
-            });
-            alertToShow.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            alertToShow.show();
-
-        } catch (Exception e) {
-            Log.e(TAG, e.getMessage(), e);
-            ToastExpander.showDebugMsg(this, StringUtils.getMethodName(3) + ": " + e);
-        }
     }
 
     private void shareEventAsImage(ListView listView) {

@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 20.11.2026, 13:23
+ *  * Created by Vladimir Belov on 29.11.2026, 23:22
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 20.11.2026, 13:05
+ *  * Last modified 29.11.2026, 22:42
  *
  */
 
@@ -13,6 +13,7 @@ import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.accounts.AuthenticatorDescription;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -87,6 +88,7 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.core.graphics.drawable.IconCompat;
 import androidx.core.os.LocaleListCompat;
 import androidx.core.text.HtmlCompat;
+import androidx.core.widget.TextViewCompat;
 
 import org.vovka.birthdaycountdown.utils.AppDateUtils;
 import org.vovka.birthdaycountdown.utils.DeviceTools;
@@ -629,6 +631,8 @@ public class ContactsEvents {
      * Цвета дней
      */
     final HashMap<String, String> preferences_days_info = new HashMap<>();
+    /** Кэш: хэш источника -> тип хранилища */
+    private final Map<String, String> map_sourceStorage = new HashMap<>();
     Set<String> preferences_quiz_questions = new HashSet<>();
     Set<String> preferences_quiz_sources = new HashSet<>();
     String preferences_first_names_female_custom;
@@ -1028,12 +1032,14 @@ public class ContactsEvents {
 
     /** Событие дня календаря: оформленный текст + ключ события (пустой, если неизвестен) */
     public static class DayEvent {
-        public String text;                      //не final: текст ещё декорируется в попапе
+        public String text;
         @NonNull public final String eventKey;
+        @NonNull public final String sourceHash;
 
-        public DayEvent(String text, @NonNull String eventKey) {
+        public DayEvent(String text, @NonNull String eventKey, @NonNull String sourceHash) {
             this.text = text;
             this.eventKey = eventKey;
+            this.sourceHash = sourceHash;
         }
     }
 
@@ -1743,6 +1749,7 @@ public class ContactsEvents {
             ImageUtils.initIconPack(preferences_IconPackNumber, preferences_IconPackImages_M, preferences_IconPackImages_F);
             preferences_menustyle_compact = getPreferenceBoolean(preferences, context.getString(R.string.pref_MenuStyle_key), getResources().getBoolean(R.bool.pref_MenuStyle_default));
             preferences_days_info.clear();
+            map_sourceStorage.clear();
             preferences_days_info.putAll(getPreferenceStringSetAsMap(preferences, getResources().getString(R.string.pref_DaysInfo_key), Constants.STRING_EOT));
 
             //Список событий
@@ -8626,6 +8633,14 @@ public class ContactsEvents {
                 if (idKey != null && !fallback.containsKey(idKey)) fallback.put(idKey, event);
             }
 
+            //Недавно прошедшие события лежат отдельно
+            for (String event : eventListPrev) {
+                String[] a = event.split(Constants.STRING_EOT, -1);
+                if (a.length < Position_attrAmount) continue;
+                final String key = getEventKey(a);
+                if (eventKeys.contains(key) && !result.containsKey(key)) result.put(key, event);
+            }
+
             for (Map.Entry<String, String> entry : fallback.entrySet()) {
                 if (!result.containsKey(entry.getKey())) result.put(entry.getKey(), entry.getValue());
             }
@@ -8644,7 +8659,8 @@ public class ContactsEvents {
      @param dateNext   Дата события в формате dd.MM.yyyy
      */
     @NonNull
-    String makeDayEventInfo(@NonNull String eventKey, @NonNull String eventTitle, @NonNull String dateNext) {
+    String makeDayEventInfo(@NonNull String eventKey, @NonNull String eventTitle,
+                            @NonNull String dateNext, @NonNull String sourceHash) {
         TreeMap<Integer, String> data = new TreeMap<>();
         fillEmptyEventData(data);
         String id = eventKey;
@@ -8654,17 +8670,102 @@ public class ContactsEvents {
             id = eventKey.substring(0, ind);
             subType = eventKey.substring(ind + Constants.STRING_2HASH.length());
         }
+        final String storage = getStorageBySourceHash(sourceHash);
+        if (Constants.STRING_STORAGE_CALENDAR.equals(storage)) {
+            String real = loadCalendarEventById(id, dateNext);
+            if (real != null) return real;
+        }
+
         data.put(Position_personFullName, eventTitle);
         data.put(Position_personFullNameAlt, eventTitle);
         data.put(Position_eventCaption, resources.getString(R.string.event_type_holiday));
         data.put(Position_eventType, Constants.EventType_Holiday);
         data.put(Position_eventSubType, subType);
         data.put(Position_eventID, id);
-        data.put(Position_eventStorage, Constants.STRING_STORAGE_EMBEDDED); //чтобы не лезли "редактировать"/"открыть календарь"
+        data.put(Position_eventStorage, storage);
         data.put(Position_eventDateNextTime, dateNext);
         data.put(Position_eventIcon, getEventIconForType(Constants.EventType_Holiday));
         data.put(Position_eventEmoji, getEventEmojiForType(Constants.EventType_Holiday));
         return getEventData(data);
+    }
+
+    @NonNull
+    private String getStorageBySourceHash(@NonNull String sourceHash) {
+        String cached = map_sourceStorage.get(sourceHash);
+        if (cached != null) return cached;
+        String storage = Constants.STRING_STORAGE_EMBEDDED;
+        if (sourceHash.equals(StringUtils.getHash(Constants.eventSourceFavoritePrefix))) {
+            storage = Constants.STRING_STORAGE_CONTACTS;
+        } else if (sourceHash.equals(StringUtils.getHash(Constants.eventSourceLocalPrefix))) {
+            storage = Constants.EVENT_PREFIX_LOCAL_EVENT;
+        } else {
+            for (String calId : preferences_HolidayEvent_calendars) {
+                if (sourceHash.equals(StringUtils.getHash(Constants.eventSourceCalendarPrefix + calId))) {
+                    storage = Constants.STRING_STORAGE_CALENDAR;
+                    break;
+                }
+            }
+            if (Constants.STRING_STORAGE_EMBEDDED.equals(storage)) {
+                for (String file : preferences_HolidayEvent_files) {
+                    if (sourceHash.equals(StringUtils.getHash(Constants.eventSourceFilePrefix + file))) {
+                        storage = Constants.STRING_STORAGE_FILE;
+                        break;
+                    }
+                }
+            }
+        }
+        map_sourceStorage.put(sourceHash, storage);
+        return storage;
+    }
+
+    /** Догружает календарное событие по EVENT_ID, если его нет в общем списке */
+    @Nullable
+    private String loadCalendarEventById(@NonNull String eventId, @NonNull String dateNext) {
+        if (DeviceTools.checkNoCalendarAccess(context)) return null;
+        if (contentResolver == null) contentResolver = context.getContentResolver();
+        try (ColumnIndexCache cache = new ColumnIndexCache();
+             Cursor cursor = contentResolver.query(
+                     CalendarContract.Events.CONTENT_URI,
+                     new String[]{CalendarContract.Events.TITLE, CalendarContract.Events.DESCRIPTION,
+                             CalendarContract.Events.DTSTART, CalendarContract.Events.CALENDAR_ID},
+                     CalendarContract.Events._ID + " = " + eventId, null, null)) {
+            if (cursor == null || !cursor.moveToFirst()) return null;
+
+            final String title = StringUtils.getNotNullString(cursor.getString(cache.getColumnIndex(cursor, CalendarContract.Events.TITLE)));
+            final String calId = cursor.getString(cache.getColumnIndex(cursor, CalendarContract.Events.CALENDAR_ID));
+            final String description = StringUtils.getNotNullString(cursor.getString(cache.getColumnIndex(cursor, CalendarContract.Events.DESCRIPTION))).replace("\n", " ");
+            final Calendar dateFirst = AppDateUtils.getCalendarFromDate(new Date(StringUtils.parseToLong(
+                    cursor.getString(cache.getColumnIndex(cursor, CalendarContract.Events.DTSTART)))));
+
+            final Event event = createTypedEvent(Constants.Type_HolidayEvent, "");
+            TreeMap<Integer, String> data = new TreeMap<>();
+            fillEmptyEventData(data);
+            data.put(Position_personFullName, title);
+            data.put(Position_personFullNameAlt, title);
+            data.put(Position_eventCaption, event.caption);
+            data.put(Position_eventType, event.type);
+            data.put(Position_eventSubType, event.subType);
+            data.put(Position_eventIcon, event.icon);
+            data.put(Position_eventEmoji, event.emoji);
+            data.put(Position_eventID, eventId);
+            data.put(Position_eventStorage, Constants.STRING_STORAGE_CALENDAR);
+            data.put(Position_eventDescription, description);
+            data.put(Position_eventDateFirstTime, Objects.requireNonNull(sdf_DDMMYYYY.get()).format(dateFirst.getTime()));
+            data.put(Position_eventDateNextTime, dateNext);
+            data.put(Position_dates, Constants.EVENT_PREFIX_CALENDAR_EVENT + ": "
+                    + Objects.requireNonNull(sdf_java.get()).format(dateFirst.getTime()) + ": "
+                    + StringUtils.getHash(Constants.eventSourceCalendarPrefix + calId));
+            if (map_calendars.isEmpty())
+                AppDateUtils.fillCalendarList(context, map_calendars, map_calendars_colors);
+            final String calInfo = map_calendars.get(calId);
+            data.put(Position_eventSource, calInfo != null
+                    ? resources.getString(R.string.msg_calendar_info, StringUtils.getKeyParts(calInfo)[0])
+                    : resources.getString(R.string.event_type_calendar));
+            return getEventData(data);
+        } catch (Exception e) {
+            Log.e(TAG, e.getMessage(), e);
+            return null;
+        }
     }
 
     void snoozeNotification(@NonNull String notifyData, String[] notifyDetails, String[] notifyActions, int snoozeHours, Date wakeDateTime) {
@@ -10684,7 +10785,7 @@ public class ContactsEvents {
                             eventKey = entry.substring(ind + Constants.STRING_ETX.length());
                         }
                         dayEvents.add(new DayEvent(Constants.FONT_COLOR_DOT_START + colorRGB
-                                + Constants.FONT_COLOR_DOT_END + text, eventKey));
+                                + Constants.FONT_COLOR_DOT_END + text, eventKey, packId));
                     }
                 }
             }
@@ -12674,5 +12775,77 @@ public class ContactsEvents {
      */
     boolean hasWidgetTemplates(@NonNull String widgetType) {
         return !getWidgetTemplates(widgetType).isEmpty();
+    }
+
+    /** Показывает диалог с информацией о событии
+     * @param singleEventArray Массив данных о событии
+     */
+    void showEventDetails(@NonNull String[] singleEventArray, Activity activity) {
+        try (TypedArray ta = activity.getTheme().obtainStyledAttributes(R.styleable.Theme)) {
+
+            final String eventInfo = StringUtils.getEventDataAsString(singleEventArray, getResources());
+            final String eventAsString = TextUtils.join(Constants.STRING_EOT, singleEventArray);
+            final String eventSubType = singleEventArray[ContactsEvents.Position_eventSubType];
+            int roundingFactor;
+            if (eventSubType.equals(Constants.EventType_Calendar) || eventSubType.equals(Constants.EventType_File)) {
+                roundingFactor = 1;
+            } else {
+                roundingFactor = preferences_list_photostyle;
+            }
+
+            TextView customTitle = new TextView(activity);
+            customTitle.setText(StringUtils.getFullName(singleEventArray, preferences_name_format));
+            customTitle.setTextIsSelectable(true);
+            customTitle.setSingleLine(false);
+            customTitle.setEllipsize(null);
+            customTitle.setMaxLines(2);
+
+            TypedValue tv = new TypedValue();
+            activity.getTheme().resolveAttribute(android.R.attr.textAppearanceLarge, tv, true);
+            TextViewCompat.setTextAppearance(customTitle, tv.resourceId);
+
+            int iconSizePx = (int) (48 * getResources().getDisplayMetrics().density);
+            Drawable icon = new BitmapDrawable(resources, ContactsEvents.getInstance().getEventPhoto(eventAsString, true, false, false, roundingFactor));
+            icon.setBounds(0, 0, iconSizePx, iconSizePx);
+            customTitle.setCompoundDrawablesRelative(icon, null, null, null);
+            customTitle.setCompoundDrawablePadding((int) (16 * getResources().getDisplayMetrics().density));
+
+            int paddingPx = (int) (24 * getResources().getDisplayMetrics().density);
+            customTitle.setPadding(paddingPx, paddingPx, paddingPx, 0);
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(activity)
+                    .setCustomTitle(customTitle)
+                    .setMessage(eventInfo)
+                    .setPositiveButton(R.string.button_ok, (dialog, which) -> dialog.dismiss());
+            AlertDialog alertToShow = builder.create();
+            int buttonColor = ta.getColor(R.styleable.Theme_dialogTextColor, 0);
+
+            //Этот блок для того, чтобы границы выделения текста были с прозрачным фоном
+            Window window = alertToShow.getWindow();
+            Context themeContext = new ContextThemeWrapper(activity, ContactsEvents.getInstance().preferences_theme.themeDialog);
+            int textColor = ImageUtils.resolveThemeColor(themeContext, android.R.attr.textColor);
+            if (window != null) {
+                int dialogBgColor = ImageUtils.resolveThemeColor(themeContext, android.R.attr.background);
+                if (dialogBgColor != 0) {
+                    window.setBackgroundDrawable(new ColorDrawable(dialogBgColor));
+                }
+            }
+
+            alertToShow.setOnShowListener(arg0 -> {
+                customTitle.setTextColor(textColor);
+                TextView messageView = alertToShow.findViewById(android.R.id.message);
+                if (messageView != null) {
+                    messageView.setTextColor(textColor);
+                    messageView.setTextIsSelectable(true);
+                }
+                alertToShow.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(buttonColor);
+            });
+            alertToShow.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            alertToShow.show();
+
+        } catch (Exception e) {
+            Log.e(TAG, e.getMessage(), e);
+            ToastExpander.showDebugMsg(activity, StringUtils.getMethodName(3) + ": " + e);
+        }
     }
 }

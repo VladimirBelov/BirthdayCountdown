@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 20.11.2026, 13:23
+ *  * Created by Vladimir Belov on 29.11.2026, 23:22
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 20.11.2026, 13:20
+ *  * Last modified 29.11.2026, 22:35
  *
  */
 package org.vovka.birthdaycountdown;
@@ -596,7 +596,8 @@ public class WidgetCalendarPopup extends Activity {
 
                 String raw = resolved.get(dayEvent.eventKey);
                 if (raw == null && StringUtils.hasContent(dayEvent.eventKey)) {
-                    raw = eventsData.makeDayEventInfo(dayEvent.eventKey, toPlainTitle(dayEvent.text), dateNext);
+                    raw = eventsData.makeDayEventInfo(dayEvent.eventKey, toPlainTitle(dayEvent.text),
+                            dateNext, dayEvent.sourceHash);
                 }
                 dayEvents.add(new EventRow(raw, dayEvent.text));
             }
