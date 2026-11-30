@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 19.11.2026, 23:29
+ *  * Created by Vladimir Belov on 30.11.2026, 18:40
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 19.11.2026, 22:26
+ *  * Last modified 30.11.2026, 15:51
  *
  */
 package org.vovka.birthdaycountdown;
@@ -1253,7 +1253,7 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
             ListView listView = dialogEventsList.getListView();
             listView.setItemsCanFocus(false);
             listView.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
-            // 👇 Создаем InsetDrawable с отступами по бокам (5% с каждой стороны = 90% ширина)
+            // Создаем InsetDrawable с отступами по бокам (5% с каждой стороны = 90% ширина)
             int dividerHeight = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1, getResources().getDisplayMetrics());
             int insetWidth = (int) (getResources().getDisplayMetrics().widthPixels * 0.05); // 5% с каждой стороны
             Drawable divider = new InsetDrawable(

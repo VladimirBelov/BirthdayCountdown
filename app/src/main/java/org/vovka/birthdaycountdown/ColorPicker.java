@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 02.10.2026, 13:13
+ *  * Created by Vladimir Belov on 30.11.2026, 18:40
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 02.10.2026, 13:02
+ *  * Last modified 30.11.2026, 18:36
  *
  */
 package org.vovka.birthdaycountdown;
@@ -175,7 +175,7 @@ class ColorPicker extends FrameLayout implements View.OnClickListener {
     public void onClick(View v) {
         try {
             // Вызов без слушателя, если кликнули просто по view (например, в настройках)
-            selectColor(0, 0, mEnableCustomColors, null, null);
+            selectColor(Integer.MIN_VALUE, Integer.MIN_VALUE, mEnableCustomColors, null, null);
         } catch (Exception e) {
             Log.e(TAG, e.getMessage(), e);
             ToastExpander.showDebugMsg(getContext(), StringUtils.getMethodName(3) + ": " + e);
@@ -183,7 +183,7 @@ class ColorPicker extends FrameLayout implements View.OnClickListener {
     }
 
     /**
-     * Выбор цвета
+     * Выбор цвета. Если initValue и defaultValue = Integer.MIN_VALUE, то это вызов без слушателя (например, кликнули по view в настройках виджета)
      *
      * @param initValue          Начальное значение
      * @param defaultValue       Значение по-умолчанию
@@ -197,15 +197,12 @@ class ColorPicker extends FrameLayout implements View.OnClickListener {
             View rootView = View.inflate(new ContextThemeWrapper(context, eventsData.preferences_theme.themeMain), R.layout.dialog_colors, null);
 
             mAdapter = new ColorGridAdapter();
-            if (initValue != 0) {
+
+            if (initValue != Integer.MIN_VALUE && defaultValue != Integer.MIN_VALUE) {
                 mAdapter.setSelectedColor(initValue);
-            } else if (defaultValue != 0) {
-                mAdapter.setSelectedColor(defaultValue);
+                mDefaultValue = defaultValue;
             } else {
                 mAdapter.setSelectedColor(mValue);
-            }
-            if (defaultValue != 0) {
-                mDefaultValue = defaultValue;
             }
             mEnableCustomColors = enableCustomColors;
 

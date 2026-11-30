@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 29.11.2026, 23:22
+ *  * Created by Vladimir Belov on 30.11.2026, 18:40
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 29.11.2026, 22:35
+ *  * Last modified 30.11.2026, 15:49
  *
  */
 package org.vovka.birthdaycountdown;
@@ -105,12 +105,20 @@ public class WidgetCalendarPopup extends Activity {
     private static class EventRow {
         @Nullable final String rawEvent;
         @NonNull String displayHtml;
+        /** Заголовок для меню: без цветной точки, если она была прозрачной */
+        @NonNull final String menuTitleHtml;
         @Nullable Bitmap photo = null;
         boolean photoLoaded = false;
 
         EventRow(@Nullable String rawEvent, @NonNull String displayHtml) {
             this.rawEvent = rawEvent;
             this.displayHtml = displayHtml;
+            String title = displayHtml;
+            final int indDotEnd = title.indexOf(Constants.FONT_COLOR_DOT_END);
+            if (indDotEnd > -1 && title.startsWith(Constants.FONT_COLOR_DOT_START + Constants.TRANSPARENT)) {
+                title = title.substring(indDotEnd + Constants.FONT_COLOR_DOT_END.length());
+            }
+            this.menuTitleHtml = title;
         }
     }
 
@@ -339,7 +347,7 @@ public class WidgetCalendarPopup extends Activity {
             Intent menuIntent = new Intent(this, WidgetMenuActivity.class);
             menuIntent.setAction(Constants.ACTION_MENU);
             menuIntent.putExtra(Constants.EXTRA_CLICKED_EVENT, row.rawEvent);
-            menuIntent.putExtra(Constants.EXTRA_CLICKED_TEXT, row.displayHtml);
+            menuIntent.putExtra(Constants.EXTRA_CLICKED_TEXT, row.menuTitleHtml);
             menuIntent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
             try {
                 startActivityForResult(menuIntent, REQ_EVENT_MENU);
@@ -629,7 +637,7 @@ public class WidgetCalendarPopup extends Activity {
         return plain;
     }
 
-    /** Подставляет цвет фона темы вместо заглушки "transparent" (без TypedArray.close() — он только с API 31) */
+    /** Подставляет цвет фона темы вместо заглушки "transparent" */
     @NonNull
     private String replaceTransparent(@NonNull String html) {
         if (!html.contains(Constants.TRANSPARENT)) return html;
