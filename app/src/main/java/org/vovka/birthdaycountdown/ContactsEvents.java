@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 16:17
+ *  * Created by Vladimir Belov on 01.12.2026, 22:55
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 09:08
+ *  * Last modified 01.12.2026, 22:55
  *
  */
 
@@ -7525,14 +7525,14 @@ public class ContactsEvents {
                     Thread.sleep(widgetID == 0 ? 2000 : 300);
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
-                    Log.i(TAG, "update#" + seq + " DROP during sleep");
+                    //Log.i(TAG, "update#" + seq + " DROP during sleep");
                     return;
                 }
                 if (Thread.currentThread().isInterrupted()) {
-                    Log.i(TAG, "update#" + seq + " DROP after sleep");
+                    //Log.i(TAG, "update#" + seq + " DROP after sleep");
                     return;
                 }
-                Log.i(TAG, "update#" + seq + " RUN id=" + widgetID);
+                //Log.i(TAG, "update#" + seq + " RUN id=" + widgetID);
 
                 statTimeUpdateWidgets = 0;
                 statActiveWidgets = 0;

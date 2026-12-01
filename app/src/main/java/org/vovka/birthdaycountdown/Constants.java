@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 16.11.2026, 08:50
+ *  * Created by Vladimir Belov on 01.12.2026, 22:55
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 15.11.2026, 20:06
+ *  * Last modified 01.12.2026, 22:55
  *
  */
 
@@ -283,7 +283,6 @@ public final class Constants {
     static final int WIDGET_CALENDAR_DAY_OF_WEEK_TINT = (int) (255 * 0.5);
     static final int TIME_SPEED_LOAD_CRITICAL = 700;
     static final int TIME_FORCE_UPDATE = 30000;
-    static final int TIME_WIDGET_UPDATE_COOLDOWN = 5000;
     static final int TIME_NOTIFY_COOLDOWN = 30000;
     public static final int PREV_EVENTS_MAX_DAYS = 14;
     static final int RECENT_FACTS_MAX = 10;
