@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 04.11.2026, 16:44
+ *  * Created by Vladimir Belov on 01.12.2026, 16:17
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 04.11.2026, 11:31
+ *  * Last modified 01.12.2026, 15:55
  *
  */
 
@@ -215,7 +215,12 @@ public class WidgetPhotoList extends AppWidgetProvider {
 
             //Запуск обновления
             appWidgetManager.updateAppWidget(appWidgetId, views);
-            appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list);
+            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                // На API 36+ updateAppWidget сам заставляет систему перечитать коллекцию,
+                // а notifyAppWidgetViewDataChanged даёт второй полный пуш элементов
+                // (двойная работа + двойной учёт памяти в лимите Android 15+).
+                appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list);
+            }
 
         } catch (Exception e) {
             Log.e(TAG, e.getMessage(), e);

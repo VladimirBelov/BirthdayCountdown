@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 02.10.2026, 13:13
+ *  * Created by Vladimir Belov on 01.12.2026, 16:17
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 02.10.2026, 13:01
+ *  * Last modified 30.11.2026, 23:53
  *
  */
 
@@ -90,6 +90,8 @@ public class ImageUtils {
 
     //https://stackoverflow.com/questions/21633637/rounded-corners-android-image-buttons
     public static Bitmap toRoundCorner(@NonNull Bitmap bitmap, int pixelsX, int pixelsY) {
+        if (pixelsX <= 0 && pixelsY <= 0) return bitmap;
+
         Bitmap output = Bitmap.createBitmap(bitmap.getWidth(), bitmap.getHeight(), Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(output);
         final int color = 0xff424242;

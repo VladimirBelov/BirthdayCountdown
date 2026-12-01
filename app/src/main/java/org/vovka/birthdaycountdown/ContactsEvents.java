@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 29.11.2026, 23:22
+ *  * Created by Vladimir Belov on 01.12.2026, 16:17
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 29.11.2026, 22:42
+ *  * Last modified 01.12.2026, 09:08
  *
  */
 
@@ -910,6 +910,7 @@ public class ContactsEvents {
                 return t;
             });
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private static final java.util.concurrent.atomic.AtomicInteger updateSeq = new java.util.concurrent.atomic.AtomicInteger();
 
     private ContactsEvents() {
     }
@@ -1718,7 +1719,7 @@ public class ContactsEvents {
     }
 
     @NonNull
-    Resources getResources() {
+    public Resources getResources() {
         return resources;
     }
 
@@ -7496,12 +7497,13 @@ public class ContactsEvents {
 
     void updateWidgets(int widgetID, StringBuilder log) {
 
-        //https://stackoverflow.com/questions/21300924/difference-between-executors-newfixedthreadpool1-and-executors-newsinglethread
+        final int seq = updateSeq.incrementAndGet();
+        if (preferences_debug_on)
+            Log.i(TAG, "update#" + seq + " SUBMIT id=" + widgetID + " from=" + StringUtils.getMethodName(3));
 
-        // Отменяем предыдущую задачу, если она еще выполняется
         if (pendingUpdateTask != null && !pendingUpdateTask.isDone()) {
-            pendingUpdateTask.cancel(true); // true - позволяет прервать выполняющийся поток
-            Log.d(TAG, "Предыдущая задача отменена");
+            pendingUpdateTask.cancel(true);
+            Log.i(TAG, "update#" + seq + " CANCELLED previous");   // было Log.d — поднимаем до I
         }
 
         if (context == null) return;
@@ -7509,31 +7511,28 @@ public class ContactsEvents {
         try {
             // Создаем новую задачу
             Runnable updateTask = () -> {
-                // Проверяем, была ли задача отменена перед началом работы
                 if (Thread.currentThread().isInterrupted()) {
-                    Log.d(TAG, "Задача была прервана до старта");
+                    Log.i(TAG, "update#" + seq + " DROP before start");
                     return;
                 }
 
                 ContactsEvents.getInstance().initLanguage(context);
                 int[] ids;
 
-                if (widgetID == 0) {
-                    try {
-                        // Используем Thread.sleep внутри задачи
-                        Thread.sleep(2000);
-                    } catch (InterruptedException e) {
-                        // Восстанавливаем флаг прерывания и выходим
-                        Thread.currentThread().interrupt();
-                        Log.d(TAG, "Сон задачи был прерван");
-                        return;
-                    }
-                    // Проверяем снова после сна
-                    if (Thread.currentThread().isInterrupted()) {
-                        Log.d(TAG, "Задача была прервана после сна");
-                        return;
-                    }
+                // Дебаунс: серия вызовов при старте/сохранении настроек должна
+                // схлопнуться в один. Следующий submit отменит эту задачу по interrupt.
+                try {
+                    Thread.sleep(widgetID == 0 ? 2000 : 300);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    Log.i(TAG, "update#" + seq + " DROP during sleep");
+                    return;
                 }
+                if (Thread.currentThread().isInterrupted()) {
+                    Log.i(TAG, "update#" + seq + " DROP after sleep");
+                    return;
+                }
+                Log.i(TAG, "update#" + seq + " RUN id=" + widgetID);
 
                 statTimeUpdateWidgets = 0;
                 statActiveWidgets = 0;

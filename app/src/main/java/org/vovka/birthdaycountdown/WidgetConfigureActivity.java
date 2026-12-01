@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 19.11.2026, 23:29
+ *  * Created by Vladimir Belov on 01.12.2026, 16:17
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 19.11.2026, 22:26
+ *  * Last modified 01.12.2026, 15:05
  *
  */
 
@@ -53,8 +53,10 @@ import androidx.core.view.WindowInsetsControllerCompat;
 import org.vovka.birthdaycountdown.utils.AppDateUtils;
 import org.vovka.birthdaycountdown.utils.DeviceTools;
 import org.vovka.birthdaycountdown.utils.ImageUtils;
+import org.vovka.birthdaycountdown.utils.PhotoParams;
 import org.vovka.birthdaycountdown.utils.StringUtils;
 import org.vovka.birthdaycountdown.utils.UiTools;
+import org.vovka.birthdaycountdown.utils.WidgetPhotoBudget;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -115,6 +117,7 @@ public class WidgetConfigureActivity extends AppCompatActivity {
     Spinner spinnerScopeDays;
     Spinner spinnerScopeEvents;
     TextView listEventSources;
+    TextView tvPhotoHint;
     private Menu menuOptions;
     private boolean isSpinnerInEditMode = false;
     @Nullable
@@ -237,7 +240,7 @@ public class WidgetConfigureActivity extends AppCompatActivity {
                 buttonOk.setOnClickListener(v -> buttonOkOnClick());
             }
 
-            // ===== 1. ИНИЦИАЛИЗАЦИЯ ДАННЫХ ДЛЯ СПИННЕРОВ =====
+            // Инициализация данных для спиннеров
 
             //Типы событий
             eventTypesIDs = new ArrayList<>(Arrays.asList(getResources().getStringArray(R.array.pref_List_EventTypes_values)));
@@ -272,7 +275,9 @@ public class WidgetConfigureActivity extends AppCompatActivity {
 
             isListWidget = Constants.WIDGET_TYPE_LIST.equals(widgetType) || Constants.WIDGET_TYPE_PHOTO_LIST.equals(widgetType);
 
-            // ===== 2. ИНИЦИАЛИЗАЦИЯ ЭЛЕМЕНТОВ UI (адаптеры, слушатели) =====
+            // Инициализация элементов UI (адаптеры, слушатели)
+
+            tvPhotoHint = findViewById(R.id.hintFontMagnifyPhoto);
 
             //Стартовый номер (спиннер уже в layout, адаптер из XML)
             //Масштабирование
@@ -301,6 +306,7 @@ public class WidgetConfigureActivity extends AppCompatActivity {
                             seekFontMagnifyPhoto.getProgress() == 0 ? getString(R.string.widget_config_magnify_auto) :
                                     getString(R.string.pref_List_FontMagnify_progress, String.valueOf(minValueSeekOffset + seekFontMagnifyPhoto.getProgress()))
                     );
+                    updatePhotoCountHint();
                 }
                 @Override public void onStartTrackingTouch(SeekBar seekBar) {}
                 @Override public void onStopTrackingTouch(SeekBar seekBar) {}
@@ -356,6 +362,14 @@ public class WidgetConfigureActivity extends AppCompatActivity {
             List<String> spinnerScopeDaysItems = new ArrayList<>(Arrays.asList(getString(R.string.widget_config_scope_days_items).split(",", -1)));
             ArrayAdapter<String> spinnerScopeDaysAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, spinnerScopeDaysItems);
             spinnerScopeDays.setAdapter(spinnerScopeDaysAdapter);
+            spinnerScopeDays.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                @Override
+                public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                    updatePhotoCountHint();
+                }
+                @Override
+                public void onNothingSelected(AdapterView<?> parent) {}
+            });
 
             Spinner spinnerLayout = findViewById(R.id.spinnerLayout);
             if (Constants.WIDGET_TYPE_5X1.equals(widgetType) || Constants.WIDGET_TYPE_4X1.equals(widgetType)
@@ -417,6 +431,10 @@ public class WidgetConfigureActivity extends AppCompatActivity {
                 spinnerEventInfo.setZeroSelectedIndex(0);
                 spinnerEventInfo.setItems(this.eventInfoValues);
             }
+            // Пересчёт подсказки при любом изменении выбора деталей:
+            //  - режим диалога: onClick по чекбоксу
+            //  - режим фрагмента: setSelectedFromList() из menu_ok
+            spinnerEventInfo.setOnItemSelectedListener(selected -> updatePhotoCountHint());
 
             //Источники событий
             eventSources.loadEventSources(widgetType);
@@ -436,10 +454,7 @@ public class WidgetConfigureActivity extends AppCompatActivity {
                 } catch (ActivityNotFoundException e) { /**/ }
             });
 
-            // ===== 3. ЗАПОЛНЕНИЕ UI ИЗ СОХРАНЁННЫХ НАСТРОЕК ВИДЖЕТА =====
             populateUIFromWidgetPref();
-
-            // ===== 4. ОБНОВЛЕНИЕ ВИДИМОСТИ =====
             updateVisibility();
 
             // Подписываемся на изменения стека фрагментов
@@ -745,6 +760,8 @@ public class WidgetConfigureActivity extends AppCompatActivity {
             if (isNewPinnedWidget) {
                 findViewById(R.id.button_cancel).setVisibility(View.GONE);
             }
+
+            updatePhotoCountHint();
 
         } catch (final Exception e) {
             Log.e(TAG, e.getMessage(), e);
@@ -1791,4 +1808,159 @@ public class WidgetConfigureActivity extends AppCompatActivity {
         if (itemLoad != null) itemLoad.setVisible(isNormalMode && eventsData.hasWidgetTemplates(widgetType));
     }
 
+    /**
+     * Обновляет подсказку под слайдером размера фото.
+     * Показывает, будут ли фото уменьшены из-за лимита памяти,
+     * или сколько событий помещается при текущем размере.
+     * Скрывается, если в spinnerEventInfo выключено "Фото".
+     */
+    private void updatePhotoCountHint() {
+        try {
+            if (tvPhotoHint == null || widgetId == 0) return;
+
+            // 1. Проверяем, включено ли отображение фото в деталях события
+            boolean showPhotos = false;
+            if (isListWidget) {
+                String photoId = getString(R.string.pref_EventInfo_Photo_ID);
+                if (spinnerEventInfo != null) {
+                    for (String selected : spinnerEventInfo.getSelectedStrings()) {
+                        int idx = eventInfoValues.indexOf(selected);
+                        if (idx >= 0 && photoId.equals(eventInfoIDs.get(idx))) {
+                            showPhotos = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // Фото выключены — скрываем подсказку
+            if (!showPhotos) {
+                tvPhotoHint.setVisibility(View.GONE);
+                return;
+            }
+
+            // 2. Получаем ширину виджета из AppWidgetManager
+            int widgetWidth = 0;
+            try {
+                Bundle options = AppWidgetManager.getInstance(this).getAppWidgetOptions(widgetId);
+                if (options != null) {
+                    widgetWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+                }
+            } catch (Exception ignored) { /**/ }
+
+            // 3. Считаем количество событий, которое будет показано
+            int eventCount = computeCurrentEventCount();
+            if (eventCount <= 0) {
+                tvPhotoHint.setText(R.string.msg_no_events);
+                tvPhotoHint.setVisibility(View.VISIBLE);
+                return;
+            }
+
+            // 4. Формируем минимальный widgetPref для расчёта
+            //    [1] = magnifyParams ("textFactor+photoFactor")
+            //    [6] = photoStyle (для roundingFactor)
+            List<String> tempWidgetPref = buildTempWidgetPrefForPhotoCalc();
+
+            // 5. Рассчитываем параметры фото через общий метод
+            PhotoParams params = WidgetPhotoBudget.calcPhotoParams(
+                    this,
+                    tempWidgetPref,
+                    widgetWidth,
+                    eventCount,
+                    true,                    // showPhotos (мы уже проверили выше)
+                    widgetType,
+                    widgetId,
+                    false                    // без логов в UI
+            );
+
+            // 6. Формируем текст подсказки
+            if (!params.showPhotos || params.sidePx == 0) {
+                // Фото не помещаются в бюджет даже минимально
+                tvPhotoHint.setText(R.string.widget_hint_photo_disabled);
+                tvPhotoHint.setVisibility(View.VISIBLE);
+            } else if (params.isConstrainedByBudget()) {
+                // Фото будут уменьшены из-за бюджета
+                int desiredPercent = Math.round((float) (params.desiredPx * 100) / calcBaseSideForHint(widgetWidth));
+                int effectivePercent = params.getEffectivePercent();
+                tvPhotoHint.setText(getString(R.string.widget_hint_photo_shrink,
+                        eventCount, desiredPercent, effectivePercent));
+                tvPhotoHint.setVisibility(View.VISIBLE);
+            } else {
+                // Всё помещается
+                int fitsAtSize = (int) (params.budgetBytes / (4L * (long) params.desiredPx * params.desiredPx));
+                tvPhotoHint.setText(getString(R.string.widget_hint_photo_ok, fitsAtSize));
+                tvPhotoHint.setVisibility(View.VISIBLE);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "updatePhotoCountHint: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Вычисляет базовый размер фото (без resizeFactor) для текущей ширины виджета.
+     * Дублирует логику из WidgetPhotoBudget для отображения "желаемого" процента.
+     */
+    private int calcBaseSideForHint(int widgetWidth) {
+        float density = getResources().getDisplayMetrics().density;
+        int base = widgetWidth > 0
+                ? (int) (widgetWidth * density * 1.2f / 6)
+                : (int) (getResources().getDisplayMetrics().widthPixels * 1.2f / 7);
+        return Math.max(1, base);
+    }
+
+    /**
+     * Формирует временный список widgetPref с нужными для расчёта фото полями:
+     *  [1] = "textMagnify+photoMagnify"
+     *  [6] = photoStyle (индекс)
+     * Остальные позиции заполнены пустыми строками.
+     */
+    private List<String> buildTempWidgetPrefForPhotoCalc() {
+        List<String> temp = new ArrayList<>();
+        // Заполняем пустыми до позиции 7 (индексы 0..6)
+        for (int i = 0; i < 7; i++) temp.add("");
+
+        // Позиция 1: magnifyParams ("textFactor+photoFactor")
+        int textValue = seekFontMagnifyText.getProgress()
+                + (seekFontMagnifyText.getProgress() != 0 ? minValueSeekOffset : 0);
+        int photoValue = seekFontMagnifyPhoto.getProgress()
+                + (seekFontMagnifyPhoto.getProgress() != 0 ? minValueSeekOffset : 0);
+        temp.set(1, String.format(Locale.US, "%.2f+%.2f", textValue / 100.0, photoValue / 100.0));
+
+        // Позиция 6: photoStyle (индекс для roundingFactor)
+        if (spinnerPhotoStyle != null) {
+            temp.set(6, String.valueOf(spinnerPhotoStyle.getSelectedItemPosition()));
+        }
+        return temp;
+    }
+
+    /**
+     * Возвращает максимальное количество событий для расчёта бюджета фото.
+     * Использует лимит из настроек или общее количество событий.
+     */
+    private int computeCurrentEventCount() {
+        try {
+            // Получаем лимит по количеству событий из спиннера
+            int maxEvents = 0;
+            if (spinnerScopeEvents != null && spinnerScopeEvents.getSelectedItemPosition() > 0) {
+                try {
+                    maxEvents = Integer.parseInt(spinnerScopeEvents.getSelectedItem().toString());
+                } catch (NumberFormatException ignored) { /**/ }
+            }
+
+            // Если лимит установлен - используем его (это верхняя граница)
+            if (maxEvents > 0) {
+                return maxEvents;
+            }
+
+            // Если лимит не установлен (0 = "все") - берём общее количество событий
+            if (eventsData.isEmptyEventList()) {
+                return 0;
+            }
+            return eventsData.getEventList().size();
+
+        } catch (Exception e) {
+            Log.e(TAG, "computeCurrentEventCount: " + e.getMessage(), e);
+            return 0;
+        }
+    }
 }

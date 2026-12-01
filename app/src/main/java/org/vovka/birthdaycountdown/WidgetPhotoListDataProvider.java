@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 04.11.2026, 16:44
+ *  * Created by Vladimir Belov on 01.12.2026, 16:17
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 04.11.2026, 11:31
+ *  * Last modified 01.12.2026, 16:04
  *
  */
 
@@ -18,6 +18,8 @@ import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import android.util.SparseArray;
+import android.util.SparseIntArray;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -28,7 +30,9 @@ import androidx.core.text.HtmlCompat;
 
 import org.vovka.birthdaycountdown.utils.AppDateUtils;
 import org.vovka.birthdaycountdown.utils.ImageUtils;
+import org.vovka.birthdaycountdown.utils.PhotoParams;
 import org.vovka.birthdaycountdown.utils.StringUtils;
+import org.vovka.birthdaycountdown.utils.WidgetPhotoBudget;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -59,7 +63,21 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
     private List<String> widgetPref_eventInfo = new ArrayList<>();
     int widgetPref_onClick = 0;
     ContactsEvents eventsData;
-    long lastUpdated = 0;
+    private long lastFreshCheckMs = 0;
+
+    /** Параметры фото (рассчитываются через WidgetPhotoBudget) */
+    private PhotoParams photoParams;
+
+    // Учёт памяти фото
+    private final SparseIntArray photoBytesAtPos = new SparseIntArray();
+    private final SparseArray<Bitmap> photoCache = new SparseArray<>();
+    private long photoUsedBytes = 0; // бюджетный счётчик, по позициям: photoUsedBytes - prevBytes + bytes
+    private String lastPrefSignature = "";
+    private int viewCallCount = 0;
+    private long viewBytesTotal = 0; // сырой счётчик отданных байт за все вызовы, диагностика
+    private int cacheHit = 0, cacheMiss = 0;
+    private long lastDataVersion = 0;
+    private String widgetTypeCached = null;
 
     public WidgetPhotoListDataProvider(Context context, Intent intent) {
         this.context = context;
@@ -67,25 +85,16 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
     }
 
     @Override
-    public void onCreate() {}
-
-    @Override
-    public void onDataSetChanged() {
-        initData();
-    }
-
-    @Override
-    public void onDestroy() {}
-
-    @Override
-    public int getCount() {
-        return eventListView.size();
-    }
-
-    @Override
     public RemoteViews getViewAt(int position) {
 
+        ensureFreshThrottled();
         RemoteViews views = new RemoteViews(this.context.getPackageName(), R.layout.widgetlist_photo_item);
+
+        // Сброс фото. Иначе при исключении ниже хост покажет битмап предыдущего элемента.
+        views.setImageViewBitmap(R.id.eventPhoto, null);
+        views.setViewVisibility(R.id.eventPhoto, View.GONE);
+
+        if (eventsData == null || widgetPref == null || localizedResources == null) return views;
 
         try {
 
@@ -313,34 +322,41 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
                 views.setTextColor(R.id.eventDetails, eventsData.preferences_widgets_color_default);
 
                 //Фото
-                views.setImageViewBitmap(R.id.eventPhoto, null);
-                views.setViewVisibility(R.id.eventPhoto, View.GONE);
-                Bitmap photo = null;
-                if (widgetPref_eventInfo.isEmpty() ? eventsData.preferences_widgets_event_info.contains(localizedResources.getString(R.string.pref_EventInfo_Photo_ID))
-                        : widgetPref_eventInfo.contains(localizedResources.getString(R.string.pref_EventInfo_Photo_ID))) {
-                    int roundingFactor = ImageUtils.getRoundingFactor(widgetPref);
-                    photo = eventsData.getEventPhoto(eventInfo, true, true, false, roundingFactor);
-                }
-                if (photo != null) {
-                    int outWidth;
-                    if (widgetWidth > 0) {
-                        outWidth = (int) ((widgetWidth * floatDensity * 1.2) / 6);
+                if (photoParams != null && photoParams.showPhotos && photoParams.sidePx > 0) {
+                    Bitmap small = photoCache.get(position);
+                    final boolean hit = small != null && !small.isRecycled() && small.getWidth() == photoParams.sidePx;
+
+                    if (hit) {
+                        cacheHit++;
                     } else {
-                        DisplayMetrics displayMetrics = localizedResources.getDisplayMetrics();
-                        outWidth = (int) (displayMetrics.widthPixels * 1.2 / 7);
+                        cacheMiss++;
+                        Bitmap photo = eventsData.getEventPhoto(eventInfo, true, true, false, photoParams.roundingFactor);
+                        if (photo != null && photo.getWidth() > 0 && photo.getHeight() > 0) {
+                            final int w = photoParams.sidePx;
+                            final int h = Math.max(1, Math.round(photoParams.sidePx * (float) photo.getHeight() / photo.getWidth()));
+                            small = Bitmap.createScaledBitmap(photo, w, h, true);
+                            photoCache.put(position, small);
+                        }
                     }
 
-                    int inWidth = photo.getWidth();
-                    int inHeight = photo.getHeight();
-                    double resizeFactor = ImageUtils.getSizeForWidgetElement(widgetPref, 2, 1, 1);
-                    if (inHeight > 0 && inWidth > 0) {
-                        int outHeight = inHeight * outWidth / inWidth;
+                    if (small != null) {
+                        final int bytes = small.getAllocationByteCount();
+                        viewCallCount++;
+                        viewBytesTotal += bytes;
 
-                        if (outHeight > 0 && outWidth > 0) {
-                            Bitmap photo_small = Bitmap.createScaledBitmap(photo, (int) (outWidth * resizeFactor), (int) (outHeight * resizeFactor), true);
-                            views.setImageViewBitmap(R.id.eventPhoto, photo_small);
+                        final int prevBytes = photoBytesAtPos.get(position, 0);
+                        if (photoUsedBytes - prevBytes + bytes <= photoParams.budgetBytes) {
+                            photoUsedBytes = photoUsedBytes - prevBytes + bytes;
+                            photoBytesAtPos.put(position, bytes);
+                            views.setImageViewBitmap(R.id.eventPhoto, small);
                             views.setViewVisibility(R.id.eventPhoto, View.VISIBLE);
                         }
+
+                        if (eventsData.preferences_debug_on)
+                            Log.i(TAG, "view#" + viewCallCount + " pos=" + position
+                                    + " side=" + photoParams.sidePx + " bytes=" + bytes
+                                    + " sum=" + viewBytesTotal + " uniq=" + photoBytesAtPos.size()
+                                    + (hit ? " HIT" : " MISS") + " h=" + cacheHit + " m=" + cacheMiss);
                     }
                 }
             }
@@ -372,34 +388,10 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
 
     }
 
-    @Nullable
-    @Override
-    public RemoteViews getLoadingView() {
-        return null;
-    }
-
-    @Override
-    public int getViewTypeCount() {
-        return 1;
-    }
-
-    @Override
-    public long getItemId(int position) {
-        return position;
-    }
-
-    @Override
-    public boolean hasStableIds() {
-        return true;
-    }
-
     private void initData() {
-
         try {
-
             if (widgetID == AppWidgetManager.INVALID_APPWIDGET_ID) return;
-            if (System.currentTimeMillis() - lastUpdated < Constants.TIME_WIDGET_UPDATE_COOLDOWN) return;
-            lastUpdated = System.currentTimeMillis();
+            final long t0 = System.currentTimeMillis();
 
             eventsData = ContactsEvents.getInstance();
             eventsData.initLanguage(context);
@@ -410,89 +402,224 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
             DisplayMetrics displayMetrics = localizedResources.getDisplayMetrics();
             this.floatDensity = displayMetrics.density;
 
-            //Получаем данные
             final AppWidgetProviderInfo appWidgetInfo = AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetID);
             if (appWidgetInfo == null) return;
             String widgetType = appWidgetInfo.provider.getShortClassName().substring(1);
+            widgetTypeCached = widgetType;
+
             widgetPref = eventsData.getWidgetPreference(widgetID, widgetType);
 
-            if (eventsData.isEmptyEventList() || System.currentTimeMillis() - eventsData.statLastComputeDates > Constants.TIME_FORCE_UPDATE + eventsData.statTimeComputeDates) {
-                eventsData.getEvents();
-            }
             widgetPref_eventInfo = new ArrayList<>();
             if (widgetPref.size() > 4 && !widgetPref.get(4).isEmpty()) {
                 widgetPref_eventInfo = Arrays.asList(widgetPref.get(4).split(Constants.REGEX_PLUS));
             }
 
             widgetPref_onClick = eventsData.preferences_widgets_on_click_action;
-            //Если = Constants.STRING_1, значит используем общие настройки
             if (widgetPref.size() > 12 && !widgetPref.get(12).isEmpty() && !widgetPref.get(12).equals("1")) {
                 try {
                     widgetPref_onClick = Integer.parseInt(widgetPref.get(12));
                 } catch (NumberFormatException ignored) { /**/ }
             }
 
-            eventListView.clear();
-            List<String> filteredEventList = eventsData.getFilteredEventList(eventsData.getEventList(), widgetPref);
+            final String prefSignature = TextUtils.join(",", widgetPref);
+            final boolean prefsChanged = !prefSignature.equals(lastPrefSignature);
+            final boolean dataEmpty = eventsData.isEmptyEventList();
+            final boolean dataStale = System.currentTimeMillis() - eventsData.statLastComputeDates
+                    > Constants.TIME_FORCE_UPDATE + eventsData.statTimeComputeDates;
+            final boolean dataChanged = eventsData.statLastComputeDates != lastDataVersion;
+            final boolean needReload = prefsChanged || eventListView.isEmpty() || dataChanged;
 
-            //Ограничения объёма
-            int maxEvents = 50;
-            int maxDays = 0;
-            String prefScope = "";
-            if (widgetPref.size() > 8) prefScope = widgetPref.get(8);
+            final long t1 = System.currentTimeMillis();
+            boolean didGetEvents = false;
 
-            if (StringUtils.hasContent(prefScope)) {
-                Matcher matchScopes = Pattern.compile(Constants.REGEX_EVENTS_SCOPE).matcher(prefScope);
-                if (matchScopes.find()) {
-                    final String scopeEvents = matchScopes.group(1);
-                    if (scopeEvents != null) {
-                        List<String> scopeEventsItems = new ArrayList<>(Arrays.asList(localizedResources.getString(R.string.widget_config_scope_events_items).split(",", -1)));
-                        if (!scopeEvents.equals("0") && scopeEventsItems.contains(scopeEvents)) {
-                            try {
-                                maxEvents = Integer.parseInt(scopeEvents);
-                            } catch (NumberFormatException e) { /**/ }
-                        }
-                    }
-                    final String scopeDays = matchScopes.group(2);
-                    if (scopeDays != null) {
-                        List<String> scopeDaysItems = new ArrayList<>(Arrays.asList(localizedResources.getString(R.string.widget_config_scope_days_items).split(",", -1)));
-                        if (!scopeDays.equals("0") && scopeDaysItems.contains(scopeDays)) {
-                            try {
-                                maxDays = Integer.parseInt(scopeDays);
-                            } catch (NumberFormatException e) { /**/ }
-                        }
-                    }
+            if (needReload) {
+                if (dataEmpty) {
+                    eventsData.getEvents();
+                    didGetEvents = true;
+                } else if (dataStale && !prefsChanged) {
+                    eventsData.getEvents();
+                    didGetEvents = true;
                 }
+
+                lastDataVersion = eventsData.statLastComputeDates;
+                lastPrefSignature = prefSignature;
+                photoCache.clear();
+
+                rebuildEventList();
+
+                // getEventsAsync при смене настроек НЕ запускаем: он даёт ещё один
+                // полный пуш коллекции в систему + полный ре-декод всех фото.
+                // Свежесть данных обеспечивает плановый будильник обновления виджетов.
             }
 
-            if (maxEvents == 0 && maxDays == 0) {
-                eventListView.addAll(filteredEventList);
-            } else {
-                Date currentDay = eventsData.getToday().getTime();
-                for (int i = 0, filteredEventListSize = filteredEventList.size(); i < filteredEventListSize; i++) {
-                    if (maxEvents > 0 && i >= maxEvents) break;
-                    String event = filteredEventList.get(i);
-                    if (maxDays > 0) {
-                        String[] singleEventArray = event.split(Constants.STRING_EOT, -1);
-                        Date eventDate = null;
-                        try {
-                            eventDate = Objects.requireNonNull(ContactsEvents.sdf_DDMMYYYY.get()).parse(singleEventArray[ContactsEvents.Position_eventDateNextTime]);
-                        } catch (Exception e) { /**/ }
+            final long t2 = System.currentTimeMillis();
 
-                        if (eventDate != null) {
-                            long countDays = AppDateUtils.countDaysDiff(currentDay, eventDate);
-                            if (countDays + 1 > maxDays) break;
-                        }
-                    }
-                    eventListView.add(event);
-                }
-            }
+            // Сброс учёта и расчёт размера фото — ВСЕГДА, вне кулдауна
+            photoBytesAtPos.clear();
+            photoUsedBytes = 0;
+            viewCallCount = 0;
+            viewBytesTotal = 0;
+            cacheHit = 0;
+            cacheMiss = 0;
+            calcPhotoParams();
 
+            if (eventsData.preferences_debug_on)
+                Log.i(TAG, "initData ms: prefs=" + (t1 - t0) + " data=" + (t2 - t1)
+                        + " total=" + (System.currentTimeMillis() - t0)
+                        + " needReload=" + needReload + " getEvents=" + didGetEvents
+                        + " events=" + eventsData.getEventList().size());
 
         } catch (Exception e) {
             Log.e(TAG, e.getMessage(), e);
             ToastExpander.showDebugMsg(context, StringUtils.getMethodName(3) + ": " + e);
         }
-
     }
+
+    /** Построение eventListView по текущим widgetPref */
+    private void rebuildEventList() {
+        eventListView.clear();
+        List<String> filteredEventList = eventsData.getFilteredEventList(eventsData.getEventList(), widgetPref);
+
+        //Ограничения объёма
+        int maxEvents = 50;
+        int maxDays = 0;
+        String prefScope = "";
+        if (widgetPref.size() > 8) prefScope = widgetPref.get(8);
+
+        if (StringUtils.hasContent(prefScope)) {
+            Matcher matchScopes = Pattern.compile(Constants.REGEX_EVENTS_SCOPE).matcher(prefScope);
+            if (matchScopes.find()) {
+                // В настройке хранится "0" (= «Все») или само число.
+                // Сверка со списком элементов спиннера не нужна: regex гарантирует цифры,
+                // а наборы элементов у спискового и фото-виджета разные.
+                final String scopeEvents = matchScopes.group(1);
+                if (scopeEvents != null) {
+                    try {
+                        maxEvents = Math.max(0, Integer.parseInt(scopeEvents));
+                    } catch (NumberFormatException ignored) { /**/ }
+                }
+                final String scopeDays = matchScopes.group(2);
+                if (scopeDays != null) {
+                    try {
+                        maxDays = Math.max(0, Integer.parseInt(scopeDays));
+                    } catch (NumberFormatException ignored) { /**/ }
+                }
+            }
+        }
+
+        if (maxEvents == 0 && maxDays == 0) {
+            eventListView.addAll(filteredEventList);
+        } else {
+            Date currentDay = eventsData.getToday().getTime();
+            for (int i = 0, filteredEventListSize = filteredEventList.size(); i < filteredEventListSize; i++) {
+                if (maxEvents > 0 && i >= maxEvents) break;
+                String event = filteredEventList.get(i);
+                if (maxDays > 0) {
+                    String[] singleEventArray = event.split(Constants.STRING_EOT, -1);
+                    Date eventDate = null;
+                    try {
+                        eventDate = Objects.requireNonNull(ContactsEvents.sdf_DDMMYYYY.get()).parse(singleEventArray[ContactsEvents.Position_eventDateNextTime]);
+                    } catch (Exception e) { /**/ }
+
+                    if (eventDate != null) {
+                        long countDays = AppDateUtils.countDaysDiff(currentDay, eventDate);
+                        if (countDays + 1 > maxDays) break;
+                    }
+                }
+                eventListView.add(event);
+            }
+        }
+    }
+
+    private void calcPhotoParams() {
+        boolean showPhotos = widgetPref_eventInfo.isEmpty()
+                ? eventsData.preferences_widgets_event_info.contains(
+                localizedResources.getString(R.string.pref_EventInfo_Photo_ID))
+                : widgetPref_eventInfo.contains(
+                localizedResources.getString(R.string.pref_EventInfo_Photo_ID));
+
+        String widgetType = null;
+        try {
+            AppWidgetProviderInfo info = AppWidgetManager.getInstance(context)
+                    .getAppWidgetInfo(widgetID);
+            if (info != null) {
+                widgetType = info.provider.getShortClassName().substring(1);
+            }
+        } catch (Exception ignored) {}
+
+        photoParams = WidgetPhotoBudget.calcPhotoParams(
+                context,
+                widgetPref,
+                widgetWidth,
+                eventListView.size(),
+                showPhotos,
+                widgetType,
+                widgetID,
+                eventsData.preferences_debug_on
+        );
+    }
+
+    @Override
+    public void onCreate() {}
+
+    @Override
+    public void onDataSetChanged() { initData(); }
+
+    @Override
+    public void onDestroy() {
+        // Очищаем кэш при уничтожении
+        for (int i = 0; i < photoCache.size(); i++) {
+            Bitmap bmp = photoCache.valueAt(i);
+            if (bmp != null && !bmp.isRecycled()) {
+                bmp.recycle();
+            }
+        }
+        photoCache.clear();
+        photoBytesAtPos.clear();
+    }
+
+    /** Дешёвая проверка: не устарели ли настройки виджета. Вызывается до отрисовки. */
+    private void ensureFresh() {
+        try {
+            if (widgetID == AppWidgetManager.INVALID_APPWIDGET_ID) return;
+            if (eventsData == null || widgetTypeCached == null || widgetPref == null) {
+                initData();
+                return;
+            }
+            final String sig = TextUtils.join(",", eventsData.getWidgetPreference(widgetID, widgetTypeCached));
+            if (!sig.equals(lastPrefSignature)
+                    || eventsData.statLastComputeDates != lastDataVersion) {
+                initData();
+            }
+        } catch (Exception e) {
+            Log.e(TAG, e.getMessage(), e);
+        }
+    }
+
+    /** ensureFresh() с троттлингом: можно вызывать из getViewAt без заметных затрат */
+    private void ensureFreshThrottled() {
+        final long now = System.currentTimeMillis();
+        if (now - lastFreshCheckMs < 500) return;
+        lastFreshCheckMs = now;
+        ensureFresh();
+    }
+
+    @Override
+    public int getCount() {
+        ensureFresh();
+        return eventListView.size();
+    }
+
+    @Nullable
+    @Override
+    public RemoteViews getLoadingView() { return null; }
+
+    @Override
+    public int getViewTypeCount() { return 1; }
+
+    @Override
+    public long getItemId(int position) { return position; }
+
+    @Override
+    public boolean hasStableIds() { return true; }
 }

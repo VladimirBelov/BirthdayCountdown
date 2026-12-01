@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 04.11.2026, 16:44
+ *  * Created by Vladimir Belov on 01.12.2026, 16:17
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 04.11.2026, 11:31
+ *  * Last modified 30.11.2026, 21:57
  *
  */
 
@@ -87,22 +87,6 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
     public WidgetListDataProvider(Context context, Intent intent) {
         this.context = context;
         widgetID = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID);
-    }
-
-    @Override
-    public void onCreate() {}
-
-    @Override
-    public void onDataSetChanged() {
-        initData();
-    }
-
-    @Override
-    public void onDestroy() {}
-
-    @Override
-    public int getCount() {
-        return eventListView.size();
     }
 
     private void initData() {
@@ -277,6 +261,7 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
 
         try {
 
+            if (eventsData == null || widgetPref == null || localizedResources == null) return views;
             if (eventListView.size() < position + 1) return views;
 
             //Информация о событии
@@ -683,25 +668,29 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
         return detailsList;
     }
 
+    @Override
+    public void onCreate() {}
+
+    @Override
+    public void onDataSetChanged() { initData(); }
+
+    @Override
+    public void onDestroy() {}
+
+    @Override
+    public int getCount() { return eventListView.size(); }
+
     @Nullable
     @Override
-    public RemoteViews getLoadingView() {
-        return null;
-    }
+    public RemoteViews getLoadingView() { return null; }
 
     @Override
-    public int getViewTypeCount() {
-        return 1;
-    }
+    public int getViewTypeCount() { return 1; }
 
     @Override
-    public long getItemId(int position) {
-        return position;
-    }
+    public long getItemId(int position) { return position; }
 
     @Override
-    public boolean hasStableIds() {
-        return true;
-    }
+    public boolean hasStableIds() { return true; }
 
 }

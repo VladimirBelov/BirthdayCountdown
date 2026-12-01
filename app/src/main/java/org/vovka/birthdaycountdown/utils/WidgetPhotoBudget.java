@@ -1,0 +1,121 @@
+/*
+ * *
+ *  * Created by Vladimir Belov on 01.12.2026, 16:17
+ *  * Copyright (c) 2018 - 2026. All rights reserved.
+ *  * Last modified 01.12.2026, 09:28
+ *
+ */
+
+package org.vovka.birthdaycountdown.utils;
+
+import android.content.Context;
+import android.util.DisplayMetrics;
+import android.util.Log;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import java.util.List;
+
+/**
+ * Утилиты для расчёта параметров фото виджетов.
+ */
+public class WidgetPhotoBudget {
+    private static final String TAG = "WidgetPhotoBudget";
+
+    /** Минимальный порог размера фото, ниже которого фото отключаются */
+    private static final int MIN_PHOTO_SIDE_PX = 24;
+
+    /** Максимальный размер фото (пиксели) */
+    private static final int MAX_PHOTO_SIDE_PX = 300;
+
+    /**
+     * Рассчитывает параметры фото для виджета.
+     *
+     * @param context         Контекст для доступа к ресурсам
+     * @param widgetPref      Настройки виджета (список строк)
+     * @param widgetWidth     Ширина виджета (dp), 0 если неизвестна
+     * @param eventCount      Количество событий для отображения
+     * @param showPhotos      Показывать ли фото (из настроек инфо)
+     * @param widgetType      Тип виджета (для логирования)
+     * @param appWidgetId     ID виджета (для логирования)
+     * @param debugOn         Включено ли логирование
+     * @return Результат расчёта параметров
+     */
+    @NonNull
+    public static PhotoParams calcPhotoParams(
+            @NonNull Context context,
+            @NonNull List<String> widgetPref,
+            int widgetWidth,
+            int eventCount,
+            boolean showPhotos,
+            @Nullable String widgetType,
+            int appWidgetId,
+            boolean debugOn) {
+
+        int roundingFactor = ImageUtils.getRoundingFactor(widgetPref);
+
+        // Если фото отключены — сразу возвращаем пустой результат
+        if (!showPhotos || eventCount == 0) {
+            return new PhotoParams(0, roundingFactor, false, 0, 0, 0, eventCount);
+        }
+
+        DisplayMetrics dm = context.getResources().getDisplayMetrics();
+
+        // Реальный лимит сервера ~26.8 МБ, используем половину для безопасности
+        final int sw = Math.min(dm.widthPixels, dm.heightPixels);
+        final int sh = Math.max(dm.widthPixels, dm.heightPixels);
+        long budgetBytes = Math.max(1024L * 1024, Math.min(10L * 1024 * 1024, (6L * sw * sh) / 2));
+
+        // Базовый размер фото
+        float density = dm.density;
+        final int base = widgetWidth > 0
+                ? (int) (widgetWidth * density * 1.2 / 6)
+                : (int) (dm.widthPixels * 1.2 / 7);
+
+        // Множитель размера из настроек
+        double resizeFactor = ImageUtils.getSizeForWidgetElement(widgetPref, 2, 1, 1);
+        if (resizeFactor <= 0) resizeFactor = 1;
+        resizeFactor = Math.max(0.5, Math.min(resizeFactor, 2.0));
+
+        final int desiredPx = (int) Math.round(base * resizeFactor);
+        final int planned = Math.max(1, eventCount);
+        final int maxByBudgetPx = (int) Math.floor(Math.sqrt((double) (budgetBytes / planned) / 4));
+
+        int sidePx = Math.min(Math.min(desiredPx, maxByBudgetPx), MAX_PHOTO_SIDE_PX);
+
+        // Порог: ниже MIN_PHOTO_SIDE_PX отключаем фото
+        if (sidePx < MIN_PHOTO_SIDE_PX) sidePx = 0;
+
+        if (debugOn) {
+            Log.i(TAG, "photo: widget=" + (widgetType != null ? widgetType : "?") + "#" + appWidgetId
+                    + " desired=" + desiredPx + " side=" + sidePx
+                    + " items=" + eventCount + " budget=" + budgetBytes
+                    + " width=" + widgetWidth);
+        }
+
+        return new PhotoParams(sidePx, roundingFactor, true, budgetBytes, desiredPx, maxByBudgetPx, eventCount);
+    }
+
+    /**
+     * Рассчитывает базовый размер фото (без учёта бюджета) для заданной ширины виджета.
+     * Используется для отображения подсказок в UI.
+     */
+    public static int calcBaseSidePx(@NonNull Context context, int widgetWidth) {
+        DisplayMetrics dm = context.getResources().getDisplayMetrics();
+        float density = dm.density;
+        return widgetWidth > 0
+                ? (int) (widgetWidth * density * 1.2 / 6)
+                : (int) (dm.widthPixels * 1.2 / 7);
+    }
+
+    /**
+     * Рассчитывает бюджет памяти для фото.
+     */
+    public static long calcBudgetBytes(@NonNull Context context) {
+        DisplayMetrics dm = context.getResources().getDisplayMetrics();
+        final int sw = Math.min(dm.widthPixels, dm.heightPixels);
+        final int sh = Math.max(dm.widthPixels, dm.heightPixels);
+        return Math.max(1024L * 1024, Math.min(10L * 1024 * 1024, (6L * sw * sh) / 2));
+    }
+}

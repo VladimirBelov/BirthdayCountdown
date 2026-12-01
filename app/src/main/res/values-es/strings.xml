@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 02.11.2026, 21:16
+  ~  * Created by Vladimir Belov on 01.12.2026, 16:17
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 02.11.2026, 21:12
+  ~  * Last modified 01.12.2026, 11:21
   ~  */
   -->
 
@@ -947,6 +947,9 @@
     <string name="widget_config_magnify_text_caption">Texto</string>
     <string name="widget_config_magnify_photo_caption">Foto</string>
     <string name="widget_config_magnify_auto">Automáticamente</string>
+    <string name="widget_hint_photo_disabled">Las fotos no caben en el límite de memoria</string>
+    <string name="widget_hint_photo_shrink">Para %1$d eventos, las fotos serán ~%3$d%% en lugar de %2$d%%</string>
+    <string name="widget_hint_photo_ok">Con este tamaño caben hasta %1$d eventos</string>
 
     <string name="widget_config_photostyle_label">Estilo de fotos</string>
     <string name="widget_config_photostyle_description">Estilo de fotos de contacto</string>
