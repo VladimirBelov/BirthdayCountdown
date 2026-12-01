@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 16:17
+ *  * Created by Vladimir Belov on 01.12.2026, 22:49
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 30.11.2026, 21:57
+ *  * Last modified 01.12.2026, 22:42
  *
  */
 
@@ -15,8 +15,10 @@ import android.content.Intent;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.os.Bundle;
-import android.util.DisplayMetrics;
+import android.text.TextUtils;
 import android.util.Log;
+import android.util.SparseArray;
+import android.util.SparseIntArray;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
@@ -28,7 +30,9 @@ import androidx.core.text.HtmlCompat;
 
 import org.vovka.birthdaycountdown.utils.AppDateUtils;
 import org.vovka.birthdaycountdown.utils.ImageUtils;
+import org.vovka.birthdaycountdown.utils.PhotoParams;
 import org.vovka.birthdaycountdown.utils.StringUtils;
+import org.vovka.birthdaycountdown.utils.WidgetPhotoBudget;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -74,7 +78,6 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
     private Resources localizedResources;
     private final int widgetID;
     private int widgetWidth;
-    private float floatDensity;
     private List<String> widgetPref;
     private List<String> widgetPref_eventInfo = new ArrayList<>();
     private int widgetPref_onClick = 0;
@@ -82,7 +85,15 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
     private ContactsEvents eventsData;
     /** Подсвечивать цветом события всю строку */
     private boolean colorizeEntireRow = false;
-    private long lastUpdated = 0;
+    /** Параметры фото строк (рассчитываются через WidgetPhotoBudget) */
+    private PhotoParams photoParams;
+    private final SparseArray<Bitmap> photoCache = new SparseArray<>();
+    private final SparseIntArray photoBytesAtPos = new SparseIntArray();
+    private long photoUsedBytes = 0;
+    private String lastPrefSignature = "";
+    private long lastDataVersion = 0;
+    private String widgetTypeCached = null;
+    private long lastFreshCheckMs = 0;
 
     public WidgetListDataProvider(Context context, Intent intent) {
         this.context = context;
@@ -90,12 +101,8 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
     }
 
     private void initData() {
-
         try {
-
             if (widgetID == AppWidgetManager.INVALID_APPWIDGET_ID) return;
-            if (System.currentTimeMillis() - lastUpdated < Constants.TIME_WIDGET_UPDATE_COOLDOWN) return;
-            lastUpdated = System.currentTimeMillis();
 
             eventsData = ContactsEvents.getInstance();
             eventsData.initLanguage(context);
@@ -103,127 +110,159 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
 
             Bundle options = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetID);
             this.widgetWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
-            DisplayMetrics displayMetrics = localizedResources.getDisplayMetrics();
-            this.floatDensity = displayMetrics.density;
 
-            //Получаем данные
             final AppWidgetProviderInfo appWidgetInfo = AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetID);
             if (appWidgetInfo == null) return;
             String widgetType = appWidgetInfo.provider.getShortClassName().substring(1);
+            widgetTypeCached = widgetType;
             widgetPref = eventsData.getWidgetPreference(widgetID, widgetType);
 
-            if (eventsData.isEmptyEventList() || System.currentTimeMillis() - eventsData.statLastComputeDates > Constants.TIME_FORCE_UPDATE + eventsData.statTimeComputeDates) {
-                eventsData.getEvents();
-            }
-
+            widgetPref_eventInfo = new ArrayList<>();
             if (widgetPref.size() > 4 && !widgetPref.get(4).isEmpty()) {
                 widgetPref_eventInfo = Arrays.asList(widgetPref.get(4).split(Constants.REGEX_PLUS));
             }
-
             widgetPref_onClick = eventsData.preferences_widgets_on_click_action;
-            //Если = Constants.STRING_1, значит используем общие настройки
             if (widgetPref.size() > 12 && !widgetPref.get(12).isEmpty() && !widgetPref.get(12).equals("1")) {
                 try {
                     widgetPref_onClick = Integer.parseInt(widgetPref.get(12));
                 } catch (NumberFormatException ignored) { /**/ }
             }
 
-            eventListView.clear();
-            List<String> filteredEventList = eventsData.getFilteredEventList(eventsData.getEventList(), widgetPref);
+            final String prefSignature = TextUtils.join(",", widgetPref);
+            final boolean prefsChanged = !prefSignature.equals(lastPrefSignature);
+            final boolean dataEmpty = eventsData.isEmptyEventList();
+            final boolean dataStale = System.currentTimeMillis() - eventsData.statLastComputeDates
+                    > Constants.TIME_FORCE_UPDATE + eventsData.statTimeComputeDates;
+            final boolean dataChanged = eventsData.statLastComputeDates != lastDataVersion;
+            final boolean needReload = prefsChanged || eventListView.isEmpty() || dataChanged;
 
-            //Ограничения объёма
-            int maxEvents = 100;
-            int maxDays = 0;
-            int maxFacts = 0;
-            String prefScope = "";
-            if (widgetPref.size() > 8) prefScope = widgetPref.get(8);
-
-            if (StringUtils.hasContent(prefScope)) {
-                Matcher matchScopes = Pattern.compile(Constants.REGEX_EVENTS_SCOPE_RAND).matcher(prefScope);
-                boolean found = matchScopes.find();
-                if (!found) {
-                    matchScopes = Pattern.compile(Constants.REGEX_EVENTS_SCOPE).matcher(prefScope).reset();
-                    found = matchScopes.find();
+            if (needReload) {
+                if (dataEmpty) {
+                    eventsData.getEvents();
+                } else if (dataStale && !prefsChanged) {
+                    eventsData.getEvents();
                 }
-                if (found) {
-                    final String scopeEvents = matchScopes.group(1);
-                    if (scopeEvents != null) {
-                        List<String> scopeEventsItems = new ArrayList<>(Arrays.asList(localizedResources.getString(R.string.widget_config_scope_events_items).split(",", -1)));
-                        if (!scopeEvents.equals("0") && scopeEventsItems.contains(scopeEvents)) {
-                            try {
-                                maxEvents = Integer.parseInt(scopeEvents);
-                            } catch (NumberFormatException e) { /**/ }
-                        }
-                    }
-                    final String scopeDays = matchScopes.group(2);
-                    if (scopeDays != null) {
-                        List<String> scopeDaysItems = new ArrayList<>(Arrays.asList(localizedResources.getString(R.string.widget_config_scope_days_items).split(",", -1)));
-                        if (!scopeDays.equals("0") && scopeDaysItems.contains(scopeDays)) {
-                            try {
-                                maxDays = Integer.parseInt(scopeDays);
-                            } catch (NumberFormatException e) { /**/ }
-                        }
-                    }
-                    try {
-                        final String scopeFacts = matchScopes.group(3);
-                        if (scopeFacts != null) {
-                            maxFacts = Integer.parseInt(scopeFacts);
-                        }
-                    } catch (IndexOutOfBoundsException ignored) { /**/ }
-                }
+                lastDataVersion = eventsData.statLastComputeDates;
+                lastPrefSignature = prefSignature;
+                photoCache.clear();
+                rebuildEventList();
             }
 
-            List<String> eventsPrefList = new ArrayList<>();
-            if (widgetPref.size() > 3 && !widgetPref.get(3).isEmpty()) {
-                eventsPrefList = Arrays.asList(widgetPref.get(3).split(Constants.REGEX_PLUS));
-            }
-            if (maxFacts > 0 && eventsPrefList.contains(localizedResources.getString(R.string.pref_EventTypes_Facts))) {
-                List<String> sourcesPrefList = new ArrayList<>();
-                if (widgetPref.size() > 10 && !widgetPref.get(10).isEmpty()) {
-                    sourcesPrefList = Arrays.asList(widgetPref.get(10).split(Constants.REGEX_PLUS));
-                }
-                List<String> listFacts = eventsData.getNextRandomFacts(maxFacts, new HashSet<>(sourcesPrefList));
-                for (String fact: listFacts) {
-                    String factDecorated = eventsData.getEventEmojiForType(Constants.EventType_Fact) + " " + fact;
-                    eventListView.add(factDecorated);
-                    eventsData.saveRecentFact(factDecorated);
-                }
-            }
-            if (maxEvents == 0 && maxDays == 0) {
-                eventListView.addAll(filteredEventList);
-            } else {
-                Date currentDay = eventsData.getToday().getTime();
-                for (int i = 0, filteredEventListSize = filteredEventList.size(); i < filteredEventListSize; i++) {
-                    if (maxEvents > 0 && i >= maxEvents) break;
-                    String event = filteredEventList.get(i);
-                    if (maxDays > 0) {
-                        String[] singleEventArray = event.split(Constants.STRING_EOT, -1);
-                        Date eventDate = null;
-                        try {
-                            eventDate = Objects.requireNonNull(ContactsEvents.sdf_DDMMYYYY.get()).parse(singleEventArray[ContactsEvents.Position_eventDateNextTime]);
-                        } catch (Exception e) { /**/ }
-
-                        if (eventDate != null) {
-                            long countDays = AppDateUtils.countDaysDiff(currentDay, eventDate);
-                            if (countDays + 1 > maxDays) break;
-                        }
-                    }
-                    eventListView.add(event);
-                }
-            }
-            //Определяем, какую колонку расширить
+            photoBytesAtPos.clear();
+            photoUsedBytes = 0;
+            calcPhotoParams();
             columnToExpand = getExpandedColumnIndex(widgetPref_eventInfo);
 
         } catch (Exception e) {
             Log.e(TAG, e.getMessage(), e);
             ToastExpander.showDebugMsg(context, StringUtils.getMethodName(3) + ": " + e);
         }
+    }
 
+    private void rebuildEventList() {
+        eventListView.clear();
+        List<String> filteredEventList = eventsData.getFilteredEventList(eventsData.getEventList(), widgetPref);
+
+        int maxEvents = 100;
+        int maxDays = 0;
+        int maxFacts = 0;
+        String prefScope = "";
+        if (widgetPref.size() > 8) prefScope = widgetPref.get(8);
+
+        if (StringUtils.hasContent(prefScope)) {
+            Matcher matchScopes = Pattern.compile(Constants.REGEX_EVENTS_SCOPE_RAND).matcher(prefScope);
+            boolean found = matchScopes.find();
+            if (!found) {
+                matchScopes = Pattern.compile(Constants.REGEX_EVENTS_SCOPE).matcher(prefScope).reset();
+                found = matchScopes.find();
+            }
+            if (found) {
+                // В настройке хранится "0" (= «Все») или само число — парсим напрямую
+                final String scopeEvents = matchScopes.group(1);
+                if (scopeEvents != null) {
+                    try {
+                        maxEvents = Math.max(0, Integer.parseInt(scopeEvents));
+                    } catch (NumberFormatException ignored) { /**/ }
+                }
+                final String scopeDays = matchScopes.group(2);
+                if (scopeDays != null) {
+                    try {
+                        maxDays = Math.max(0, Integer.parseInt(scopeDays));
+                    } catch (NumberFormatException ignored) { /**/ }
+                }
+                try {
+                    final String scopeFacts = matchScopes.group(3);
+                    if (scopeFacts != null) maxFacts = Integer.parseInt(scopeFacts);
+                } catch (IndexOutOfBoundsException ignored) { /**/ }
+            }
+        }
+
+        List<String> eventsPrefList = new ArrayList<>();
+        if (widgetPref.size() > 3 && !widgetPref.get(3).isEmpty()) {
+            eventsPrefList = Arrays.asList(widgetPref.get(3).split(Constants.REGEX_PLUS));
+        }
+
+        if (maxFacts > 0 && eventsPrefList.contains(localizedResources.getString(R.string.pref_EventTypes_Facts))) {
+            List<String> sourcesPrefList = new ArrayList<>();
+            if (widgetPref.size() > 10 && !widgetPref.get(10).isEmpty()) {
+                sourcesPrefList = Arrays.asList(widgetPref.get(10).split(Constants.REGEX_PLUS));
+            }
+            List<String> listFacts = eventsData.getNextRandomFacts(maxFacts, new HashSet<>(sourcesPrefList));
+            for (String fact : listFacts) {
+                String factDecorated = eventsData.getEventEmojiForType(Constants.EventType_Fact) + " " + fact;
+                eventListView.add(factDecorated);
+                eventsData.saveRecentFact(factDecorated);
+            }
+        }
+
+        if (maxEvents == 0 && maxDays == 0) {
+            eventListView.addAll(filteredEventList);
+        } else {
+            Date currentDay = eventsData.getToday().getTime();
+            for (int i = 0, filteredEventListSize = filteredEventList.size(); i < filteredEventListSize; i++) {
+                if (maxEvents > 0 && i >= maxEvents) break;
+                String event = filteredEventList.get(i);
+                if (maxDays > 0) {
+                    String[] singleEventArray = event.split(Constants.STRING_EOT, -1);
+                    Date eventDate = null;
+                    try {
+                        eventDate = Objects.requireNonNull(ContactsEvents.sdf_DDMMYYYY.get())
+                                .parse(singleEventArray[ContactsEvents.Position_eventDateNextTime]);
+                    } catch (Exception e) { /**/ }
+                    if (eventDate != null) {
+                        long countDays = AppDateUtils.countDaysDiff(currentDay, eventDate);
+                        if (countDays + 1 > maxDays) break;
+                    }
+                }
+                eventListView.add(event);
+            }
+        }
+    }
+
+    private void calcPhotoParams() {
+        boolean showPhotos = widgetPref_eventInfo.isEmpty()
+                ? eventsData.preferences_widgets_event_info.contains(localizedResources.getString(R.string.pref_EventInfo_Photo_ID))
+                : widgetPref_eventInfo.contains(localizedResources.getString(R.string.pref_EventInfo_Photo_ID));
+
+        // Hero-фото ближайшего события лежит в тех же RemoteViews — резервируем под него память,
+        // чтобы строки списка не съели его долю бюджета
+        long reserved = 0;
+        if (!eventListView.isEmpty()
+                && widgetPref_eventInfo.contains(localizedResources.getString(R.string.pref_EventInfo_ShowNearestEventPhoto_ID))) {
+            int heroSide = WidgetPhotoBudget.calcHeroSidePx(context, widgetWidth,
+                    ImageUtils.getSizeForWidgetElement(widgetPref, 2, 1, 1));
+            reserved = WidgetPhotoBudget.heroBytes(heroSide);
+        }
+
+        photoParams = WidgetPhotoBudget.calcPhotoParams(context, widgetPref, widgetWidth,
+                eventListView.size(), showPhotos, widgetTypeCached, widgetID,
+                eventsData.preferences_debug_on, reserved);
     }
 
     private int getExpandedColumnIndex(@NonNull List<String> widgetPrefEventInfo) {
         int ind = 0;
-        if (!widgetPrefEventInfo.contains(localizedResources.getString(R.string.pref_EventInfo_Expander_ID))) return ind;
+        if (!widgetPrefEventInfo.contains(localizedResources.getString(R.string.pref_EventInfo_Expander_ID))) return ind; //Если нет расширителя
+        if (!widgetPrefEventInfo.contains(localizedResources.getString(R.string.pref_EventInfo_Tab_ID)) && !widgetPrefEventInfo.contains(localizedResources.getString(R.string.pref_EventInfo_Tab2_ID))) return ind; //Если нет табуляций
 
         int currentColumn = 1;
         for (String eventItem : widgetPref_eventInfo) {
@@ -240,26 +279,29 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
     public RemoteViews getViewAt(int position) {
 
         //todo: добавить возможность усиленного расширения колонки
-        RemoteViews views;
-        switch (columnToExpand) {
-            case 1:
-                views = new RemoteViews(this.context.getPackageName(), R.layout.widgetlist_item_expanded1);
-                break;
-            case 2:
-                views = new RemoteViews(this.context.getPackageName(), R.layout.widgetlist_item_expanded2);
-                break;
-            case 3:
-                views = new RemoteViews(this.context.getPackageName(), R.layout.widgetlist_item_expanded3);
-                break;
-            default:
-                views = new RemoteViews(this.context.getPackageName(), R.layout.widgetlist_item);
-        }
+        //todo: добавить параметр для setInt "setMaxLines" чтобы делать ячейку всегда одной строкой
+        ensureFreshThrottled();
 
-        views.setViewVisibility(R.id.eventCaption1, View.GONE);
-        views.setViewVisibility(R.id.eventCaption2, View.GONE);
-        views.setViewVisibility(R.id.eventCaption3, View.GONE);
+        int layoutId;
+        switch (columnToExpand) {
+            case 1:  layoutId = R.layout.widgetlist_item_expanded1; break;
+            case 2:  layoutId = R.layout.widgetlist_item_expanded2; break;
+            case 3:  layoutId = R.layout.widgetlist_item_expanded3; break;
+            default: layoutId = R.layout.widgetlist_item; break;
+        }
+        RemoteViews views = new RemoteViews(this.context.getPackageName(), layoutId);
+        if (eventsData != null && eventsData.preferences_debug_on)
+            Log.i(TAG, "getViewAt pos=" + position + " expand=" + columnToExpand
+                    + " layout=" + context.getResources().getResourceEntryName(views.getLayoutId()));
 
         try {
+
+            views.setViewVisibility(R.id.eventCaption1, View.GONE);
+            views.setViewVisibility(R.id.eventCaption2, View.GONE);
+            views.setViewVisibility(R.id.eventCaption3, View.GONE);
+
+            views.setImageViewBitmap(R.id.eventPhoto, null);
+            views.setViewVisibility(R.id.eventPhoto, View.GONE);
 
             if (eventsData == null || widgetPref == null || localizedResources == null) return views;
             if (eventListView.size() < position + 1) return views;
@@ -268,9 +310,6 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
             String eventInfo = eventListView.get(position);
             String[] singleEventArray = eventInfo.split(Constants.STRING_EOT, -1);
             String colorDate = String.format("%06x", (eventsData.preferences_widgets_color_event_far & 0x00ffffff));
-
-            views.setImageViewBitmap(R.id.eventPhoto, null);
-            views.setViewVisibility(R.id.eventPhoto, View.GONE);
 
             List<String> eventDetails = new ArrayList<>();
             if (singleEventArray.length < ContactsEvents.Position_attrAmount) {
@@ -305,7 +344,7 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
 
                 //Составление события
                 eventDetails.addAll(getEventDetails(singleEventArray, eventInfo, views,
-                        colorDate, eventDistance_Days, eventDistance, dateColorId));
+                        colorDate, eventDistance_Days, eventDistance, dateColorId, position));
 
             }
 
@@ -326,12 +365,19 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
                 }
                 eventText.append(columnText);
 
-                int id = 0;
+                int id;
                 switch (colNum) {
                     case 1: id = R.id.eventCaption1; break;
                     case 2: id = R.id.eventCaption2; break;
                     case 3: id = R.id.eventCaption3; break;
+                    default: id = 0; break;
                 }
+                if (id == 0) break;   // не отправляем в систему действия с несуществующим id
+
+                if (eventsData != null && eventsData.preferences_debug_on)
+                    Log.i(TAG, "viewAt pos=" + position + " expand=" + columnToExpand
+                            + " layout=" + Integer.toHexString(layoutId)
+                            + " cols=" + eventDetails.size());
 
                 views.setTextViewText(id, HtmlCompat.fromHtml(columnText, HtmlCompat.FROM_HTML_MODE_LEGACY));
                 views.setTextColor(id, eventsData.preferences_widgets_color_default);
@@ -363,10 +409,11 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
      * @param eventDistance_Days Дней до события
      * @param eventDistance Дней до события строкой
      * @param dateColorId Id цвета дня (1 - сегодня, 2 - скоро, 3 - подальше)
+     * @param position номер позиции события (для кэша картинок)
      * @return Детали события
      */
     private List<String> getEventDetails(String[] singleEventArray, String eventInfo, RemoteViews views, String colorDate,
-                                          int eventDistance_Days, String eventDistance, int dateColorId) {
+                                         int eventDistance_Days, String eventDistance, int dateColorId, int position) {
 
         List<String> detailsList = new ArrayList<>();
         StringBuilder eventDetails = new StringBuilder();
@@ -386,27 +433,25 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
 
                 if (eventItem.equals(localizedResources.getString(R.string.pref_EventInfo_Photo_ID))) {
 
-                    //Фото
-                    int roundingFactor = ImageUtils.getRoundingFactor(widgetPref);
-                    Bitmap photo = eventsData.getEventPhoto(eventInfo, true, true, false, roundingFactor);
-                    if (photo != null) {
-                        int outWidth;
-                        if (widgetWidth > 0) {
-                            outWidth = (int) ((widgetWidth * floatDensity * 1.2) / 6);
-                        } else {
-                            DisplayMetrics displayMetrics = localizedResources.getDisplayMetrics();
-                            outWidth = (int) (displayMetrics.widthPixels * 1.2 / 7);
+                    //Фото строки — через общий бюджет и кэш, как в WidgetPhotoListDataProvider
+                    if (photoParams != null && photoParams.showPhotos && photoParams.sidePx > 0) {
+                        Bitmap small = photoCache.get(position);
+                        final boolean hit = small != null && !small.isRecycled() && small.getWidth() == photoParams.sidePx;
+                        if (!hit) {
+                            Bitmap photo = eventsData.getEventPhoto(eventInfo, true, true, false, photoParams.roundingFactor);
+                            if (photo != null && photo.getWidth() > 0 && photo.getHeight() > 0) {
+                                final int h = Math.max(1, Math.round(photoParams.sidePx * (float) photo.getHeight() / photo.getWidth()));
+                                small = Bitmap.createScaledBitmap(photo, photoParams.sidePx, h, true);
+                                photoCache.put(position, small);
+                            }
                         }
-
-                        int inWidth = photo.getWidth();
-                        int inHeight = photo.getHeight();
-                        double resizeFactor = ImageUtils.getSizeForWidgetElement(widgetPref, 2, 1, 1);
-                        if (inHeight > 0 && inWidth > 0) {
-                            int outHeight = inHeight * outWidth / inWidth;
-
-                            if (outHeight > 0 && outWidth > 0) {
-                                Bitmap photo_small = Bitmap.createScaledBitmap(photo, (int) (outWidth * resizeFactor), (int) (outHeight * resizeFactor), true);
-                                views.setImageViewBitmap(R.id.eventPhoto, photo_small);
+                        if (small != null) {
+                            final int bytes = small.getAllocationByteCount();
+                            final int prevBytes = photoBytesAtPos.get(position, 0);
+                            if (photoUsedBytes - prevBytes + bytes <= photoParams.budgetBytes) {
+                                photoUsedBytes = photoUsedBytes - prevBytes + bytes;
+                                photoBytesAtPos.put(position, bytes);
+                                views.setImageViewBitmap(R.id.eventPhoto, small);
                                 views.setViewVisibility(R.id.eventPhoto, View.VISIBLE);
                             }
                         }
@@ -674,11 +719,42 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
     @Override
     public void onDataSetChanged() { initData(); }
 
-    @Override
-    public void onDestroy() {}
+    private void ensureFresh() {
+        try {
+            if (widgetID == AppWidgetManager.INVALID_APPWIDGET_ID) return;
+            if (eventsData == null || widgetTypeCached == null || widgetPref == null) {
+                initData();
+                return;
+            }
+            final String sig = TextUtils.join(",", eventsData.getWidgetPreference(widgetID, widgetTypeCached));
+            if (!sig.equals(lastPrefSignature)
+                    || eventsData.statLastComputeDates != lastDataVersion) {
+                initData();
+            }
+        } catch (Exception e) {
+            Log.e(TAG, e.getMessage(), e);
+        }
+    }
+
+    private void ensureFreshThrottled() {
+        final long now = System.currentTimeMillis();
+        if (now - lastFreshCheckMs < 500) return;
+        lastFreshCheckMs = now;
+        ensureFresh();
+    }
 
     @Override
-    public int getCount() { return eventListView.size(); }
+    public int getCount() {
+        ensureFresh();
+        return eventListView.size();
+    }
+
+    @Override
+    public void onDestroy() {
+        // Только сброс ссылок: битмапы могут ещё использоваться отданными RemoteViews
+        photoCache.clear();
+        photoBytesAtPos.clear();
+    }
 
     @Nullable
     @Override
@@ -688,7 +764,11 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
     public int getViewTypeCount() { return 1; }
 
     @Override
-    public long getItemId(int position) { return position; }
+    public long getItemId(int position) {
+        // id зависит от макета: при переключении расширителя хост
+        // не может переиспользовать строки старого макета
+        return position * 10L + columnToExpand;
+    }
 
     @Override
     public boolean hasStableIds() { return true; }

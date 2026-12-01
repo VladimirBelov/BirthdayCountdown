@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 16:17
+ *  * Created by Vladimir Belov on 01.12.2026, 22:49
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 16:04
+ *  * Last modified 01.12.2026, 19:13
  *
  */
 
@@ -352,11 +352,16 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
                             views.setViewVisibility(R.id.eventPhoto, View.VISIBLE);
                         }
 
-                        if (eventsData.preferences_debug_on)
-                            Log.i(TAG, "view#" + viewCallCount + " pos=" + position
-                                    + " side=" + photoParams.sidePx + " bytes=" + bytes
-                                    + " sum=" + viewBytesTotal + " uniq=" + photoBytesAtPos.size()
-                                    + (hit ? " HIT" : " MISS") + " h=" + cacheHit + " m=" + cacheMiss);
+                        if (eventsData.preferences_debug_on) {
+                            // HIT логируем разреженно: при скролле их сотни, и они сами греют лог
+                            if (!hit || viewCallCount % 100 == 0) {
+                                Log.i(TAG, "view#" + viewCallCount + " pos=" + position
+                                        + " side=" + photoParams.sidePx + " bytes=" + bytes
+                                        + " used=" + photoUsedBytes + "/" + photoParams.budgetBytes   // ← остаток, а не оборот
+                                        + " uniq=" + photoBytesAtPos.size()
+                                        + (hit ? " HIT" : " MISS") + " h=" + cacheHit + " m=" + cacheMiss);
+                            }
+                        }
                     }
                 }
             }
@@ -567,13 +572,7 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
 
     @Override
     public void onDestroy() {
-        // Очищаем кэш при уничтожении
-        for (int i = 0; i < photoCache.size(); i++) {
-            Bitmap bmp = photoCache.valueAt(i);
-            if (bmp != null && !bmp.isRecycled()) {
-                bmp.recycle();
-            }
-        }
+        // Только сброс ссылок: битмапы могут ещё использоваться отданными RemoteViews
         photoCache.clear();
         photoBytesAtPos.clear();
     }

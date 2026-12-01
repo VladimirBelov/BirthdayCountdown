@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 16:17
+ *  * Created by Vladimir Belov on 01.12.2026, 22:49
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 09:28
+ *  * Last modified 01.12.2026, 18:45
  *
  */
 
@@ -43,16 +43,20 @@ public class WidgetPhotoBudget {
      * @return Результат расчёта параметров
      */
     @NonNull
-    public static PhotoParams calcPhotoParams(
-            @NonNull Context context,
-            @NonNull List<String> widgetPref,
-            int widgetWidth,
-            int eventCount,
-            boolean showPhotos,
-            @Nullable String widgetType,
-            int appWidgetId,
-            boolean debugOn) {
+    public static PhotoParams calcPhotoParams(@NonNull Context context, @NonNull List<String> widgetPref,
+                                              int widgetWidth,  int eventCount,  boolean showPhotos,
+                                              @Nullable String widgetType, int appWidgetId,
+                                              boolean debugOn) {
 
+        return calcPhotoParams(context, widgetPref, widgetWidth, eventCount, showPhotos,
+                widgetType, appWidgetId, debugOn, 0);
+    }
+
+    @NonNull
+    public static PhotoParams calcPhotoParams(@NonNull Context context, @NonNull List<String> widgetPref,
+                                              int widgetWidth, int eventCount, boolean showPhotos,
+                                              @Nullable String widgetType, int appWidgetId,
+                                              boolean debugOn, long reservedBytes) {
         int roundingFactor = ImageUtils.getRoundingFactor(widgetPref);
 
         // Если фото отключены — сразу возвращаем пустой результат
@@ -65,7 +69,7 @@ public class WidgetPhotoBudget {
         // Реальный лимит сервера ~26.8 МБ, используем половину для безопасности
         final int sw = Math.min(dm.widthPixels, dm.heightPixels);
         final int sh = Math.max(dm.widthPixels, dm.heightPixels);
-        long budgetBytes = Math.max(1024L * 1024, Math.min(10L * 1024 * 1024, (6L * sw * sh) / 2));
+        long budgetBytes = Math.max(0, Math.max(1024L * 1024, Math.min(10L * 1024 * 1024, (6L * sw * sh) / 2)) - reservedBytes);
 
         // Базовый размер фото
         float density = dm.density;
@@ -91,10 +95,29 @@ public class WidgetPhotoBudget {
             Log.i(TAG, "photo: widget=" + (widgetType != null ? widgetType : "?") + "#" + appWidgetId
                     + " desired=" + desiredPx + " side=" + sidePx
                     + " items=" + eventCount + " budget=" + budgetBytes
+                    + " reserved=" + reservedBytes
                     + " width=" + widgetWidth);
         }
 
         return new PhotoParams(sidePx, roundingFactor, true, budgetBytes, desiredPx, maxByBudgetPx, eventCount);
+    }
+
+    /**
+     * Размер «фото ближайшего события» (hero) в WidgetList:
+     * та же база, что у строк, но без деления на число элементов.
+     */
+    public static int calcHeroSidePx(@NonNull Context context, int widgetWidth, double resizeFactor) {
+        DisplayMetrics dm = context.getResources().getDisplayMetrics();
+        final int base = widgetWidth > 0
+                ? (int) (widgetWidth * dm.density * 1.2 / 6)
+                : (int) (dm.widthPixels * 1.2 / 7);
+        double f = resizeFactor <= 0 ? 1 : Math.max(0.5, Math.min(resizeFactor, 2.0));
+        return Math.min((int) Math.round(base * f), MAX_PHOTO_SIDE_PX);
+    }
+
+    /** Байты, которые займёт квадратное hero-фото указанного размера */
+    public static long heroBytes(int heroSidePx) {
+        return 4L * heroSidePx * heroSidePx;
     }
 
     /**

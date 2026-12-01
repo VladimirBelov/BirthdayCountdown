@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 16:17
+ *  * Created by Vladimir Belov on 01.12.2026, 22:49
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 16:14
+ *  * Last modified 01.12.2026, 22:48
  *
  */
 
@@ -21,7 +21,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.View;
@@ -35,6 +34,7 @@ import org.vovka.birthdaycountdown.utils.AppDateUtils;
 import org.vovka.birthdaycountdown.utils.DeviceTools;
 import org.vovka.birthdaycountdown.utils.ImageUtils;
 import org.vovka.birthdaycountdown.utils.StringUtils;
+import org.vovka.birthdaycountdown.utils.WidgetPhotoBudget;
 
 import java.text.DateFormatSymbols;
 import java.util.ArrayList;
@@ -201,42 +201,26 @@ public class WidgetList extends AppWidgetProvider {
                 }
             }
 
-            //Фото ближайшего события
+            //Фото ближайшего события (hero): размер и память считаем через WidgetPhotoBudget
             views.setViewVisibility(R.id.widgetPhoto, View.GONE);
-            if (widgetPref_eventInfo.contains(res.getString(R.string.pref_EventInfo_ShowNearestEventPhoto_ID))
-                    && !filteredEventList.isEmpty()) {
+            if (widgetPref_eventInfo.contains(res.getString(R.string.pref_EventInfo_ShowNearestEventPhoto_ID)) && !filteredEventList.isEmpty()) {
+
                 String eventInfo = filteredEventList.get(0);
                 Bundle options = AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId);
                 int widgetWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+                final int heroSide = WidgetPhotoBudget.calcHeroSidePx(context, widgetWidth,
+                        ImageUtils.getSizeForWidgetElement(widgetPref, 2, 1, 1));
                 int roundingFactor = ImageUtils.getRoundingFactor(widgetPref);
                 Bitmap photo = eventsData.getEventPhoto(eventInfo, true, true, false, roundingFactor);
-                if (photo != null) {
-                    int outWidth;
-                    DisplayMetrics displayMetrics = res.getDisplayMetrics();
-                    if (widgetWidth > 0) {
-                        float floatDensity = displayMetrics.density;
-                        outWidth = (int) ((widgetWidth * floatDensity * 1.2) / 6);
-                    } else {
-                        outWidth = (int) (displayMetrics.widthPixels * 1.2 / 7);
-                    }
-
-                    int inWidth = photo.getWidth();
-                    int inHeight = photo.getHeight();
-                    double resizeFactor = ImageUtils.getSizeForWidgetElement(widgetPref, 2, 1, 1);
-                    if (inHeight > 0 && inWidth > 0) {
-                        int outHeight = inHeight * outWidth / inWidth;
-
-                        if (outHeight > 0 && outWidth > 0) {
-                            Bitmap photo_small = Bitmap.createScaledBitmap(photo, (int) (outWidth * resizeFactor), (int) (outHeight * resizeFactor), true);
-                            views.setImageViewBitmap(R.id.widgetPhoto, photo_small);
-                            views.setViewVisibility(R.id.widgetPhoto, View.VISIBLE);
-
-                            if (!prefWidgetCaption.isEmpty()) {
-                                int captionPadding = (int) (outWidth * resizeFactor)
-                                        + (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 10f, displayMetrics);
-                                views.setViewPadding(R.id.caption, captionPadding, 0, 0, 0);
-                            }
-                        }
+                if (photo != null && heroSide > 0) {
+                    // getEventPhoto(..., suggestSquared=true) уже вернул квадрат — масштабируем 1:1
+                    Bitmap photo_small = Bitmap.createScaledBitmap(photo, heroSide, heroSide, true);
+                    views.setImageViewBitmap(R.id.widgetPhoto, photo_small);
+                    views.setViewVisibility(R.id.widgetPhoto, View.VISIBLE);
+                    if (!prefWidgetCaption.isEmpty()) {
+                        int captionPadding = heroSide
+                                + (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 10f, res.getDisplayMetrics());
+                        views.setViewPadding(R.id.caption, captionPadding, 0, 0, 0);
                     }
                 }
             }
