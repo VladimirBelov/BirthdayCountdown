@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 22:49
+ *  * Created by Vladimir Belov on 01.12.2026, 23:03
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 22:42
+ *  * Last modified 01.12.2026, 23:00
  *
  */
 
@@ -761,7 +761,9 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
     public RemoteViews getLoadingView() { return null; }
 
     @Override
-    public int getViewTypeCount() { return 1; }
+    public int getViewTypeCount() {
+        return 4;  // widgetlist_item + 3 expanded
+    }
 
     @Override
     public long getItemId(int position) {
