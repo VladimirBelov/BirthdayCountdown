@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 22:49
+ *  * Created by Vladimir Belov on 02.12.2026, 15:42
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 19:13
+ *  * Last modified 02.12.2026, 15:21
  *
  */
 
@@ -538,15 +538,12 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
 
     private void calcPhotoParams() {
         boolean showPhotos = widgetPref_eventInfo.isEmpty()
-                ? eventsData.preferences_widgets_event_info.contains(
-                localizedResources.getString(R.string.pref_EventInfo_Photo_ID))
-                : widgetPref_eventInfo.contains(
-                localizedResources.getString(R.string.pref_EventInfo_Photo_ID));
+                ? eventsData.preferences_widgets_event_info.contains(localizedResources.getString(R.string.pref_EventInfo_Photo_ID))
+                : widgetPref_eventInfo.contains(localizedResources.getString(R.string.pref_EventInfo_Photo_ID));
 
         String widgetType = null;
         try {
-            AppWidgetProviderInfo info = AppWidgetManager.getInstance(context)
-                    .getAppWidgetInfo(widgetID);
+            AppWidgetProviderInfo info = AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetID);
             if (info != null) {
                 widgetType = info.provider.getShortClassName().substring(1);
             }

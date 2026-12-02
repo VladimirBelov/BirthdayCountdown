@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 22:49
+ *  * Created by Vladimir Belov on 02.12.2026, 15:42
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 22:48
+ *  * Last modified 02.12.2026, 15:01
  *
  */
 
@@ -165,7 +165,8 @@ public class WidgetList extends AppWidgetProvider {
 
             //Сообщение при отсутствии событий
             String prefZeroEventsMessage = "";
-            if (widgetPref.size() > 7) prefZeroEventsMessage = widgetPref.get(7).replace(Constants.STRING_EOT, ",");
+            if (widgetPref.size() > 7)
+                prefZeroEventsMessage = widgetPref.get(7).replace(Constants.STRING_EOT, ",");
             views.setTextViewText(R.id.empty_view, TextUtils.isEmpty(prefZeroEventsMessage) ? res.getString(R.string.msg_no_events) : prefZeroEventsMessage);
 
             //Цвет подложки и бордюра
@@ -175,7 +176,8 @@ public class WidgetList extends AppWidgetProvider {
             if (widgetPref.size() > 5 && !widgetPref.get(5).isEmpty()) {
                 try {
                     String[] prefColors = widgetPref.get(5).split(Constants.REGEX_PLUS, -1);
-                    if (!prefColors[0].isEmpty()) colorWidgetBackground = Color.parseColor(prefColors[0]);
+                    if (!prefColors[0].isEmpty())
+                        colorWidgetBackground = Color.parseColor(prefColors[0]);
                     if (prefColors.length > 1 && !prefColors[1].isEmpty()) {
                         colorWidgetBorder = Color.parseColor(prefColors[1]);
                     }
@@ -185,17 +187,17 @@ public class WidgetList extends AppWidgetProvider {
             //Иначе не скрывается caption_bar
             views.setInt(R.id.caption_bar, Constants.METHOD_SET_BACKGROUND_COLOR,
                     !prefWidgetCaption.isEmpty() || eventsData.preferences_debug_on ? colorWidgetBackground : 0);
-            views.setInt(R.id.widget_list,Constants.METHOD_SET_BACKGROUND_COLOR, colorWidgetBackground);
+            views.setInt(R.id.widget_list, Constants.METHOD_SET_BACKGROUND_COLOR, colorWidgetBackground);
 
             //Если события есть - рисуем бордюр, иначе - прозрачность
             if (eventsToShow > 0 && (widgetPref_eventInfo.isEmpty() ? eventsData.preferences_widgets_event_info.contains(res.getString(R.string.pref_EventInfo_Border_ID))
                     : widgetPref_eventInfo.contains(res.getString(R.string.pref_EventInfo_Border_ID)))) {
-                views.setInt(R.id.widget_layout,Constants.METHOD_SET_BACKGROUND_RES, ImageUtils.getWidgetBorder(colorWidgetBorder, context, true));
+                views.setInt(R.id.widget_layout, Constants.METHOD_SET_BACKGROUND_RES, ImageUtils.getWidgetBorder(colorWidgetBorder, context, true));
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     views.setViewPadding(R.id.widget_frame, 10, 10, 10, 10);
                 }
             } else {
-                views.setInt(R.id.widget_layout,Constants.METHOD_SET_BACKGROUND_RES, 0);
+                views.setInt(R.id.widget_layout, Constants.METHOD_SET_BACKGROUND_RES, 0);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     views.setViewPadding(R.id.widget_frame, 0, 0, 0, 0);
                 }
@@ -225,16 +227,39 @@ public class WidgetList extends AppWidgetProvider {
                 }
             }
 
-            //Привязываем адаптер
-            //в Android 16 setRemoteAdapter принудительно (внутри framework) конвертируется в RemoteCollectionItems
-            // https://issuetracker.google.com/issues/398066578
-            // list widget it now calls ListWidgetRemoteViewsFactory#getViewAt for all items, regardless of how many are actually visible
-            // https://github.com/UweTrottmann/SeriesGuide/issues/1118
-            Intent adapter = new Intent(context, WidgetListService.class);
-            adapter.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
-            Uri data = Uri.parse(adapter.toUri(Intent.URI_INTENT_SCHEME));
-            adapter.setData(data); //Чтобы разные виджеты одного адаптера отличались для системы
-            views.setRemoteAdapter(R.id.widget_list, adapter);
+            //Привязка адаптера
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                WidgetListDataProvider factory = new WidgetListDataProvider(
+                        context,
+                        new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                );
+                factory.onDataSetChanged();
+                try {
+                    RemoteViews.RemoteCollectionItems.Builder builder =
+                            new RemoteViews.RemoteCollectionItems.Builder()
+                                    .setViewTypeCount(factory.getViewTypeCount())
+                                    .setHasStableIds(factory.hasStableIds());
+                    for (int i = 0; i < factory.getCount(); i++) {
+                        RemoteViews item = factory.getViewAt(i);
+                        if (item != null) {
+                            builder.addItem(factory.getItemId(i), item);
+                        }
+                    }
+                    views.setRemoteAdapter(R.id.widget_list, builder.build());
+                } finally {
+                    factory.onDestroy();
+                }
+            } else {
+                //в Android 16 setRemoteAdapter принудительно (внутри framework) конвертируется в RemoteCollectionItems
+                // https://issuetracker.google.com/issues/398066578
+                // list widget it now calls ListWidgetRemoteViewsFactory#getViewAt for all items, regardless of how many are actually visible
+                // https://github.com/UweTrottmann/SeriesGuide/issues/1118
+                Intent adapter = new Intent(context, WidgetListService.class);
+                adapter.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+                Uri data = Uri.parse(adapter.toUri(Intent.URI_INTENT_SCHEME));
+                adapter.setData(data); //Чтобы разные виджеты одного адаптера отличались для системы
+                views.setRemoteAdapter(R.id.widget_list, adapter);
+            }
             views.setEmptyView(R.id.widget_list, R.id.empty_view);
 
             ToastExpander.showDebugMsg(context, Build.VERSION.SDK_INT < Build.VERSION_CODES.S ?
@@ -247,10 +272,7 @@ public class WidgetList extends AppWidgetProvider {
 
             //Запуск обновления
             appWidgetManager.updateAppWidget(appWidgetId, views);
-            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                // На API 36+ updateAppWidget сам заставляет систему перечитать коллекцию,
-                // а notifyAppWidgetViewDataChanged даёт второй полный пуш элементов
-                // (двойная работа + двойной учёт памяти в лимите Android 15+).
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
                 appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list);
             }
 

@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 16:17
+ *  * Created by Vladimir Belov on 02.12.2026, 15:42
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 15:55
+ *  * Last modified 02.12.2026, 15:04
  *
  */
 
@@ -84,14 +84,6 @@ public class WidgetPhotoList extends AppWidgetProvider {
             } else {
                 views = new RemoteViews(context.getPackageName(), R.layout.widgetlist);
             }
-
-            //Привязываем адаптер
-            Intent adapter = new Intent(context, WidgetPhotoListService.class);
-            adapter.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
-            Uri data = Uri.parse(adapter.toUri(Intent.URI_INTENT_SCHEME));
-            adapter.setData(data); //Чтобы разные виджеты одного адаптера отличались для системы
-            views.setRemoteAdapter(R.id.widget_list, adapter);
-            views.setEmptyView(R.id.widget_list, R.id.empty_view);
 
             //Кнопка настроек
             if (DeviceTools.isWidgetSupportConfig() && !widgetPref_eventInfo.contains(res.getString(R.string.pref_EventInfo_ButtonConfig_ID))) {
@@ -205,6 +197,37 @@ public class WidgetPhotoList extends AppWidgetProvider {
                 }
             }
 
+            //Привязка адаптера
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                WidgetListDataProvider factory = new WidgetListDataProvider(
+                        context,
+                        new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                );
+                factory.onDataSetChanged();
+                try {
+                    RemoteViews.RemoteCollectionItems.Builder builder =
+                            new RemoteViews.RemoteCollectionItems.Builder()
+                                    .setViewTypeCount(factory.getViewTypeCount())
+                                    .setHasStableIds(factory.hasStableIds());
+                    for (int i = 0; i < factory.getCount(); i++) {
+                        RemoteViews item = factory.getViewAt(i);
+                        if (item != null) {
+                            builder.addItem(factory.getItemId(i), item);
+                        }
+                    }
+                    views.setRemoteAdapter(R.id.widget_list, builder.build());
+                } finally {
+                    factory.onDestroy();
+                }
+            } else {
+                Intent adapter = new Intent(context, WidgetPhotoListService.class);
+                adapter.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId);
+                Uri data = Uri.parse(adapter.toUri(Intent.URI_INTENT_SCHEME));
+                adapter.setData(data); //Чтобы разные виджеты одного адаптера отличались для системы
+                views.setRemoteAdapter(R.id.widget_list, adapter);
+            }
+            views.setEmptyView(R.id.widget_list, R.id.empty_view);
+
             ToastExpander.showDebugMsg(context, Build.VERSION.SDK_INT < Build.VERSION_CODES.S ?
                     res.getString(R.string.msg_debug_widget_list_config, widgetType, appWidgetId,
                             res.getResourceEntryName(views.getLayoutId()), TextUtils.join(",", widgetPref))
@@ -215,10 +238,7 @@ public class WidgetPhotoList extends AppWidgetProvider {
 
             //Запуск обновления
             appWidgetManager.updateAppWidget(appWidgetId, views);
-            if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                // На API 36+ updateAppWidget сам заставляет систему перечитать коллекцию,
-                // а notifyAppWidgetViewDataChanged даёт второй полный пуш элементов
-                // (двойная работа + двойной учёт памяти в лимите Android 15+).
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
                 appWidgetManager.notifyAppWidgetViewDataChanged(appWidgetId, R.id.widget_list);
             }
 
