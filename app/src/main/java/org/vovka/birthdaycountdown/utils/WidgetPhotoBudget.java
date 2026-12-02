@@ -1,14 +1,15 @@
 /*
  * *
- *  * Created by Vladimir Belov on 02.12.2026, 23:32
+ *  * Created by Vladimir Belov on 03.12.2026, 01:42
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 02.12.2026, 22:15
+ *  * Last modified 03.12.2026, 01:25
  *
  */
 
 package org.vovka.birthdaycountdown.utils;
 
 import android.content.Context;
+import android.os.Build;
 import android.util.DisplayMetrics;
 import android.util.Log;
 
@@ -58,48 +59,70 @@ public class WidgetPhotoBudget {
                                               @Nullable String widgetType, int appWidgetId,
                                               boolean debugOn, long reservedBytes) {
         int roundingFactor = ImageUtils.getRoundingFactor(widgetPref);
-
-        // Если фото отключены — сразу возвращаем пустой результат
         if (!showPhotos || eventCount == 0) {
-            return new PhotoParams(0, roundingFactor, false, 0, 0, 0, eventCount);
+            return new PhotoParams(0, roundingFactor, false, 0, 0, 0, eventCount, false);
         }
 
         DisplayMetrics dm = context.getResources().getDisplayMetrics();
-
-        // Реальный лимит сервера ~26.8 МБ, используем половину для безопасности
         final int sw = Math.min(dm.widthPixels, dm.heightPixels);
         final int sh = Math.max(dm.widthPixels, dm.heightPixels);
         long budgetBytes = Math.max(0, Math.max(1024L * 1024, Math.min(10L * 1024 * 1024, (6L * sw * sh) / 2)) - reservedBytes);
 
+        // Читаем коэффициент фото напрямую из настройки (позиция 1, элемент 2)
+        double resizeFactor = 1.0;
+        boolean isAuto = false;
+        if (widgetPref.size() > 1) {
+            String[] prefArrayMagnify = widgetPref.get(1).split("\\+", -1);
+            if (prefArrayMagnify.length >= 2) {
+                String prefMagnify = prefArrayMagnify[1];
+                if (prefMagnify.contains(".")) {
+                    try {
+                        double value = Double.parseDouble(prefMagnify);
+                        if (value == 0.0) {
+                            isAuto = true;  // "Авто" — масштабируется с виджетом
+                        } else if (value > 0) {
+                            resizeFactor = value;
+                        }
+                    } catch (NumberFormatException ignored) { /**/ }
+                }
+            }
+        }
+
         // Базовый размер фото
         float density = dm.density;
-        final int base = widgetWidth > 0
-                ? (int) (widgetWidth * density * 1.2 / 6)
-                : (int) (dm.widthPixels * 1.2 / 7);
+        final int base;
+        if (isAuto) {
+            // "Авто" — масштабируется с шириной виджета
+            base = widgetWidth > 0
+                    ? (int) (widgetWidth * density * 1.2 / 6)
+                    : (int) (dm.widthPixels * 1.2 / 7);
+        } else {
+            // Фиксированные проценты — не зависят от ширины виджета
+            base = (int) (dm.widthPixels * 1.2 / 7);
+        }
 
-        // Множитель размера из настроек
-        double resizeFactor = ImageUtils.getSizeForWidgetElement(widgetPref, 2, 1, 1);
-        if (resizeFactor <= 0) resizeFactor = 1;
         resizeFactor = Math.max(0.5, Math.min(resizeFactor, 2.0));
-
         final int desiredPx = (int) Math.round(base * resizeFactor);
         final int planned = Math.max(1, eventCount);
-        final int maxByBudgetPx = (int) Math.floor(Math.sqrt((double) (budgetBytes / planned) / 4));
+
+        final boolean budgetApplies = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM;
+        final int maxByBudgetPx = budgetApplies
+                ? (int) Math.floor(Math.sqrt((double) (budgetBytes / planned) / 4))
+                : Integer.MAX_VALUE;
 
         int sidePx = Math.min(Math.min(desiredPx, maxByBudgetPx), MAX_PHOTO_SIDE_PX);
-
-        // Порог: ниже MIN_PHOTO_SIDE_PX отключаем фото
         if (sidePx < MIN_PHOTO_SIDE_PX) sidePx = 0;
 
         if (debugOn) {
             Log.i(TAG, "photo: widget=" + (widgetType != null ? widgetType : "?") + "#" + appWidgetId
                     + " desired=" + desiredPx + " side=" + sidePx
                     + " items=" + eventCount + " budget=" + budgetBytes
-                    + " reserved=" + reservedBytes
-                    + " width=" + widgetWidth);
+                    + " reserved=" + reservedBytes + " width=" + widgetWidth
+                    + (budgetApplies ? "" : " [no budget]")
+                    + (isAuto ? " [auto]" : ""));
         }
 
-        return new PhotoParams(sidePx, roundingFactor, true, budgetBytes, desiredPx, maxByBudgetPx, eventCount);
+        return new PhotoParams(sidePx, roundingFactor, true, budgetBytes, desiredPx, maxByBudgetPx, eventCount, isAuto);
     }
 
     /**
@@ -132,13 +155,4 @@ public class WidgetPhotoBudget {
                 : (int) (dm.widthPixels * 1.2 / 7);
     }
 
-    /**
-     * Рассчитывает бюджет памяти для фото.
-     */
-    public static long calcBudgetBytes(@NonNull Context context) {
-        DisplayMetrics dm = context.getResources().getDisplayMetrics();
-        final int sw = Math.min(dm.widthPixels, dm.heightPixels);
-        final int sh = Math.max(dm.widthPixels, dm.heightPixels);
-        return Math.max(1024L * 1024, Math.min(10L * 1024 * 1024, (6L * sw * sh) / 2));
-    }
 }

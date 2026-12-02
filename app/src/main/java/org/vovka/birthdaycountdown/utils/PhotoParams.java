@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 16:17
+ *  * Created by Vladimir Belov on 03.12.2026, 01:42
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 09:06
+ *  * Last modified 03.12.2026, 01:41
  *
  */
 
@@ -35,9 +35,11 @@ public class PhotoParams {
 
     /** Количество событий */
     public final int itemCount;
+    /** Расчёт до максимально возможного размера (ограниченного только бюджетом и потолком 300px) */
+    public final boolean isAuto;
 
-    public PhotoParams(int sidePx, int roundingFactor, boolean showPhotos,
-                       long budgetBytes, int desiredPx, int maxByBudgetPx, int itemCount) {
+    public PhotoParams(int sidePx, int roundingFactor, boolean showPhotos, long budgetBytes,
+                       int desiredPx, int maxByBudgetPx, int itemCount, boolean isAuto) {
         this.sidePx = sidePx;
         this.roundingFactor = roundingFactor;
         this.showPhotos = showPhotos;
@@ -45,21 +47,14 @@ public class PhotoParams {
         this.desiredPx = desiredPx;
         this.maxByBudgetPx = maxByBudgetPx;
         this.itemCount = itemCount;
+        this.isAuto = isAuto;
     }
 
     /**
      * Проверяет, будет ли фото уменьшено из-за бюджета
      */
     public boolean isConstrainedByBudget() {
-        return showPhotos && maxByBudgetPx < desiredPx;
-    }
-
-    /**
-     * Процент от желаемого размера (100 = без уменьшения)
-     */
-    public int getEffectivePercent() {
-        if (!showPhotos || desiredPx == 0) return 0;
-        return (int) Math.round(100.0 * sidePx / desiredPx);
+        return showPhotos && maxByBudgetPx < desiredPx && !isAuto;
     }
 
     @NonNull
@@ -72,6 +67,7 @@ public class PhotoParams {
                 ", budget=" + budgetBytes +
                 ", items=" + itemCount +
                 ", showPhotos=" + showPhotos +
+                ", isAuto=" + isAuto +
                 '}';
     }
 }

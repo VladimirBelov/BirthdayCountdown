@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 02.12.2026, 23:32
+ *  * Created by Vladimir Belov on 03.12.2026, 01:42
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 02.12.2026, 23:27
+ *  * Last modified 03.12.2026, 01:41
  *
  */
 
@@ -128,6 +128,7 @@ public class WidgetConfigureActivity extends AppCompatActivity {
     private boolean isSpinnerInEditMode = false;
     @Nullable
     private AlertDialog loadTemplateDialog;
+    private boolean isInitializing = true;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -477,6 +478,7 @@ public class WidgetConfigureActivity extends AppCompatActivity {
 
             populateUIFromWidgetPref();
             updateVisibility();
+            isInitializing = false;
 
             // Подписываемся на изменения стека фрагментов
             getSupportFragmentManager().addOnBackStackChangedListener(() -> {
@@ -1840,6 +1842,7 @@ public class WidgetConfigureActivity extends AppCompatActivity {
      */
     private void updatePhotoCountHint() {
         try {
+            if (isInitializing) return; // Не обновляем подсказку во время инициализации
             if (tvPhotoHint == null || widgetId == 0) return;
 
             // 1. Проверяем, включено ли отображение фото в деталях события
@@ -1898,27 +1901,37 @@ public class WidgetConfigureActivity extends AppCompatActivity {
             );
 
             // 6. Формируем текст подсказки
-            final int base = WidgetPhotoBudget.calcBaseSidePx(this, widgetWidth);
+            final boolean budgetApplies = Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM;
+            // Для подсказки используем фиксированный base от ширины экрана, а не от widgetWidth
+            // Иначе на узких виджетах получаются проценты > 100%
+            final int base = (int) (getResources().getDisplayMetrics().widthPixels * 1.2 / 7);
 
-            int effectivePercent = Math.round(100f * params.sidePx / base);
-            if (params.isConstrainedByBudget()) {
-                // Фото будут уменьшены из-за бюджета
-                int desiredPercent = Math.round((float) params.desiredPx * 100 / base);
-                // Правильно: процент от базового размера, а не от желаемого
-                tvPhotoHint.setText(getString(R.string.widget_hint_photo_shrink,
-                        eventCount, desiredPercent, effectivePercent));
-                tvPhotoHint.setVisibility(View.VISIBLE);
-            } else if (params.desiredPx > WidgetPhotoBudget.MAX_PHOTO_SIDE_PX) {
-                // Желаемый размер больше потолка, но бюджет позволяет
-                tvPhotoHint.setText(getString(R.string.widget_hint_photo_ceiling,
-                        effectivePercent,
-                        WidgetPhotoBudget.MAX_PHOTO_SIDE_PX));
+            if (!params.showPhotos || params.sidePx == 0) {
+                tvPhotoHint.setText(R.string.widget_hint_photo_disabled);
                 tvPhotoHint.setVisibility(View.VISIBLE);
             } else {
-                // Всё помещается
-                int fitsAtSize = (int) (params.budgetBytes / (4L * (long) params.sidePx * params.sidePx));
-                tvPhotoHint.setText(getString(R.string.widget_hint_photo_ok, fitsAtSize));
-                tvPhotoHint.setVisibility(View.VISIBLE);
+                int effectivePercent = Math.round(100f * params.sidePx / base);
+                if (budgetApplies) {
+                    if (params.isConstrainedByBudget()) {
+                        int desiredPercent = Math.round((float) params.desiredPx * 100 / base);
+                        tvPhotoHint.setText(getString(R.string.widget_hint_photo_shrink,
+                                eventCount, desiredPercent, effectivePercent));
+                        tvPhotoHint.setVisibility(View.VISIBLE);
+                    } else {
+                        int fitsAtSize = (int) (params.budgetBytes / (4L * (long) params.desiredPx * params.desiredPx));
+                        tvPhotoHint.setText(getString(R.string.widget_hint_photo_ok, fitsAtSize));
+                        tvPhotoHint.setVisibility(View.VISIBLE);
+                    }
+                } else {
+                    if (params.desiredPx > WidgetPhotoBudget.MAX_PHOTO_SIDE_PX) {
+                        tvPhotoHint.setText(getString(R.string.widget_hint_photo_ceiling,
+                                effectivePercent,
+                                WidgetPhotoBudget.MAX_PHOTO_SIDE_PX));
+                        tvPhotoHint.setVisibility(View.VISIBLE);
+                    } else {
+                        tvPhotoHint.setVisibility(View.GONE);
+                    }
+                }
             }
             if (eventsData.preferences_debug_on) {
                 Log.i(TAG, "hint: events=" + eventCount + " base=" + base
@@ -1938,14 +1951,15 @@ public class WidgetConfigureActivity extends AppCompatActivity {
      */
     private List<String> buildTempWidgetPrefForPhotoCalc() {
         List<String> temp = new ArrayList<>();
-        // Заполняем пустыми до позиции 7 (индексы 0..6)
         for (int i = 0; i < 7; i++) temp.add("");
 
         // Позиция 1: magnifyParams ("textFactor+photoFactor")
-        int textValue = seekFontMagnifyText.getProgress()
-                + (seekFontMagnifyText.getProgress() != 0 ? minValueSeekOffset : 0);
-        int photoValue = seekFontMagnifyPhoto.getProgress()
-                + (seekFontMagnifyPhoto.getProgress() != 0 ? minValueSeekOffset : 0);
+        int textValue = seekFontMagnifyText.getProgress() == 0
+                ? 0
+                : (seekFontMagnifyText.getProgress() + minValueSeekOffset);
+        int photoValue = seekFontMagnifyPhoto.getProgress() == 0
+                ? 0
+                : (seekFontMagnifyPhoto.getProgress() + minValueSeekOffset);
         temp.set(1, String.format(Locale.US, "%.2f+%.2f", textValue / 100.0, photoValue / 100.0));
 
         // Позиция 6: photoStyle (индекс для roundingFactor)
