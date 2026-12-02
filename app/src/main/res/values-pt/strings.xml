@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 01.12.2026, 16:17
+  ~  * Created by Vladimir Belov on 02.12.2026, 23:32
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 01.12.2026, 11:22
+  ~  * Last modified 02.12.2026, 19:25
   ~  */
   -->
 
@@ -201,7 +201,7 @@
     <string name="msg_notifications_were_disabled">"As notificações foram desativadas\n"</string>
     <string name="msg_widget_prefs_removed">"As preferências do widget #%s foram removidas"</string>
     <string name="msg_widget_prefs_saved">"Widget salvo #%1$s preferências:\n%2$s"</string>
-    <string name="msg_widget_bad_id">widgetId é desconhecido!</string>
+    <string name="msg_widget_prefs_get_error">"Erro ao ler as configurações do widget!"</string>
     <string name="msg_ringtone">"Toque: "</string>
     <string name="msg_deleted_channel">"Notificar que o canal %1$s foi excluído\n"</string>
     <string name="msg_created_channel">"Notificar que o canal %1$s foi criado\n"</string>
@@ -950,6 +950,7 @@
     <string name="widget_hint_photo_disabled">As fotos não cabem no limite de memória</string>
     <string name="widget_hint_photo_shrink">Para %1$d eventos, as fotos terão ~%3$d%% em vez de %2$d%%</string>
     <string name="widget_hint_photo_ok">Neste tamanho cabem até %1$d eventos</string>
+    <string name="widget_hint_photo_ceiling">O tamanho máximo da foto é limitado a %2$d px (≈%1$d%% do valor base)</string>
 
     <string name="widget_config_photostyle_label">Estilo de fotos</string>
     <string name="widget_config_photostyle_description">Estilo de fotos de contatos</string>

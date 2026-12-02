@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 02.12.2026, 15:42
+ *  * Created by Vladimir Belov on 02.12.2026, 23:32
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 02.12.2026, 15:21
+ *  * Last modified 02.12.2026, 22:10
  *
  */
 
@@ -14,6 +14,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
@@ -74,7 +75,7 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
     private long photoUsedBytes = 0; // бюджетный счётчик, по позициям: photoUsedBytes - prevBytes + bytes
     private String lastPrefSignature = "";
     private int viewCallCount = 0;
-    private long viewBytesTotal = 0; // сырой счётчик отданных байт за все вызовы, диагностика
+    //private long viewBytesTotal = 0; // сырой счётчик отданных байт за все вызовы, диагностика
     private int cacheHit = 0, cacheMiss = 0;
     private long lastDataVersion = 0;
     private String widgetTypeCached = null;
@@ -325,7 +326,6 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
                 if (photoParams != null && photoParams.showPhotos && photoParams.sidePx > 0) {
                     Bitmap small = photoCache.get(position);
                     final boolean hit = small != null && !small.isRecycled() && small.getWidth() == photoParams.sidePx;
-
                     if (hit) {
                         cacheHit++;
                     } else {
@@ -338,26 +338,35 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
                             photoCache.put(position, small);
                         }
                     }
-
                     if (small != null) {
                         final int bytes = small.getAllocationByteCount();
                         viewCallCount++;
-                        viewBytesTotal += bytes;
 
-                        final int prevBytes = photoBytesAtPos.get(position, 0);
-                        if (photoUsedBytes - prevBytes + bytes <= photoParams.budgetBytes) {
-                            photoUsedBytes = photoUsedBytes - prevBytes + bytes;
-                            photoBytesAtPos.put(position, bytes);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                            // API 35+: коллекция пушится целиком — считаем бюджет
+                            final int prevBytes = photoBytesAtPos.get(position, 0);
+                            if (photoUsedBytes - prevBytes + bytes <= photoParams.budgetBytes) {
+                                photoUsedBytes = photoUsedBytes - prevBytes + bytes;
+                                photoBytesAtPos.put(position, bytes);
+                                views.setImageViewBitmap(R.id.eventPhoto, small);
+                                views.setViewVisibility(R.id.eventPhoto, View.VISIBLE);
+                            }
+                        } else {
+                            // API 31–34: ленивый хост, бюджет не применяем
                             views.setImageViewBitmap(R.id.eventPhoto, small);
                             views.setViewVisibility(R.id.eventPhoto, View.VISIBLE);
                         }
 
-                        if (eventsData.preferences_debug_on) {
-                            // HIT логируем разреженно: при скролле их сотни, и они сами греют лог
-                            if (!hit || viewCallCount % 100 == 0) {
+                        if (eventsData.preferences_debug_on && (!hit || viewCallCount % 100 == 0)) {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                                 Log.i(TAG, "view#" + viewCallCount + " pos=" + position
                                         + " side=" + photoParams.sidePx + " bytes=" + bytes
-                                        + " used=" + photoUsedBytes + "/" + photoParams.budgetBytes   // ← остаток, а не оборот
+                                        + " used=" + photoUsedBytes + "/" + photoParams.budgetBytes
+                                        + " uniq=" + photoBytesAtPos.size()
+                                        + (hit ? " HIT" : " MISS") + " h=" + cacheHit + " m=" + cacheMiss);
+                            } else {
+                                Log.i(TAG, "view#" + viewCallCount + " pos=" + position
+                                        + " side=" + photoParams.sidePx + " bytes=" + bytes
                                         + " uniq=" + photoBytesAtPos.size()
                                         + (hit ? " HIT" : " MISS") + " h=" + cacheHit + " m=" + cacheMiss);
                             }
@@ -463,7 +472,7 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
             photoBytesAtPos.clear();
             photoUsedBytes = 0;
             viewCallCount = 0;
-            viewBytesTotal = 0;
+            //viewBytesTotal = 0;
             cacheHit = 0;
             cacheMiss = 0;
             calcPhotoParams();
@@ -513,7 +522,17 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
         }
 
         if (maxEvents == 0 && maxDays == 0) {
-            eventListView.addAll(filteredEventList);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Лимит binder-транзакции: даже при "Все" не более 200 событий
+                final int BINDER_LIMIT = 200;
+                // "Все события" — ограничиваем до BINDER_LIMIT
+                int count = Math.min(filteredEventList.size(), BINDER_LIMIT);
+                for (int i = 0; i < count; i++) {
+                    eventListView.add(filteredEventList.get(i));
+                }
+            } else {
+                eventListView.addAll(filteredEventList);
+            }
         } else {
             Date currentDay = eventsData.getToday().getTime();
             for (int i = 0, filteredEventListSize = filteredEventList.size(); i < filteredEventListSize; i++) {

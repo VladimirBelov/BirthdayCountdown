@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 01.12.2026, 16:17
+  ~  * Created by Vladimir Belov on 02.12.2026, 23:32
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 01.12.2026, 11:25
+  ~  * Last modified 02.12.2026, 19:32
   ~  */
   -->
 
@@ -201,7 +201,7 @@
     <string name="msg_notifications_were_disabled">"Le notifiche sono state disattivate"</string>
     <string name="msg_widget_prefs_removed">"L\'impostazione per il widget %1$s è stata rimossa"</string>
     <string name="msg_widget_prefs_saved">"Impostazione del widget #%1$s salvata: #%2$s"</string>
-    <string name="msg_widget_bad_id">widgetId sconosciuto!</string>
+    <string name="msg_widget_prefs_get_error">"Errore durante la lettura delle impostazioni del widget!"</string>
     <string name="msg_ringtone">"Suoneria: "</string>
     <string name="msg_deleted_channel">"Il canale di notifica #%s è stato eliminato"</string>
     <string name="msg_created_channel">"Il canale di notifica #%s è stato creato"</string>
@@ -950,6 +950,7 @@
     <string name="widget_hint_photo_disabled">Le foto non rientrano nel limite di memoria</string>
     <string name="widget_hint_photo_shrink">Per %1$d eventi, le foto saranno ~%3$d%% invece di %2$d%%</string>
     <string name="widget_hint_photo_ok">A questa dimensione ci staranno fino a %1$d eventi</string>
+    <string name="widget_hint_photo_ceiling">La dimensione massima della foto è limitata a %2$d px (≈%1$d%% del valore base)</string>
 
     <string name="widget_config_photostyle_label">Stile foto</string>
     <string name="widget_config_photostyle_description">Stile delle foto dei contatti</string>

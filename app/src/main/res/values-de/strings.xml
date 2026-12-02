@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 01.12.2026, 16:17
+  ~  * Created by Vladimir Belov on 02.12.2026, 23:32
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 01.12.2026, 11:21
+  ~  * Last modified 02.12.2026, 19:24
   ~  */
   -->
 
@@ -201,7 +201,7 @@
     <string name="msg_notifications_were_disabled">"Benachrichtigungen wurden deaktiviert\n"</string>
     <string name="msg_widget_prefs_removed">"Einstellungen für Widget #%s wurden entfernt"</string>
     <string name="msg_widget_prefs_saved">"Widget #%1$s Einstellungen gespeichert:\n#%2$s"</string>
-    <string name="msg_widget_bad_id">Widget-ID ist unbekannt!</string>
+    <string name="msg_widget_prefs_get_error">"Fehler beim Lesen der Widget-Einstellungen!"</string>
     <string name="msg_ringtone">"Klingelton: "</string>
     <string name="msg_deleted_channel">"Benachrichtigen, dass Kanal %1$s gelöscht wurde\n"</string>
     <string name="msg_created_channel">"Benachrichtigen, dass Kanal %1$s erstellt wurde\n"</string>
@@ -950,6 +950,7 @@
     <string name="widget_hint_photo_disabled">Fotos passen nicht in das Speicherlimit</string>
     <string name="widget_hint_photo_shrink">Für %1$d Ereignisse werden die Fotos ~%3$d%% statt %2$d%% sein</string>
     <string name="widget_hint_photo_ok">Bei dieser Größe passen bis zu %1$d Ereignisse</string>
+    <string name="widget_hint_photo_ceiling">Maximale Fotogröße ist auf %2$d px begrenzt (≈%1$d%% des Basiswerts)</string>
 
     <string name="widget_config_photostyle_label">Fotostil</string>
     <string name="widget_config_photostyle_description">Stil von Kontaktfotos</string>

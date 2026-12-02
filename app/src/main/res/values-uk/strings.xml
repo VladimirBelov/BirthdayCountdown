@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 01.12.2026, 16:17
+  ~  * Created by Vladimir Belov on 02.12.2026, 23:32
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 01.12.2026, 11:22
+  ~  * Last modified 02.12.2026, 19:24
   ~  */
   -->
 
@@ -201,7 +201,7 @@
     <string name="msg_notifications_were_disabled">"Сповіщення вимкнено\n"</string>
     <string name="msg_widget_prefs_removed">"Налаштування для віджета #%s видалено"</string>
     <string name="msg_widget_prefs_saved">"Збережені параметри віджета #%1$s:\n%2$s"</string>
-    <string name="msg_widget_bad_id">widgetId невідомий!</string>
+    <string name="msg_widget_prefs_get_error">"Помилка зчитування налаштувань віджета!"</string>
     <string name="msg_ringtone">"Мелодія: "</string>
     <string name="msg_deleted_channel">"Канал сповіщення %1$s видалено\n"</string>
     <string name="msg_created_channel">"Канал сповіщення %1$s створено\n"</string>
@@ -950,6 +950,7 @@
     <string name="widget_hint_photo_disabled">Фото не вміщуються в ліміт пам\'яті</string>
     <string name="widget_hint_photo_shrink">Для %1$d подій фото будуть ~%3$d%% замість %2$d%%</string>
     <string name="widget_hint_photo_ok">При такому розмірі вміститься до %1$d подій</string>
+    <string name="widget_hint_photo_ceiling">Максимальний розмір фото обмежено %2$d px (≈%1$d%% від базового)</string>
 
     <string name="widget_config_photostyle_label">Стиль фотографій</string>
     <string name="widget_config_photostyle_description">Стиль фотографій контактів</string>

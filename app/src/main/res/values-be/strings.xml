@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 01.12.2026, 16:17
+  ~  * Created by Vladimir Belov on 02.12.2026, 23:32
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 01.12.2026, 11:23
+  ~  * Last modified 02.12.2026, 19:25
   ~  */
   -->
 
@@ -201,7 +201,7 @@
     <string name="msg_notifications_were_disabled">"Паведамленні былі выключаны\n"</string>
     <string name="msg_widget_prefs_removed">"Налада для віджэта %1$s была выдалена"</string>
     <string name="msg_widget_prefs_saved">"Захавана налада віджэта #%1$s:\n#%2$s"</string>
-    <string name="msg_widget_bad_id">widgetId невядомы!</string>
+    <string name="msg_widget_prefs_get_error">"Памылка зчытвання налад віджэта!"</string>
     <string name="msg_ringtone">"Мелодыя: "</string>
     <string name="msg_deleted_channel">"Канал паведамленняў #%s быў выдалены\n"</string>
     <string name="msg_created_channel">"Канал паведамленняў #%s быў створаны\n"</string>
@@ -950,6 +950,7 @@
     <string name="widget_hint_photo_disabled">Фота не змяшчаюцца ў ліміт памяці</string>
     <string name="widget_hint_photo_shrink">Для %1$d падзей фота будуць ~%3$d%% замест %2$d%%</string>
     <string name="widget_hint_photo_ok">Пры такім памеры змесціцца да %1$d падзей</string>
+    <string name="widget_hint_photo_ceiling">Максімальны памер фота абмежаваны %2$d px (≈%1$d%% ад базавага значэння)</string>
 
     <string name="widget_config_photostyle_label">Стыль фота</string>
     <string name="widget_config_photostyle_description">Стыль фатаграфій кантактаў</string>

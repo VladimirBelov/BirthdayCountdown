@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 23:03
+ *  * Created by Vladimir Belov on 02.12.2026, 23:32
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 23:00
+ *  * Last modified 02.12.2026, 22:10
  *
  */
 
@@ -14,6 +14,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.Log;
@@ -216,7 +217,17 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
         }
 
         if (maxEvents == 0 && maxDays == 0) {
-            eventListView.addAll(filteredEventList);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // Лимит binder-транзакции: даже при "Все" не более 200 событий
+                final int BINDER_LIMIT = 200;
+                // "Все события" — ограничиваем до BINDER_LIMIT
+                int count = Math.min(filteredEventList.size(), BINDER_LIMIT);
+                for (int i = 0; i < count; i++) {
+                    eventListView.add(filteredEventList.get(i));
+                }
+            } else {
+                eventListView.addAll(filteredEventList);
+            }
         } else {
             Date currentDay = eventsData.getToday().getTime();
             for (int i = 0, filteredEventListSize = filteredEventList.size(); i < filteredEventListSize; i++) {
@@ -290,9 +301,9 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
             default: layoutId = R.layout.widgetlist_item; break;
         }
         RemoteViews views = new RemoteViews(this.context.getPackageName(), layoutId);
-        if (eventsData != null && eventsData.preferences_debug_on)
-            Log.i(TAG, "getViewAt pos=" + position + " expand=" + columnToExpand
-                    + " layout=" + context.getResources().getResourceEntryName(views.getLayoutId()));
+        //if (eventsData != null && eventsData.preferences_debug_on)
+        //    Log.i(TAG, "getViewAt pos=" + position + " expand=" + columnToExpand
+        //            + " layout=" + context.getResources().getResourceEntryName(views.getLayoutId()));
 
         try {
 
@@ -374,10 +385,10 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
                 }
                 if (id == 0) break;   // не отправляем в систему действия с несуществующим id
 
-                if (eventsData != null && eventsData.preferences_debug_on)
-                    Log.i(TAG, "viewAt pos=" + position + " expand=" + columnToExpand
-                            + " layout=" + Integer.toHexString(layoutId)
-                            + " cols=" + eventDetails.size());
+                //if (eventsData != null && eventsData.preferences_debug_on)
+                //    Log.i(TAG, "viewAt pos=" + position + " expand=" + columnToExpand
+                //            + " layout=" + Integer.toHexString(layoutId)
+                //            + " cols=" + eventDetails.size());
 
                 views.setTextViewText(id, HtmlCompat.fromHtml(columnText, HtmlCompat.FROM_HTML_MODE_LEGACY));
                 views.setTextColor(id, eventsData.preferences_widgets_color_default);
@@ -433,7 +444,6 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
 
                 if (eventItem.equals(localizedResources.getString(R.string.pref_EventInfo_Photo_ID))) {
 
-                    //Фото строки — через общий бюджет и кэш, как в WidgetPhotoListDataProvider
                     if (photoParams != null && photoParams.showPhotos && photoParams.sidePx > 0) {
                         Bitmap small = photoCache.get(position);
                         final boolean hit = small != null && !small.isRecycled() && small.getWidth() == photoParams.sidePx;
@@ -447,10 +457,15 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
                         }
                         if (small != null) {
                             final int bytes = small.getAllocationByteCount();
-                            final int prevBytes = photoBytesAtPos.get(position, 0);
-                            if (photoUsedBytes - prevBytes + bytes <= photoParams.budgetBytes) {
-                                photoUsedBytes = photoUsedBytes - prevBytes + bytes;
-                                photoBytesAtPos.put(position, bytes);
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                                final int prevBytes = photoBytesAtPos.get(position, 0);
+                                if (photoUsedBytes - prevBytes + bytes <= photoParams.budgetBytes) {
+                                    photoUsedBytes = photoUsedBytes - prevBytes + bytes;
+                                    photoBytesAtPos.put(position, bytes);
+                                    views.setImageViewBitmap(R.id.eventPhoto, small);
+                                    views.setViewVisibility(R.id.eventPhoto, View.VISIBLE);
+                                }
+                            } else {
                                 views.setImageViewBitmap(R.id.eventPhoto, small);
                                 views.setViewVisibility(R.id.eventPhoto, View.VISIBLE);
                             }

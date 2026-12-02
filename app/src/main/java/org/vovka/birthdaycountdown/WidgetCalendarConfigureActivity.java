@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 30.11.2026, 18:40
+ *  * Created by Vladimir Belov on 02.12.2026, 23:32
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 30.11.2026, 15:51
+ *  * Last modified 02.12.2026, 21:27
  *
  */
 package org.vovka.birthdaycountdown;
@@ -646,7 +646,11 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
     public void buttonOkOnClick() {
         try {
             String currentConfig = getCurrentConfig(true);
-            if (currentConfig == null) return;
+            if (currentConfig.isEmpty()) {
+                ToastExpander.showInfoMsg(this, getString(R.string.msg_widget_prefs_get_error));
+                return;
+            }
+
             eventsData.setWidgetPreference(this.widgetId, currentConfig);
             //todo: похоже, что тут это лишнее eventsData.clearDaysTypesAndInfo();
             final Intent intent = new Intent();
@@ -664,7 +668,7 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
      * @param includeMigration добавлять ли флаг миграции на версию 1.9.2
      * @return Текущая конфигурация виджета
      */
-    @Nullable
+    @NonNull
     private String getCurrentConfig(boolean includeMigration) {
         try {
             List<String> layouts = Arrays.asList(getResources().getStringArray(R.array.widget_config_layout_values));
@@ -779,7 +783,7 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
         } catch (final Exception e) {
             Log.e(TAG, e.getMessage(), e);
             ToastExpander.showDebugMsg(this, StringUtils.getMethodName(3) + ": " + e);
-            return null;
+            return "";
         }
     }
     public void buttonCancelOnClick() {
@@ -870,8 +874,8 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
     private void showSaveTemplateDialog() {
         try {
             final String currentConfig = getCurrentConfig(false);
-            if (currentConfig == null) {
-                ToastExpander.showInfoMsg(this, getString(R.string.msg_widget_bad_id));
+            if (currentConfig.isEmpty()) {
+                ToastExpander.showInfoMsg(this, getString(R.string.msg_widget_prefs_get_error));
                 return;
             }
             final EditText editName = new EditText(this);

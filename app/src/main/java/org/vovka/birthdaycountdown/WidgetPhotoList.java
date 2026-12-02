@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 02.12.2026, 15:42
+ *  * Created by Vladimir Belov on 02.12.2026, 23:32
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 02.12.2026, 15:04
+ *  * Last modified 02.12.2026, 22:29
  *
  */
 
@@ -199,7 +199,7 @@ public class WidgetPhotoList extends AppWidgetProvider {
 
             //Привязка адаптера
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                WidgetListDataProvider factory = new WidgetListDataProvider(
+                WidgetPhotoListDataProvider factory = new WidgetPhotoListDataProvider(
                         context,
                         new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                 );

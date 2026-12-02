@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 22:49
+ *  * Created by Vladimir Belov on 02.12.2026, 23:32
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 18:45
+ *  * Last modified 02.12.2026, 22:15
  *
  */
 
@@ -27,7 +27,7 @@ public class WidgetPhotoBudget {
     private static final int MIN_PHOTO_SIDE_PX = 24;
 
     /** Максимальный размер фото (пиксели) */
-    private static final int MAX_PHOTO_SIDE_PX = 300;
+    public static final int MAX_PHOTO_SIDE_PX = 300;
 
     /**
      * Рассчитывает параметры фото для виджета.

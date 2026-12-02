@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 01.12.2026, 16:17
+  ~  * Created by Vladimir Belov on 02.12.2026, 23:32
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 01.12.2026, 11:24
+  ~  * Last modified 02.12.2026, 19:26
   ~  */
   -->
 
@@ -201,7 +201,7 @@
     <string name="msg_notifications_were_disabled">"Oznámení byla zakázána\n"</string>
     <string name="msg_widget_prefs_removed">"Předvolby pro widget #%s byly odstraněny"</string>
     <string name="msg_widget_prefs_saved">"Předvolby uloženého widgetu #%1$s:\n#%2$s"</string>
-    <string name="msg_widget_bad_id">ID widgetu není známo!</string>
+    <string name="msg_widget_prefs_get_error">"Chyba při čtení nastavení widgetu!"</string>
     <string name="msg_ringtone">"Vyzváněcí tón: "</string>
     <string name="msg_deleted_channel">"Upozornit kanál %1$s byl smazán\n"</string>
     <string name="msg_created_channel">"Upozornit kanál %1$s byl vytvořen\n"</string>
@@ -950,6 +950,7 @@
     <string name="widget_hint_photo_disabled">Fotky se nevejdou do limitu paměti</string>
     <string name="widget_hint_photo_shrink">Pro %1$d událostí budou fotky ~%3$d%% místo %2$d%%</string>
     <string name="widget_hint_photo_ok">Při této velikosti se vejde až %1$d událostí</string>
+    <string name="widget_hint_photo_ceiling">Maximální velikost fotky je omezena na %2$d px (≈%1$d%% základní hodnoty)</string>
 
     <string name="widget_config_photostyle_label">Styl fotek</string>
     <string name="widget_config_photostyle_description">Styl fotek kontaktů</string>

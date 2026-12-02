@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 16:17
+ *  * Created by Vladimir Belov on 02.12.2026, 23:32
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 15:05
+ *  * Last modified 02.12.2026, 23:27
  *
  */
 
@@ -12,6 +12,9 @@ import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProviderInfo;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.TypedArray;
 import android.graphics.Color;
@@ -35,6 +38,7 @@ import android.widget.RelativeLayout;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
@@ -60,8 +64,10 @@ import org.vovka.birthdaycountdown.utils.WidgetPhotoBudget;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -278,6 +284,21 @@ public class WidgetConfigureActivity extends AppCompatActivity {
             // Инициализация элементов UI (адаптеры, слушатели)
 
             tvPhotoHint = findViewById(R.id.hintFontMagnifyPhoto);
+            tvPhotoHint.setOnLongClickListener(v -> {
+                String text = tvPhotoHint.getText().toString();
+                if (text.isEmpty()) return true;
+
+                ClipboardManager clipboard = (ClipboardManager) v.getContext()
+                        .getSystemService(Context.CLIPBOARD_SERVICE);
+                ClipData clip = ClipData.newPlainText("Скопированный текст", text);
+
+                if (clipboard != null) {
+                    clipboard.setPrimaryClip(clip);
+                    Toast.makeText(v.getContext(), "Скопировано в буфер обмена", Toast.LENGTH_SHORT).show();
+                }
+
+                return true; // событие обработано, обычный клик не сработает
+            });
 
             //Стартовый номер (спиннер уже в layout, адаптер из XML)
             //Масштабирование
@@ -772,8 +793,12 @@ public class WidgetConfigureActivity extends AppCompatActivity {
     public void buttonOkOnClick() {
         try {
 
-            String currentConfig = getCurrentConfig();
-            if (currentConfig == null) return;
+            final String currentConfig = getCurrentConfigAsString();
+            if (currentConfig.isEmpty()) {
+                ToastExpander.showInfoMsg(this, getString(R.string.msg_widget_prefs_get_error));
+                return;
+            }
+
             this.eventsData.setWidgetPreference(this.widgetId, currentConfig);
 
             final Intent intent = new Intent();
@@ -790,18 +815,14 @@ public class WidgetConfigureActivity extends AppCompatActivity {
         }
     }
 
-    /** Возвращает текущую конфигурацию виджета в виде строки
+    /** Возвращает текущую конфигурацию виджета
      * @return Текущая конфигурация виджета
      */
-    @Nullable
-    private String getCurrentConfig() {
-        try {
+    @NonNull
+    private List<String> getCurrentConfig() {
+        List<String> prefs = new ArrayList<>();
 
-            //Проверки
-            if (this.widgetId == 0) {
-                ToastExpander.showInfoMsg(this, getString(R.string.msg_widget_bad_id));
-                return null;
-            }
+        try {
 
             final StringBuilder eventTypes = new StringBuilder();
             for(final String item: spinnerEventTypes.getSelectedStrings()) {
@@ -942,30 +963,33 @@ public class WidgetConfigureActivity extends AppCompatActivity {
             final String selectedWidgetBorder = colorWidgetBorder != ContextCompat.getColor(this, R.color.pref_Widgets_Color_WidgetBorder_default)
                     ? ImageUtils.toARGBString(colorWidgetBorder) : "";
 
-            //Сохранение настроек
-            List<String> prefsToStore = new ArrayList<>();
-
-            prefsToStore.add(spinnerEventShift.getItemAtPosition(spinnerEventShift.getSelectedItemPosition()).toString()); //Стартовый номер события
-            prefsToStore.add(magnifyParams); //Масштабирование (позиции в списке выбора)
-            prefsToStore.add(String.valueOf(spinnerEventsCount.getSelectedItemPosition())); //Количество событий (позиция в списке выбора)
-            prefsToStore.add(eventTypes.toString()); //Типы событий (через +)
-            prefsToStore.add(eventInfo.toString()); //Детали события (через +)
-            prefsToStore.add(selectedWidgetBackground + "+" + selectedWidgetBorder); //Цвет подложки + бордюра
-            prefsToStore.add(String.valueOf(spinnerPhotoStyle.getSelectedItemPosition())); //Стиль фото
-            prefsToStore.add(editCustomZeroEvents.getText().toString().replace(",", Constants.STRING_EOT)); //Сообщение, когда нет событий
-            prefsToStore.add(scopeInfo.toString()); //Объём событий
-            prefsToStore.add(editCustomWidgetCaption.getText().toString().replace(",", Constants.STRING_EOT)); //Заголовок виджета
-            prefsToStore.add(eventSources); //Источники событий (через +)
-            prefsToStore.add(TextUtils.join("+", selectedCaptionsDetails)); //Параметры заголовков (через +)
-            prefsToStore.add(spinnerOnClickCommonValue.toString()); //Реакция на нажатие
-
-            return TextUtils.join(",", prefsToStore);
+            prefs.add(spinnerEventShift.getItemAtPosition(spinnerEventShift.getSelectedItemPosition()).toString()); //Стартовый номер события
+            prefs.add(magnifyParams); //Масштабирование (позиции в списке выбора)
+            prefs.add(String.valueOf(spinnerEventsCount.getSelectedItemPosition())); //Количество событий (позиция в списке выбора)
+            prefs.add(eventTypes.toString()); //Типы событий (через +)
+            prefs.add(eventInfo.toString()); //Детали события (через +)
+            prefs.add(selectedWidgetBackground + "+" + selectedWidgetBorder); //Цвет подложки + бордюра
+            prefs.add(String.valueOf(spinnerPhotoStyle.getSelectedItemPosition())); //Стиль фото
+            prefs.add(editCustomZeroEvents.getText().toString().replace(",", Constants.STRING_EOT)); //Сообщение, когда нет событий
+            prefs.add(scopeInfo.toString()); //Объём событий
+            prefs.add(editCustomWidgetCaption.getText().toString().replace(",", Constants.STRING_EOT)); //Заголовок виджета
+            prefs.add(eventSources); //Источники событий (через +)
+            prefs.add(TextUtils.join("+", selectedCaptionsDetails)); //Параметры заголовков (через +)
+            prefs.add(spinnerOnClickCommonValue.toString()); //Реакция на нажатие
 
         } catch (final Exception e) {
             Log.e(TAG, e.getMessage(), e);
             ToastExpander.showDebugMsg(this, StringUtils.getMethodName(3) + ": " + e);
-            return null;
         }
+        return prefs;
+    }
+
+    /** Возвращает текущую конфигурацию виджета в виде строки
+     * @return Текущая конфигурация виджета
+     */
+    @NonNull
+    private String getCurrentConfigAsString() {
+        return TextUtils.join(",", getCurrentConfig());
     }
 
     public void buttonCancelOnClick() {
@@ -1066,9 +1090,9 @@ public class WidgetConfigureActivity extends AppCompatActivity {
      */
     private void showSaveTemplateDialog() {
         try {
-            final String currentConfig = getCurrentConfig();
-            if (currentConfig == null) {
-                ToastExpander.showInfoMsg(this, getString(R.string.msg_widget_bad_id));
+            final String currentConfig = getCurrentConfigAsString();
+            if (currentConfig.isEmpty()) {
+                ToastExpander.showInfoMsg(this, getString(R.string.msg_widget_prefs_get_error));
                 return;
             }
 
@@ -1763,7 +1787,7 @@ public class WidgetConfigureActivity extends AppCompatActivity {
     /**
      * Применяет конфигурацию шаблона к текущим элементам UI активности
      *
-     * @param config Строка конфигурации (формат как у getCurrentConfig())
+     * @param config Строка конфигурации (формат как у getCurrentConfigAsString())
      */
     private void applyTemplateConfig(@NonNull String config) {
         try {
@@ -1874,38 +1898,36 @@ public class WidgetConfigureActivity extends AppCompatActivity {
             );
 
             // 6. Формируем текст подсказки
-            if (!params.showPhotos || params.sidePx == 0) {
-                // Фото не помещаются в бюджет даже минимально
-                tvPhotoHint.setText(R.string.widget_hint_photo_disabled);
-                tvPhotoHint.setVisibility(View.VISIBLE);
-            } else if (params.isConstrainedByBudget()) {
+            final int base = WidgetPhotoBudget.calcBaseSidePx(this, widgetWidth);
+
+            int effectivePercent = Math.round(100f * params.sidePx / base);
+            if (params.isConstrainedByBudget()) {
                 // Фото будут уменьшены из-за бюджета
-                int desiredPercent = Math.round((float) (params.desiredPx * 100) / calcBaseSideForHint(widgetWidth));
-                int effectivePercent = params.getEffectivePercent();
+                int desiredPercent = Math.round((float) params.desiredPx * 100 / base);
+                // Правильно: процент от базового размера, а не от желаемого
                 tvPhotoHint.setText(getString(R.string.widget_hint_photo_shrink,
                         eventCount, desiredPercent, effectivePercent));
                 tvPhotoHint.setVisibility(View.VISIBLE);
+            } else if (params.desiredPx > WidgetPhotoBudget.MAX_PHOTO_SIDE_PX) {
+                // Желаемый размер больше потолка, но бюджет позволяет
+                tvPhotoHint.setText(getString(R.string.widget_hint_photo_ceiling,
+                        effectivePercent,
+                        WidgetPhotoBudget.MAX_PHOTO_SIDE_PX));
+                tvPhotoHint.setVisibility(View.VISIBLE);
             } else {
                 // Всё помещается
-                int fitsAtSize = (int) (params.budgetBytes / (4L * (long) params.desiredPx * params.desiredPx));
+                int fitsAtSize = (int) (params.budgetBytes / (4L * (long) params.sidePx * params.sidePx));
                 tvPhotoHint.setText(getString(R.string.widget_hint_photo_ok, fitsAtSize));
                 tvPhotoHint.setVisibility(View.VISIBLE);
+            }
+            if (eventsData.preferences_debug_on) {
+                Log.i(TAG, "hint: events=" + eventCount + " base=" + base
+                        + " desired=" + params.desiredPx + " side=" + params.sidePx
+                        + " budget=" + params.budgetBytes);
             }
         } catch (Exception e) {
             Log.e(TAG, "updatePhotoCountHint: " + e.getMessage(), e);
         }
-    }
-
-    /**
-     * Вычисляет базовый размер фото (без resizeFactor) для текущей ширины виджета.
-     * Дублирует логику из WidgetPhotoBudget для отображения "желаемого" процента.
-     */
-    private int calcBaseSideForHint(int widgetWidth) {
-        float density = getResources().getDisplayMetrics().density;
-        int base = widgetWidth > 0
-                ? (int) (widgetWidth * density * 1.2f / 6)
-                : (int) (getResources().getDisplayMetrics().widthPixels * 1.2f / 7);
-        return Math.max(1, base);
     }
 
     /**
@@ -1939,24 +1961,46 @@ public class WidgetConfigureActivity extends AppCompatActivity {
      */
     private int computeCurrentEventCount() {
         try {
-            // Получаем лимит по количеству событий из спиннера
+            List<String> filtered = eventsData.getFilteredEventList(eventsData.getEventList(), getCurrentConfig());
+            int eventCount = filtered.size();
+            if (eventsData.preferences_debug_on) {
+                Log.i(TAG, "computeCurrentEventCount: filtered=" + eventCount);
+            }
+
+            // Ограничения scope
             int maxEvents = 0;
+            int maxDays = 0;
             if (spinnerScopeEvents != null && spinnerScopeEvents.getSelectedItemPosition() > 0) {
                 try {
                     maxEvents = Integer.parseInt(spinnerScopeEvents.getSelectedItem().toString());
                 } catch (NumberFormatException ignored) { /**/ }
             }
-
-            // Если лимит установлен - используем его (это верхняя граница)
-            if (maxEvents > 0) {
-                return maxEvents;
+            if (spinnerScopeDays != null && spinnerScopeDays.getSelectedItemPosition() > 0) {
+                try {
+                    maxDays = Integer.parseInt(spinnerScopeDays.getSelectedItem().toString());
+                } catch (NumberFormatException ignored) { /**/ }
             }
 
-            // Если лимит не установлен (0 = "все") - берём общее количество событий
-            if (eventsData.isEmptyEventList()) {
-                return 0;
+            if (maxEvents == 0 && maxDays == 0) return filtered.size();
+
+            Date currentDay = eventsData.getToday().getTime();
+            int count = 0;
+            for (String event : filtered) {
+                if (maxEvents > 0 && count >= maxEvents) break;
+                if (maxDays > 0) {
+                    String[] arr = event.split(Constants.STRING_EOT, -1);
+                    try {
+                        Date evDate = Objects.requireNonNull(ContactsEvents.sdf_DDMMYYYY.get())
+                                .parse(arr[ContactsEvents.Position_eventDateNextTime]);
+                        if (evDate != null) {
+                            long days = AppDateUtils.countDaysDiff(currentDay, evDate);
+                            if (days + 1 > maxDays) break;
+                        }
+                    } catch (Exception ignored) { /**/ }
+                }
+                count++;
             }
-            return eventsData.getEventList().size();
+            return count;
 
         } catch (Exception e) {
             Log.e(TAG, "computeCurrentEventCount: " + e.getMessage(), e);
