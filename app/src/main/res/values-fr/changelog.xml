@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 05.11.2026, 22:39
+  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 05.11.2026, 22:34
+  ~  * Last modified 03.12.2026, 12:47
   ~  */
   -->
 
 <resources xmlns:tools="http://schemas.android.com/tools">
 
 <string-array name="changelog" tools:ignore="InconsistentArrays">
+
+    <item>#1.9.4</item>
+    <item>La liste des événements du jour dans le calendrier est désormais interactive : vous pouvez appuyer sur un événement pour effectuer une action</item>
+    <item>🤖 Optimisation pour Android 17 (les widgets de liste ont été réécrits)</item>
 
     <item>#1.9.3</item>
     <item>⚪ Ajout du thème blanc</item>
@@ -36,7 +40,7 @@
     <item>"Seules les sources activées peuvent être sélectionnées dans les sources d'événements du widget Calendrier (logique synchronisée avec les autres widgets)"</item>
     <item>"La date et le jour de la semaine peuvent être affichés dans l'en-tête des widgets de liste"</item>
     <item>Plusieurs paramètres du widget sont masqués dans les fonctions supplémentaires. Une indication a été ajoutée aux paramètres du widget pour signaler où trouver ces fonctions supplémentaires</item>
-    <item>Corrections de bugs et optimisations pour Android 16 et 17</item>
+    <item>🤖 Corrections de bugs et optimisations pour Android 16 et 17</item>
 
     <item>#1.9.0</item>
     <item>🎯 Réinvention du quiz (fonctionnalités supplémentaires), 6 types de questions</item>
@@ -83,7 +87,7 @@
     <item>\"Photo du contact\", \"Âge actuel\" et \"Gras\" ont été ajoutés au widget liste</item>
     <item>"Sélection d'une photo pour un événement local (photo locale ou depuis la fiche du contact). La taille de la photo locale est définie dans les paramètres supplémentaires communs"</item>
     <item>"Positionnement sur l'anniversaire de mariage actuel dans la liste générale des anniversaires (appui long sur l'événement - tous les anniversaires de mariage)"</item>
-    <item>Optimisation pour Android 15 et 16</item>
+    <item>🤖 Optimisation pour Android 15 et 16</item>
     <item>Corrections de errores</item>
     
     <item>#1.8.6</item>
@@ -96,7 +100,7 @@
     <item>Configuración de la sangría vertical de la lista de eventos (Funciones adicionales - ACTIVADO, Lista de eventos - Sangría vertical)</item>
     <item>Les filtres de liste pour les événements masqués, les favoris et les compteurs de jours affichent les événements de tous types et de toutes sources</item>
     <item>"Ajout de l'âge au format court et entre parenthèses aux détails de l'événement dans le widget de liste, suppression de l'option \"entourer la date de parenthèses\""</item>
-    <item>Optimizaciones para Android 15</item>
+    <item>🤖 Optimizaciones para Android 15</item>
     <item>Corrección de errores</item>
 
     <item>#1.8.5</item>
@@ -106,7 +110,7 @@
     <item>"Ajout d'une action rapide pour afficher les faits (appui long sur l'icône de l'application)"</item>
     <item>"L'action \"Partager\" a été ajoutée aux notifications, aux fenêtres contextuelles contenant des faits et des événements du calendrier"</item>
     <item>Ajout de 🌟 événements de contact favoris au widget de calendrier</item>
-    <item>Optimisation pour Android 15</item>
+    <item>🤖 Optimisation pour Android 15</item>
     <item>"Ajout de la langue d'interface 🇨🇿 tchèque"</item>
     <item>Corrections de bugs</item>
 
@@ -123,9 +127,9 @@
     <item>Ensemble de silhouettes intemporelles</item>
     <item>"Définition du nombre de jours et d'événements dans le widget photo"</item>
     <item>Synchronisation forcée des calendriers (Paramètres->Aide)</item>
-    <item>Optimisation pour Android 14</item>
+    <item>🤖 Optimisation pour Android 14</item>
     <item>Prise en charge des jours non fériés à partir des fichiers du widget de calendrier</item>
-    <item>Nouvelle action pour les notifications: \"Joindre\"</item>
+    <item>Nouvelle action pour les notifications : \"Joindre\"</item>
     <item>"Sélection rapide des sources et types d'événements pour la liste principale (fonctions supplémentaires)"</item>
     <item>"Définition d'une action rapide pour le menu de la liste principale (Paramètres->Liste des événements->Action rapide) (fonctions supplémentaires)"</item>
     <item>Le widget de calendrier utilise les couleurs des calendriers sources par défaut</item>
@@ -163,7 +167,7 @@
     <item>Ajout de la possibilité de spécifier une légende pour le widget de liste (fonctionnalités supplémentaires)</item>
     <item>"Ajout de la possibilité de spécifier des sources des événements pour chaque widget (fonctionnalités supplémentaires)"</item>
     <item>Ajout de traductions en portugais et en français</item>
-    <item>Optimisations pour Android 14</item>
+    <item>🤖 Optimisations pour Android 14</item>
 
     <item>"##Pour consulter l'historique des versions précédentes, passez en anglais dans les paramètres de l'application"</item>
 

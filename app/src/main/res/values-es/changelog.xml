@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 05.11.2026, 22:39
+  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 05.11.2026, 22:33
+  ~  * Last modified 03.12.2026, 12:41
   ~  */
   -->
 
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <string-array name="changelog" tools:ignore="InconsistentArrays">
+
+        <item>#1.9.4</item>
+        <item>La lista de eventos del día en el calendario ahora es interactiva: puede tocar un evento para realizar una acción</item>
+        <item>🤖 Optimización para Android 17 (se reescribieron los widgets de lista)</item>
 
         <item>#1.9.3</item>
         <item>⚪ Añadido tema blanco</item>
@@ -37,7 +41,7 @@
         <item>Solo se pueden seleccionar las fuentes habilitadas en las fuentes de eventos del widget de calendario (lógica sincronizada con otros widgets)</item>
         <item>La fecha y el día de la semana se pueden mostrar en el encabezado de los widgets de lista</item>
         <item>Más configuraciones del widget están ocultas en funciones adicionales. Se ha agregado una sugerencia activa a la configuración del widget que muestra dónde encontrar las funciones adicionales</item>
-        <item>Corrección de errores y optimizaciones para Android 16 y 17</item>
+        <item>🤖 Corrección de errores y optimizaciones para Android 16 y 17</item>
 
         <item>#1.9.0</item>
         <item>🎯 Reinvención del cuestionario (funciones adicionales), 6 tipos de preguntas</item>
@@ -84,7 +88,7 @@
         <item>Se han añadido \"Foto de contacto\", \"Edad actual\" y \"Negrita\" al widget de lista</item>
         <item>Seleccionar una foto para un evento local (foto local o de la tarjeta de contacto). El tamaño de la foto local se configura en la configuración adicional común</item>
         <item>Posicionamiento en el aniversario de boda actual en la lista general de aniversarios (pulsación prolongada sobre el evento - todos los aniversarios de boda)</item>
-        <item>Optimización para Android 15 y 16</item>
+        <item>🤖 Optimización para Android 15 y 16</item>
         <item>Corrección de errores</item>
 
         <item>#1.8.6</item>
@@ -97,7 +101,7 @@
         <item>Configuración de la sangría vertical de la lista de eventos (Funciones extra - ACTIVADO, Lista de eventos - Sangría superior)</item>
         <item>Los filtros de lista para eventos ocultos, favoritos y contadores de días muestran eventos de todo tipo y de todas las fuentes</item>
         <item>Se agregó la edad en formato corto y entre paréntesis a los detalles del evento en el widget de lista, se eliminó la opción \"rodear la fecha entre paréntesis\"</item>
-        <item>Optimizaciones para Android 15</item>
+        <item>🤖 Optimizaciones para Android 15</item>
         <item>Corrección de errores</item>
 
         <item>#1.8.5</item>
@@ -106,7 +110,7 @@
         <item>Se agregó una acción rápida para mostrar datos (toque prolongado en el ícono de la aplicación)</item>
         <item>La acción \"Compartir\" se ha agregado a notificaciones, ventanas emergentes con datos y eventos del calendario</item>
         <item>Se agregaron 🌟 eventos de contactos favoritos al widget de calendario</item>
-        <item>Optimización para Android 15</item>
+        <item>🤖 Optimización para Android 15</item>
         <item>Se agregó el 🇨🇿 idiomacheco de la interfaz</item>
         <item>Corrección de errores</item>
 
@@ -123,7 +127,7 @@
         <item>Conjunto de siluetas eternas</item>
         <item>Configurar el número de días y eventos en el widget de fotografía</item>
         <item>Sincronización forzada de calendarios (Configuración->Ayuda)</item>
-        <item>Optimización para Android 14</item>
+        <item>🤖 Optimización para Android 14</item>
         <item>Soporte para días no festivos desde archivos en el widget de calendario</item>
         <item>Nueva acción para notificaciones: \"Adjuntar\"</item>
         <item>Selección rápida de fuentes y tipos de eventos para la lista principal (funciones extra)</item>
@@ -163,7 +167,7 @@
         <item>Se agregó la capacidad de especificar un título para el widget de lista (funciones extra)</item>
         <item>Se agregó la capacidad de especificar fuentes de eventos para cada widget (funciones extra)</item>
         <item>Se agregaron traducciones al portugués y al francés</item>
-        <item>Optimizaciones para Android 14</item>
+        <item>🤖 Optimizaciones para Android 14</item>
 
         <item>#1.7.8</item>
         <item>Se agregó la capacidad de colorear toda la fila con el color de la fecha (para el widget de lista)</item>
@@ -283,7 +287,7 @@
         <item>Eventos con el año que se muestra en el widget de lista en formato completo</item>
 
         <item>#1.6.3</item>
-        <item>Optimizaciones para Android 11 y 12</item>
+        <item>🤖 Optimizaciones para Android 11 y 12</item>
         <item>Configuración agregada para actualización forzada de widgets</item>
         <item>Se agregó una advertencia sobre la optimización de la batería habilitada</item>
         <item>Se agregó un widget con una lista de eventos y fotos de contactos</item>

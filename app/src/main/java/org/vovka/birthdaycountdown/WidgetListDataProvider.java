@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 02.12.2026, 23:32
+ *  * Created by Vladimir Belov on 03.12.2026, 13:13
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 02.12.2026, 22:10
+ *  * Last modified 03.12.2026, 12:23
  *
  */
 
@@ -301,9 +301,6 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
             default: layoutId = R.layout.widgetlist_item; break;
         }
         RemoteViews views = new RemoteViews(this.context.getPackageName(), layoutId);
-        //if (eventsData != null && eventsData.preferences_debug_on)
-        //    Log.i(TAG, "getViewAt pos=" + position + " expand=" + columnToExpand
-        //            + " layout=" + context.getResources().getResourceEntryName(views.getLayoutId()));
 
         try {
 
@@ -384,11 +381,6 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
                     default: id = 0; break;
                 }
                 if (id == 0) break;   // не отправляем в систему действия с несуществующим id
-
-                //if (eventsData != null && eventsData.preferences_debug_on)
-                //    Log.i(TAG, "viewAt pos=" + position + " expand=" + columnToExpand
-                //            + " layout=" + Integer.toHexString(layoutId)
-                //            + " cols=" + eventDetails.size());
 
                 views.setTextViewText(id, HtmlCompat.fromHtml(columnText, HtmlCompat.FROM_HTML_MODE_LEGACY));
                 views.setTextColor(id, eventsData.preferences_widgets_color_default);
@@ -734,6 +726,7 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
     @Override
     public void onDataSetChanged() { initData(); }
 
+    /** Дешёвая проверка: не устарели ли настройки виджета. Вызывается до отрисовки. */
     private void ensureFresh() {
         try {
             if (widgetID == AppWidgetManager.INVALID_APPWIDGET_ID) return;
@@ -751,6 +744,7 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
         }
     }
 
+    /** ensureFresh() с троттлингом: можно вызывать из getViewAt без заметных затрат */
     private void ensureFreshThrottled() {
         final long now = System.currentTimeMillis();
         if (now - lastFreshCheckMs < 500) return;

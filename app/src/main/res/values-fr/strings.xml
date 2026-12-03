@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 02.12.2026, 23:32
+  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 02.12.2026, 19:25
+  ~  * Last modified 03.12.2026, 12:12
   ~  */
   -->
 
@@ -221,6 +221,7 @@
     <string name="msg_event_type_label_added">"Étiquette est ajoutée: %1$s"</string>
     <string name="msg_event_type_label_absent">"l'événement n'a pas d'étiquette!"</string>
     <string name="msg_empty_required_field">"Le champ obligatoire est vide: %s"</string>
+    <string name="msg_copied_to_clipboard">Copié dans le presse-papiers</string>
 
     <string name="pref_Notifications_Notification_Channel_Name">Événements à venir</string>
     <string name="pref_Notifications_Notification_Channel_Description">Afficher les notifications des événements à venir</string>

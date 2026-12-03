@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 02.12.2026, 23:32
+  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 02.12.2026, 19:26
+  ~  * Last modified 03.12.2026, 12:13
   ~  */
   -->
 
@@ -221,6 +221,7 @@
     <string name="msg_event_type_label_added">"Štítek přidán: %1$s"</string>
     <string name="msg_event_type_label_absent">Událost nemá štítek!</string>
     <string name="msg_empty_required_field">"Povinné pole je prázdné: %s"</string>
+    <string name="msg_copied_to_clipboard">Zkopírováno do schránky</string>
 
     <string name="pref_Notifications_Notification_Channel_Name">Nadcházející události</string>
     <string name="pref_Notifications_Notification_Channel_Description">Zobrazit upozornění na nadcházející události</string>

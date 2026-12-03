@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 05.11.2026, 22:39
+  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 05.11.2026, 22:33
+  ~  * Last modified 03.12.2026, 12:37
   ~  */
   -->
 
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <string-array name="changelog" tools:ignore="InconsistentArrays">
+
+        <item>#1.9.4</item>
+        <item>The daily event list in the calendar is now interactive – you can tap on an event to perform an action</item>
+        <item>🤖 Optimization for Android 17 (list widgets have been rewritten)</item>
 
         <item>#1.9.3</item>
         <item>⚪ Added white theme</item>
@@ -37,7 +41,7 @@
         <item>Only enabled sources can be selected in the calendar widget events sources (logic synchronized with other widgets)</item>
         <item>The date and day of the week can be displayed in the header of list widgets</item>
         <item>More widget settings are hidden in extra functions. An active hint has been added to widget settings showing where to find extra functions</item>
-        <item>Bug fixes and optimizations for Android 16 and 17</item>
+        <item>🤖 Bug fixes and optimizations for Android 16 and 17</item>
 
         <item>#1.9.0</item>
         <item>🎯 Quiz Reinvention (extra features), 6 questions types</item>
@@ -84,7 +88,7 @@
         <item>\"Contact photo\", \"Current age\" and \"Bold\" have been added to the list widget</item>
         <item>🖼️ Selection a photo for a local event (local photo or from the contact card). The size of the local photo is set in the common extra setting</item>
         <item>Positioning on the current wedding anniversary in the general list of anniversaries (long tap on the event - all wedding anniversaries)</item>
-        <item>Optimization for Android 15 and 16</item>
+        <item>🤖 Optimization for Android 15 and 16</item>
         <item>Bug fixes</item>
 
         <item>#1.8.6</item>
@@ -97,7 +101,7 @@
         <item>Setting the vertical indent of the event list (extra features - ON, Events list - Top indent)</item>
         <item>List filters for hidden events, favorites, and day counters show events of all types and from all sources</item>
         <item>Age in short format and brackets added to event details in list widget, option \"surround date with brackets\" removed</item>
-        <item>Optimizations for Android 15</item>
+        <item>🤖 Optimizations for Android 15</item>
         <item>Bug fixes</item>
 
         <item>#1.8.5</item>
@@ -107,7 +111,7 @@
         <item>Added app action shortcut to display facts (long tap on app icon)</item>
         <item>A \"Share\" action has been added to notifications, pop-up windows with facts and calendar events</item>
         <item>Added 🌟 favorite contact events to calendar widget</item>
-        <item>Optimization for Android 15</item>
+        <item>🤖 Optimization for Android 15</item>
         <item>Added 🇨🇿 Czech interface language</item>
         <item>Bug fixes</item>
 
@@ -124,7 +128,7 @@
         <item>Set of ageless silhouettes</item>
         <item>Setting the number of days and events in the photo widget</item>
         <item>Forced synchronization of calendars (Settings->Help)</item>
-        <item>Optimization for Android 14</item>
+        <item>🤖 Optimization for Android 14</item>
         <item>Support for non-holiday days from files in the calendar widget</item>
         <item>New action for notifications: \"Attach\"</item>
         <item>Quick selection of sources and types of events for the main list (extra features)</item>
@@ -164,7 +168,7 @@
         <item>Added the ability to specify a caption for list widget (extra features)</item>
         <item>Added the ability to specify event sources for each widget (extra features)</item>
         <item>Added 🇧🇷 Portuguese and 🇫🇷 French translations</item>
-        <item>Optimizations for Android 14</item>
+        <item>🤖 Optimizations for Android 14</item>
 
         <item>#1.7.8</item>
         <item>Added the ability to colorize the entire row with the date color (for list widget)</item>
@@ -291,7 +295,7 @@
         <item>Updated \"How to\" guide</item>
 
         <item>#1.6.3</item>
-        <item>Android 11 and 12 optimizations</item>
+        <item>🤖 Android 11 and 12 optimizations</item>
         <item>Added setting for forced widgets update</item>
         <item>Added warning about enabled battery optimization</item>
         <item>Added event list widget with contact photos</item>
@@ -335,7 +339,7 @@
         <item>Fixed some bugs</item>
 
         <item>#1.5.1</item>
-        <item>Android 11 ready</item>
+        <item>🤖 Android 11 ready</item>
         <item>Added \"How to\" guide with FAQs</item>
         <item>Added separate birthday calendar support with contact name recognition rules</item>
         <item>Added calendar title display in event details</item>
@@ -418,7 +422,7 @@
 
         <item>#1.4.0</item>
         <item>Added notifications of upcoming events. Turn on in settings</item>
-        <item>Android 10 ready</item>
+        <item>🤖 Android 10 ready</item>
 
         <item>#1.3.6</item>
         <item>Added 🇩🇪 German localization</item>
@@ -456,7 +460,7 @@
         <item>#1.3.0</item>
         <item>Added configuration for every widget. New settings: event starting index and font magnify factor (for resizable 2x2 widget). Now you can make your own event ribbon with any number of one event widgets</item>
         <item>Color themes support added. Now there are green, dark gray and full black themes</item>
-        <item>Since this version minimum Android version is 5.0 (for themes support)</item>
+        <item>🤖 Since this version minimum Android version is 5.0 (for themes support)</item>
 
         <item>#1.2.9</item>
         <item>Added layout for 6 and 7 events</item>

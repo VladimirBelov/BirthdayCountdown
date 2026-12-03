@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 03.12.2026, 01:42
+ *  * Created by Vladimir Belov on 03.12.2026, 13:13
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 03.12.2026, 01:25
+ *  * Last modified 03.12.2026, 12:23
  *
  */
 
@@ -37,7 +37,7 @@ public class WidgetPhotoBudget {
      * @param widgetPref      Настройки виджета (список строк)
      * @param widgetWidth     Ширина виджета (dp), 0 если неизвестна
      * @param eventCount      Количество событий для отображения
-     * @param showPhotos      Показывать ли фото (из настроек инфо)
+     * @param showPhotos      Показывать ли фото (из настроек)
      * @param widgetType      Тип виджета (для логирования)
      * @param appWidgetId     ID виджета (для логирования)
      * @param debugOn         Включено ли логирование
@@ -141,18 +141,6 @@ public class WidgetPhotoBudget {
     /** Байты, которые займёт квадратное hero-фото указанного размера */
     public static long heroBytes(int heroSidePx) {
         return 4L * heroSidePx * heroSidePx;
-    }
-
-    /**
-     * Рассчитывает базовый размер фото (без учёта бюджета) для заданной ширины виджета.
-     * Используется для отображения подсказок в UI.
-     */
-    public static int calcBaseSidePx(@NonNull Context context, int widgetWidth) {
-        DisplayMetrics dm = context.getResources().getDisplayMetrics();
-        float density = dm.density;
-        return widgetWidth > 0
-                ? (int) (widgetWidth * density * 1.2 / 6)
-                : (int) (dm.widthPixels * 1.2 / 7);
     }
 
 }

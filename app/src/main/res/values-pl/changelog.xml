@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 05.11.2026, 22:39
+  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 05.11.2026, 22:34
+  ~  * Last modified 03.12.2026, 12:48
   ~  */
   -->
 
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <string-array name="changelog" tools:ignore="InconsistentArrays">
+
+        <item>#1.9.4</item>
+        <item>Lista wydarzeń dnia w kalendarzu jest teraz interaktywna – można dotknąć wydarzenia i wykonać akcję</item>
+        <item>🤖 Optymalizacja dla Androida 17 (przepisano widżety listy)</item>
 
         <item>#1.9.3</item>
         <item>⚪ Dodano biały motyw</item>
@@ -37,7 +41,7 @@
         <item>W źródłach wydarzeń w widżecie kalendarza można wybrać tylko włączone źródła (logika zsynchronizowana z innymi widżetami)</item>
         <item>Data i dzień tygodnia mogą być wyświetlane w nagłówku widżetów listy</item>
         <item>Więcej ustawień widżetu jest ukrytych w funkcjach dodatkowych. Do ustawień widżetu dodano aktywną wskazówkę pokazującą, gdzie znaleźć dodatkowe funkcje</item>
-        <item>Poprawki błędów i optymalizacje dla Androida 16 i 17</item>
+        <item>🤖 Poprawki błędów i optymalizacje dla Androida 16 i 17</item>
 
         <item>#1.9.0</item>
         <item>🎯 Quiz Reinvention (dodatkowe funkcje), 6 typów pytań</item>
@@ -84,7 +88,7 @@
         <item>Do widżetu listy dodano \"Zdjęcie kontaktu\", \"Aktualny wiek\" i \"Pogrubienie\"</item>
         <item>Wybór zdjęcia dla wydarzenia lokalnego (zdjęcie lokalne lub z karty kontaktu). Rozmiar zdjęcia lokalnego jest ustawiany w ustawieniu dodatkowym</item>
         <item>Ustawianie bieżącej rocznicy ślubu na ogólnej liście rocznic (długie dotknięcie wydarzenia – wszystkie rocznice ślubu)</item>
-        <item>Optymalizacja dla Androida 15 i 16</item>
+        <item>🤖 Optymalizacja dla Androida 15 i 16</item>
         <item>Poprawki błędów</item>
 
         <item>#1.8.6</item>
@@ -97,7 +101,7 @@
         <item>Ustawianie wcięcia pionowego listy zdarzeń (Funkcje dodatkowe - WŁ., Lista zdarzeń - Wcięcie pionowe)</item>
         <item>Filtry listy dla ukrytych zdarzeń, ulubionych i liczników dni pokazują zdarzenia wszystkich typów i ze wszystkich źródeł</item>
         <item>Dodano krótki format wieku i nawiasy do szczegółów wydarzenia w widżecie listy, usunięto opcję „umieszczania daty w nawiasach”</item>
-        <item>Optymalizacje dla Androida 15</item>
+        <item>🤖 Optymalizacje dla Androida 15</item>
         <item>Poprawki błędów</item>
 
         <item>#1.8.5</item>
@@ -107,7 +111,7 @@
         <item>Dodano szybką akcję wyświetlania faktów (długie dotknięcie ikony aplikacji)</item>
         <item>Do powiadomień, wyskakujących okienek z faktami i wydarzeń w kalendarzu dodano akcję \"Udostępnij\"</item>
         <item>Dodano 🌟 ulubione wydarzenia kontaktów do widżetu kalendarza</item>
-        <item>Optymalizacja dla Androida 15</item>
+        <item>🤖 Optymalizacja dla Androida 15</item>
         <item>Dodano język interfejsu w języku 🇨🇿 czeskim</item>
         <item>Poprawki błędów</item>
 
@@ -124,7 +128,7 @@
         <item>Zestaw ponadczasowych sylwetek</item>
         <item>Ustawianie liczby dni i wydarzeń w widżecie zdjęć</item>
         <item>Wymuszona synchronizacja kalendarzy (Ustawienia->Pomoc)</item>
-        <item>Optymalizacja dla Androida 14</item>
+        <item>🤖 Optymalizacja dla Androida 14</item>
         <item>Obsługa dni nieświątecznych z plików w widżecie kalendarza</item>
         <item>Nowa akcja dla powiadomień: \"Załącz\"</item>
         <item>Szybki wybór źródeł i typów wydarzeń dla listy głównej (dodatkowe funkcje)</item>

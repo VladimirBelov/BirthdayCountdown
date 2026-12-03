@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 02.12.2026, 23:32
+  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 02.12.2026, 19:23
+  ~  * Last modified 03.12.2026, 12:09
   ~  */
   -->
 
@@ -221,6 +221,7 @@
     <string name="msg_event_type_label_added">"Метка добавлена: %1$s"</string>
     <string name="msg_event_type_label_absent">У события отсутствует метка!</string>
     <string name="msg_empty_required_field">"Не заполнено обязательное поле: %s"</string>
+    <string name="msg_copied_to_clipboard">Скопировано в буфер обмена</string>
 
     <string name="pref_Notifications_Notification_Channel_Name">Предстоящие события</string>
     <string name="pref_Notifications_Notification_Channel_Description">Показывать уведомления о предстоящих событиях</string>

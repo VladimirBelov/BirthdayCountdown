@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 03.12.2026, 01:42
+ *  * Created by Vladimir Belov on 03.12.2026, 13:13
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 03.12.2026, 01:41
+ *  * Last modified 03.12.2026, 12:24
  *
  */
 
@@ -12,9 +12,6 @@ import android.app.Activity;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProviderInfo;
 import android.content.ActivityNotFoundException;
-import android.content.ClipData;
-import android.content.ClipboardManager;
-import android.content.Context;
 import android.content.Intent;
 import android.content.res.TypedArray;
 import android.graphics.Color;
@@ -38,7 +35,6 @@ import android.widget.RelativeLayout;
 import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
@@ -285,21 +281,7 @@ public class WidgetConfigureActivity extends AppCompatActivity {
             // Инициализация элементов UI (адаптеры, слушатели)
 
             tvPhotoHint = findViewById(R.id.hintFontMagnifyPhoto);
-            tvPhotoHint.setOnLongClickListener(v -> {
-                String text = tvPhotoHint.getText().toString();
-                if (text.isEmpty()) return true;
-
-                ClipboardManager clipboard = (ClipboardManager) v.getContext()
-                        .getSystemService(Context.CLIPBOARD_SERVICE);
-                ClipData clip = ClipData.newPlainText("Скопированный текст", text);
-
-                if (clipboard != null) {
-                    clipboard.setPrimaryClip(clip);
-                    Toast.makeText(v.getContext(), "Скопировано в буфер обмена", Toast.LENGTH_SHORT).show();
-                }
-
-                return true; // событие обработано, обычный клик не сработает
-            });
+            if (tvPhotoHint != null) UiTools.addCopyTextToClipboardAction(tvPhotoHint);
 
             //Стартовый номер (спиннер уже в layout, адаптер из XML)
             //Масштабирование

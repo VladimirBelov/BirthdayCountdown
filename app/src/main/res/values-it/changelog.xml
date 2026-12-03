@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 05.11.2026, 22:39
+  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 05.11.2026, 22:35
+  ~  * Last modified 03.12.2026, 12:50
   ~  */
   -->
 
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <string-array name="changelog" tools:ignore="InconsistentArrays">
+
+        <item>#1.9.4</item>
+        <item>"L'elenco degli eventi del giorno nel calendario è ora interattivo: è possibile toccare un evento per eseguire un'azione"</item>
+        <item>🤖 Ottimizzazione per Android 17 (i widget di elenco sono stati riscritti)</item>
 
         <item>#1.9.3</item>
         <item>⚪ Aggiunto tema bianco</item>

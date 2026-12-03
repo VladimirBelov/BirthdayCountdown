@@ -1,19 +1,24 @@
 /*
  * *
- *  * Created by Vladimir Belov on 11.10.2026, 02:50
+ *  * Created by Vladimir Belov on 03.12.2026, 13:13
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 11.10.2026, 01:57
+ *  * Last modified 03.12.2026, 12:23
  *
  */
 
 package org.vovka.birthdaycountdown.utils;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.widget.SeekBar;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 
@@ -21,6 +26,8 @@ import org.vovka.birthdaycountdown.R;
 
 public class UiTools {
     private static final int TAG_ORIGINAL_DRAWABLE = R.id.tag_original_drawable;
+
+    /** Добавить эффект нажатия как у кнопки для TextView */
     public static void addClickEffect(@NonNull View view) {
 
         // Получаем оригинальный drawable из Tag или из текущего фона
@@ -52,6 +59,28 @@ public class UiTools {
 
         // Применяем
         view.setBackground(listDrawable);
+    }
+
+    /** Добавляет возможность по долгому нажатию скопировать содержимое TextView (текст) в буфер обмена
+     * @param tv TextView
+     */
+    public static void addCopyTextToClipboardAction(@NonNull TextView tv) {
+        tv.setOnLongClickListener(v -> {
+            String text = tv.getText().toString();
+            if (text.isEmpty()) return true;
+
+            Context context = v.getContext();
+            ClipboardManager clipboard = (ClipboardManager) context
+                    .getSystemService(Context.CLIPBOARD_SERVICE);
+            ClipData clip = ClipData.newPlainText(text, text);
+
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(clip);
+                Toast.makeText(context, context.getString(R.string.msg_copied_to_clipboard), Toast.LENGTH_SHORT).show();
+            }
+
+            return true; // событие обработано, обычный клик не сработает
+        });
     }
 
     /**

@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 02.12.2026, 23:32
+ *  * Created by Vladimir Belov on 03.12.2026, 13:13
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 02.12.2026, 22:10
+ *  * Last modified 03.12.2026, 13:10
  *
  */
 
@@ -17,7 +17,6 @@ import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.DisplayMetrics;
 import android.util.Log;
 import android.util.SparseArray;
 import android.util.SparseIntArray;
@@ -59,7 +58,6 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
     private Resources localizedResources;
     final int widgetID;
     int widgetWidth;
-    float floatDensity;
     List<String> widgetPref;
     private List<String> widgetPref_eventInfo = new ArrayList<>();
     int widgetPref_onClick = 0;
@@ -413,8 +411,6 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
 
             Bundle options = AppWidgetManager.getInstance(context).getAppWidgetOptions(widgetID);
             this.widgetWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
-            DisplayMetrics displayMetrics = localizedResources.getDisplayMetrics();
-            this.floatDensity = displayMetrics.density;
 
             final AppWidgetProviderInfo appWidgetInfo = AppWidgetManager.getInstance(context).getAppWidgetInfo(widgetID);
             if (appWidgetInfo == null) return;
@@ -468,11 +464,10 @@ public class WidgetPhotoListDataProvider implements RemoteViewsService.RemoteVie
 
             final long t2 = System.currentTimeMillis();
 
-            // Сброс учёта и расчёт размера фото — ВСЕГДА, вне кулдауна
+            // Сброс учёта и расчёт размера фото
             photoBytesAtPos.clear();
             photoUsedBytes = 0;
             viewCallCount = 0;
-            //viewBytesTotal = 0;
             cacheHit = 0;
             cacheMiss = 0;
             calcPhotoParams();

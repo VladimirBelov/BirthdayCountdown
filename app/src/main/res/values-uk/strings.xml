@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 02.12.2026, 23:32
+  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 02.12.2026, 19:24
+  ~  * Last modified 03.12.2026, 12:11
   ~  */
   -->
 
@@ -221,6 +221,7 @@
     <string name="msg_event_type_label_added">"Додано мітку: %1$s"</string>
     <string name="msg_event_type_label_absent">У події відсутня мітка!</string>
     <string name="msg_empty_required_field">"Обов'язкове поле порожнє: %s"</string>
+    <string name="msg_copied_to_clipboard">Скопійовано в буфер обміну</string>
 
     <string name="pref_Notifications_Notification_Channel_Name">Майбутні події</string>
     <string name="pref_Notifications_Notification_Channel_Description">Показати повiдомлення про майбутні події</string>
