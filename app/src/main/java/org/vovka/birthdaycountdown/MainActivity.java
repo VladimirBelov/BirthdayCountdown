@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 29.11.2026, 23:22
+ *  * Created by Vladimir Belov on 08.12.2026, 02:14
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 27.11.2026, 21:46
+ *  * Last modified 08.12.2026, 02:13
  *
  */
 
@@ -799,7 +799,15 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
 
             } else if (itemId == Constants.ContextMenu_ShareAsText) {
 
-                shareEventAsText(contactID);
+                boolean includeDescription = false;
+                if (listView.getAdapter() instanceof EventsAdapter) {
+                    EventsAdapter adapter = (EventsAdapter) listView.getAdapter();
+                    if (adapter.expandedDescriptions.contains(eventKey)) {
+                        includeDescription = true;
+                    }
+                }
+
+                shareEventAsText(contactID, includeDescription);
                 return true;
 
             } else if (itemId == Constants.ContextMenu_xDaysEvent) {
@@ -927,7 +935,7 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
         }
     }
 
-    private void shareEventAsText(String contactID) {
+    private void shareEventAsText(String contactID, boolean includeDescription) {
         try {
 
             StringBuilder textBig = new StringBuilder();
@@ -943,6 +951,14 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
                 textBig
                         .append(": ")
                         .append(selectedEvent[ContactsEvents.Position_age_caption]);
+            if (includeDescription) {
+                String eventDescription = selectedEvent[ContactsEvents.Position_eventDescription].trim();
+                if (!TextUtils.isEmpty(eventDescription)) {
+                    textBig
+                            .append(":\n")
+                            .append(eventDescription);
+                }
+            }
 
             if (eventsData.preferences_list_event_info.contains(getString(R.string.pref_List_EventInfo_Age))) {
                 String eventSubType = selectedEvent[ContactsEvents.Position_eventSubType];
@@ -2948,7 +2964,7 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
 
         private final List<String> listAll;
         /** Хранилище состояний: какие события имеют раскрытое описание */
-        private final Set<String> expandedDescriptions = new HashSet<>();
+        final Set<String> expandedDescriptions = new HashSet<>();
         final int dimen_details;
         final int dimen_name;
         final int dimen_date;
@@ -3129,6 +3145,7 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
                             holder.ShowDescriptionImageView.setVisibility(View.GONE);
                         } else if (EventDisplayConfig.DESC_INLINE.equals(descSetting) || descSetting.isEmpty()) {
                             // Описание сразу под деталями события
+                            expandedDescriptions.add(eventKey);
                             holder.DescriptionTextView.setVisibility(View.VISIBLE);
                             holder.DescriptionTextView.setText(eventDescription);
                             holder.ShowDescriptionImageView.setVisibility(View.GONE);
@@ -3158,6 +3175,8 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
                             };
                             holder.ShowDescriptionImageView.setOnClickListener(listener);
                             holder.DescriptionTextView.setOnClickListener(listener);
+                            // Пробрасываем долгое нажатие на всю карточку
+                            holder.DescriptionTextView.setOnLongClickListener(v -> listView.performLongClick());
                         }
                         int descColor = result.descColor;
                         if (descColor != 0) holder.DescriptionTextView.setTextColor(descColor);
@@ -3191,6 +3210,7 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
                     String eventDescription = singleEventArray[ContactsEvents.Position_eventDescription].trim();
                     if (!eventDescription.isEmpty()) {
                         if (result.inlineDescription != null) {
+                            expandedDescriptions.add(eventKey);
                             holder.DescriptionTextView.setVisibility(View.VISIBLE);
                             holder.DescriptionTextView.setText(eventDescription);
                             holder.ShowDescriptionImageView.setVisibility(View.GONE);
@@ -3219,6 +3239,8 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
                             };
                             holder.ShowDescriptionImageView.setOnClickListener(listener);
                             holder.DescriptionTextView.setOnClickListener(listener);
+                            // Пробрасываем долгое нажатие на всю карточку
+                            holder.DescriptionTextView.setOnLongClickListener(v -> listView.performLongClick());
                         }
 
                     } else {
@@ -3226,8 +3248,6 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
                         holder.DescriptionTextView.setVisibility(View.GONE);
                     }
                 }
-
-
 
                 //Фон
                 GradientDrawable drawableBack = new GradientDrawable();

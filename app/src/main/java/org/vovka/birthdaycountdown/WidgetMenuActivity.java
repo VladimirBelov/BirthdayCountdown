@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 29.11.2026, 23:22
+ *  * Created by Vladimir Belov on 08.12.2026, 02:14
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 27.11.2026, 22:02
+ *  * Last modified 08.12.2026, 00:38
  *
  */
 package org.vovka.birthdaycountdown;
@@ -77,6 +77,7 @@ public class WidgetMenuActivity extends Activity {
     private ArrayList<String> recentFactsLocal;
     private IconArrayAdapter adapter;
     private boolean isFactMode = false;
+    private String descriptionText = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -234,9 +235,10 @@ public class WidgetMenuActivity extends Activity {
                     }
                 }
 
-                if (!TextUtils.isEmpty(singleEventArray[ContactsEvents.Position_eventDescription])) {
+                final String eventDescription = singleEventArray[ContactsEvents.Position_eventDescription];
+                if (!TextUtils.isEmpty(eventDescription)) {
                     TextView descriptionView = findViewById(R.id.viewDescription);
-                    descriptionView.setText(singleEventArray[ContactsEvents.Position_eventDescription]);
+                    descriptionView.setText(eventDescription);
                     ImageView buttonShowDescription = findViewById(R.id.buttonShowDescription);
                     buttonShowDescription.setVisibility(View.VISIBLE);
                     buttonShowDescription.setClickable(true);
@@ -248,9 +250,11 @@ public class WidgetMenuActivity extends Activity {
                         if (descriptionView.getVisibility() != View.VISIBLE) {
                             descriptionView.setVisibility(View.VISIBLE);
                             buttonShowDescription.setImageDrawable(AppCompatResources.getDrawable(this, android.R.drawable.arrow_up_float));
+                            descriptionText = eventDescription;
                         } else {
                             descriptionView.setVisibility(View.GONE);
                             buttonShowDescription.setImageDrawable(AppCompatResources.getDrawable(this, android.R.drawable.arrow_down_float));
+                            descriptionText = "";
                         }
                     };
                     buttonShowDescription.setOnClickListener(listener);
@@ -324,7 +328,10 @@ public class WidgetMenuActivity extends Activity {
 
             switch (menuActions.get(itemId)) {
                 case Constants.ContextMenu_ShareAsText:
-                    final String plainText = HtmlCompat.fromHtml(eventText, HtmlCompat.FROM_HTML_MODE_LEGACY).toString();
+                    String plainText = HtmlCompat.fromHtml(eventText, HtmlCompat.FROM_HTML_MODE_LEGACY).toString();
+                    if (!TextUtils.isEmpty(descriptionText)) {
+                        plainText += ":\n" + descriptionText;
+                    }
                     Intent intentShare = new Intent(Intent.ACTION_SEND);
                     intentShare.setType(ClipDescription.MIMETYPE_TEXT_PLAIN);
                     intentShare.putExtra(Intent.EXTRA_TEXT, plainText);

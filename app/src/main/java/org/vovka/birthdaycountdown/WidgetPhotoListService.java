@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 02.12.2026, 15:42
+ *  * Created by Vladimir Belov on 08.12.2026, 02:14
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 02.12.2026, 15:06
+ *  * Last modified 08.12.2026, 00:38
  *
  */
 
@@ -16,11 +16,9 @@ import android.widget.RemoteViewsService;
  * Он действует как мост между виджетом и источником данных. Он использует
  * реализацию {@link android.widget.RemoteViewsService.RemoteViewsFactory} для управления списком представлений,
  * которые отображаются в виджете.
- * @deprecated Используется только на API < 31.
+ * Используется только на API < 31.
  * На API 31+ коллекция собирается напрямую через RemoteCollectionItems.
  */
-@SuppressWarnings("DeprecatedIsStillUsed")
-@Deprecated
 public class WidgetPhotoListService extends RemoteViewsService {
 
     @Override
