@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
+  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 03.12.2026, 12:11
+  ~  * Last modified 09.12.2026, 14:08
   ~  */
   -->
 
@@ -995,6 +995,9 @@
     <string name="widget_config_color_border_label">Color del borde del widget</string>
     <string name="widget_config_color_border_description">Color del borde del widget</string>
 
+    <string name="widget_config_color_moon_label">Color de la Luna</string>
+    <string name="widget_config_color_moon_description">Color para el símbolo de la Luna</string>
+
     <string name="widget_config_color_grid_label">Color de la cuadrícula</string>
     <string name="widget_config_color_grid_description">Color de la cuadrícula para los días</string>
 
@@ -1013,6 +1016,7 @@ Haga clic largo en el elemento para seleccionar el color"</string>
     <string name="widget_config_font_magnify_month_label">Título del mes</string>
     <string name="widget_config_font_magnify_weekday_label">Días laborables</string>
     <string name="widget_config_font_magnify_day_label">Días</string>
+    <string name="widget_config_font_magnify_moon_label">Símbolo de la Luna</string>
     <string name="widget_config_onclick_label">Comportamiento al hacer clic</string>
     <string name="widget_config_onclick_common_label">Días sin eventos:</string>
     <string name="widget_config_onclick_holidays_label">Días con eventos:</string>
@@ -1081,6 +1085,7 @@ Haga clic largo en el elemento para seleccionar el color"</string>
         <item>Resaltar el día de la semana</item>
         <item>Cuadrícula diaria</item>
         <item>Marcadores de eventos en color</item>
+        <item>🌗 Fases lunares</item>
     </string-array>
 
     <string-array name="pref_widget_month_onclick_holidays_entries">

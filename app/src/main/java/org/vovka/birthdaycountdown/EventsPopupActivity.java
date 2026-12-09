@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 15.10.2026, 16:49
+ *  * Created by Vladimir Belov on 09.12.2026, 14:54
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 11.10.2026, 13:48
+ *  * Last modified 09.12.2026, 13:02
  *
  */
 
@@ -62,6 +62,7 @@ public class EventsPopupActivity extends Activity {
 
             txtCaption = findViewById(R.id.textCaption);
             txtInfo = findViewById(R.id.textInfo);
+            if (txtInfo != null) txtInfo.setVisibility(View.VISIBLE);
 
             updateInfoText();
 

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
+  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 03.12.2026, 12:10
+  ~  * Last modified 09.12.2026, 14:08
   ~  */
   -->
 
@@ -995,6 +995,9 @@
     <string name="widget_config_color_border_label">Widget-Rahmenfarbe</string>
     <string name="widget_config_color_border_description">Rahmenfarbe für Widget</string>
 
+    <string name="widget_config_color_moon_label">Mondfarbe</string>
+    <string name="widget_config_color_moon_description">Farbe für das Mondsymbol</string>
+
     <string name="widget_config_color_grid_label">Rasterfarbe</string>
     <string name="widget_config_color_grid_description">Rasterfarbe für Tage</string>
 
@@ -1013,6 +1016,7 @@ Klicken Sie lange auf das Element, um die Farbe auszuwählen"</string>
     <string name="widget_config_font_magnify_month_label">Monatstitel</string>
     <string name="widget_config_font_magnify_weekday_label">Wochentage</string>
     <string name="widget_config_font_magnify_day_label">Tage</string>
+    <string name="widget_config_font_magnify_moon_label">Mondsymbol</string>
     <string name="widget_config_onclick_label">Bei-Klick-Verhalten</string>
     <string name="widget_config_onclick_common_label">Tage ohne Ereignisse:</string>
     <string name="widget_config_onclick_holidays_label">Tage mit Ereignisse:</string>
@@ -1081,6 +1085,7 @@ Klicken Sie lange auf das Element, um die Farbe auszuwählen"</string>
         <item>Wochentag hervorheben</item>
         <item>Tagesraster</item>
         <item>Farbige Ereignismarkierungen</item>
+        <item>🌗 Mondphasen</item>
     </string-array>
 
     <string-array name="pref_widget_month_onclick_holidays_entries">

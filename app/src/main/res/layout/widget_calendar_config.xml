@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 29.10.2026, 17:26
+  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 29.10.2026, 17:19
+  ~  * Last modified 09.12.2026, 10:43
   ~  */
   -->
 
@@ -500,6 +500,77 @@
                             app:tint="?attr/colorAccent" />
                     </LinearLayout>
 
+                    <!-- 5. Контейнер для масштабирования фаз Луны -->
+                    <LinearLayout
+                        android:id="@+id/blockFontMagnifyMoon"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/captionFontMagnifyMoon"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="10"
+                                android:text="@string/widget_config_font_magnify_moon_label"
+                                android:textAppearance="?android:attr/textAppearanceSmall"
+                                android:textColor="?android:attr/textColorSecondary" />
+
+                            <TextView
+                                android:id="@+id/valueFontMagnifyMoon"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginEnd="10dp"
+                                android:textAppearance="?android:attr/textAppearanceSmall"
+                                android:textColor="?android:attr/textColorSecondary" />
+
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/containerFontMagnifyMoon"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical">
+
+                            <ImageButton
+                                android:id="@+id/btnFontMagnifyMoonMinus"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/hint_Less"
+                                android:src="@drawable/ic_menu_sub"
+                                app:tint="?attr/colorAccent" />
+
+                            <SeekBar
+                                android:id="@+id/seekFontMagnifyMoon"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:layout_marginStart="-8dp"
+                                android:layout_marginEnd="-8dp"
+                                android:contentDescription="@string/widget_config_font_magnify_moon_label"
+                                android:maxHeight="50dp"
+                                android:minHeight="50dp"
+                                android:thumbTintMode="src_in" />
+
+                            <ImageButton
+                                android:id="@+id/btnFontMagnifyMoonPlus"
+                                android:layout_width="40dp"
+                                android:layout_height="40dp"
+                                android:background="?attr/selectableItemBackgroundBorderless"
+                                android:contentDescription="@string/hint_More"
+                                android:src="@android:drawable/ic_menu_add"
+                                app:tint="?attr/colorAccent" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+
                 </LinearLayout>
 
                 <View
@@ -860,7 +931,34 @@
                     app:dialogIcon="@drawable/ic_menu_paste"
                     android:visibility="gone"/>
 
+                <View
+                    android:id="@+id/dividerMoon"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="10dip"
+                    android:layout_marginBottom="10dip"
+                    android:background="?attr/listDividerColor"
+                    android:visibility="gone"/>
+
+                <org.vovka.birthdaycountdown.ColorPicker
+                    android:id="@+id/colorMoon"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="2dp"
+                    android:paddingEnd="10dp"
+                    app:title="@string/widget_config_color_moon_label"
+                    app:summary="@string/widget_config_color_moon_description"
+                    app:defaultValue="@color/pref_Widgets_Color_Moon_default"
+                    app:choices="@array/default_color_background_values"
+                    app:icon="@null"
+                    app:numColumns="5"
+                    app:itemLayout="@layout/item_color"
+                    app:dialogTitle="@string/widget_config_color_moon_label"
+                    app:dialogIcon="@drawable/ic_menu_paste"
+                    android:visibility="gone"/>
+
             </LinearLayout>
+
         </ScrollView>
 
         <LinearLayout

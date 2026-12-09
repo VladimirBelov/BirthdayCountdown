@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
+  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 03.12.2026, 12:09
+  ~  * Last modified 09.12.2026, 14:05
   ~  */
   -->
 
@@ -998,6 +998,9 @@
     <string name="widget_config_color_grid_label">Цвет сетки</string>
     <string name="widget_config_color_grid_description">Цвет сетки для дней</string>
 
+    <string name="widget_config_color_moon_label">Цвет Луны</string>
+    <string name="widget_config_color_moon_description">Цвет для символа Луны</string>
+
     <string name="widget_config_layout_title">Количество месяцев</string>
     <string name="widget_config_layout_description">Сколько месяцев отображать</string>
     <string name="widget_config_month_events_sources_label">Источники праздников и событий</string>
@@ -1013,6 +1016,7 @@
     <string name="widget_config_font_magnify_month_label">Название месяца</string>
     <string name="widget_config_font_magnify_weekday_label">Дни недели</string>
     <string name="widget_config_font_magnify_day_label">Дни</string>
+    <string name="widget_config_font_magnify_moon_label">Символ Луны</string>
     <string name="widget_config_onclick_label">Реакция на нажатие</string>
     <string name="widget_config_onclick_common_label">Дни без событий:</string>
     <string name="widget_config_onclick_holidays_label">Дни с событиями:</string>
@@ -1081,6 +1085,7 @@
         <item>Выделить день недели</item>
         <item>Сетка дней</item>
         <item>Цветные маркеры событий</item>
+        <item>🌗 Фазы Луны</item>
     </string-array>
 
     <string-array name="pref_widget_month_onclick_holidays_entries">

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
+  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 03.12.2026, 12:10
+  ~  * Last modified 09.12.2026, 14:05
   ~  */
   -->
 
@@ -998,6 +998,9 @@
     <string name="widget_config_color_grid_label">Grid color</string>
     <string name="widget_config_color_grid_description">Grid color for days</string>
 
+    <string name="widget_config_color_moon_label">Moon color</string>
+    <string name="widget_config_color_moon_description">Color for the Moon symbol</string>
+
     <string name="widget_config_layout_title">Months layout</string>
     <string name="widget_config_layout_description">How many months to display</string>
     <string name="widget_config_month_events_sources_label">Sources of holidays and events</string>
@@ -1013,6 +1016,7 @@ Long click on item to select color"</string>
     <string name="widget_config_font_magnify_month_label">Month title</string>
     <string name="widget_config_font_magnify_weekday_label">Weekdays</string>
     <string name="widget_config_font_magnify_day_label">Days</string>
+    <string name="widget_config_font_magnify_moon_label">Moon symbol</string>
     <string name="widget_config_onclick_label">On click behavior</string>
     <string name="widget_config_onclick_common_label">Ordinary days:</string>
     <string name="widget_config_onclick_holidays_label">Days with events:</string>
@@ -1081,6 +1085,7 @@ Long click on item to select color"</string>
         <item>Highlight day of week</item>
         <item>Day grid</item>
         <item>Colored events markers</item>
+        <item>🌗 Moon phases</item>
     </string-array>
 
     <string-array name="pref_widget_month_onclick_holidays_entries">
@@ -2440,6 +2445,7 @@ Long click on item to select color"</string>
     <color name="pref_Widgets_Color_WidgetBackground_default" translatable="false">@color/dark_gray_transp</color>
     <color name="pref_Widgets_Color_WidgetBorder_default" translatable="false">@color/widget_border_grey</color>
     <color name="pref_Widgets_Color_Grid_default" translatable="false">@color/widget_calendar_grid_white</color>
+    <color name="pref_Widgets_Color_Moon_default" translatable="false">@color/back03</color>
     <color name="pref_Widgets_Color_Calendar_Back_default" translatable="false">@color/black_transp</color>
     <color name="pref_Widgets_Color_Calendar_HeaderBack_default" translatable="false">@color/dark_gray_transp</color>
     <color name="pref_Widgets_Color_Calendar_Common_default" translatable="false">@color/white</color>
@@ -2745,6 +2751,7 @@ Long click on item to select color"</string>
     <string name="widget_config_elements_highlight_day" translatable="false">8</string>
     <string name="widget_config_elements_grid" translatable="false">9</string>
     <string name="widget_config_elements_dots" translatable="false">10</string>
+    <string name="widget_config_elements_moon_phases" translatable="false">11</string>
     <string-array name="widget_config_elements_values" translatable="false">
         <item>@string/widget_config_elements_month</item>
         <item>@string/widget_config_elements_year</item>
@@ -2756,6 +2763,7 @@ Long click on item to select color"</string>
         <item>@string/widget_config_elements_highlight_weekday</item>
         <item>@string/widget_config_elements_grid</item>
         <item>@string/widget_config_elements_dots</item>
+        <item>@string/widget_config_elements_moon_phases</item>
     </string-array>
 
     <string name="previous_month_arrow" translatable="false">˄</string>

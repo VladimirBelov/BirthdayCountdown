@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 02.12.2026, 23:32
+ *  * Created by Vladimir Belov on 09.12.2026, 14:54
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 02.12.2026, 21:27
+ *  * Last modified 09.12.2026, 10:41
  *
  */
 package org.vovka.birthdaycountdown;
@@ -103,11 +103,13 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
     ColorPicker pickerColorWidgetBackground;
     ColorPicker pickerColorWidgetBorder;
     ColorPicker pickerColorGrid;
+    ColorPicker pickerColorMoon;
     LinearLayout blockFontMagnifyManual;
     SeekBar seekFontMagnify;
     SeekBar seekFontMagnifyDay;
     SeekBar seekFontMagnifyMonth;
     SeekBar seekFontMagnifyWeek;
+    SeekBar seekFontMagnifyMoon;
     Spinner spinnerLayout;
     Spinner spinnerColorDots;
     Spinner spinnerMonthShift;
@@ -118,6 +120,7 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
     TextView valueFontMagnifyDay;
     TextView valueFontMagnifyMonth;
     TextView valueFontMagnifyWeek;
+    TextView valueFontMagnifyMoon;
     private Menu menuOptions;
     @Nullable
     private AlertDialog loadTemplateDialog;
@@ -333,6 +336,21 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
             });
             UiTools.setupSeekBarButtons(this, seekFontMagnifyDay, R.id.btnFontMagnifyDayMinus, R.id.btnFontMagnifyDayPlus);
 
+            seekFontMagnifyMoon = findViewById(R.id.seekFontMagnifyMoon);
+            seekFontMagnifyMoon.setMax(5); // Шаги: 0..5 -> 50%..100%
+            valueFontMagnifyMoon = findViewById(R.id.valueFontMagnifyMoon);
+            seekFontMagnifyMoon.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                    valueFontMagnifyMoon.setText(getString(R.string.pref_List_FontMagnify_progress, String.valueOf(50 + seekFontMagnifyMoon.getProgress() * 10)));
+                }
+                @Override
+                public void onStartTrackingTouch(SeekBar seekBar) {}
+                @Override
+                public void onStopTrackingTouch(SeekBar seekBar) {}
+            });
+            UiTools.setupSeekBarButtons(this, seekFontMagnifyMoon, R.id.btnFontMagnifyMoonMinus, R.id.btnFontMagnifyMoonPlus);
+            pickerColorMoon = findViewById(R.id.colorMoon);
+
             checkFontMagnifyManual.setOnCheckedChangeListener((buttonView, isChecked) -> updateVisibility());
 
             //Реакция на нажатие
@@ -473,6 +491,7 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
                 int prefFontMagnify_Month = 0;
                 int prefFontMagnify_Weekdays = 0;
                 int prefFontMagnify_Days = 0;
+                int prefFontMagnify_Moon = 0; // По умолчанию 0 -> 100%
                 if (widgetPref.size() > 6) {
                     prefFontMagnify = widgetPref.get(6).split(Constants.REGEX_PLUS, -1);
                     try {
@@ -481,6 +500,9 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
                             prefFontMagnify_Month = Integer.parseInt(prefFontMagnify[1]);
                             prefFontMagnify_Weekdays = Integer.parseInt(prefFontMagnify[2]);
                             prefFontMagnify_Days = Integer.parseInt(prefFontMagnify[3]);
+                            if (prefFontMagnify.length > 4 && !prefFontMagnify[4].isEmpty()) {
+                                prefFontMagnify_Moon = Integer.parseInt(prefFontMagnify[4]);
+                            }
                         } else {
                             this.checkFontMagnifyManual.setChecked(true);
                         }
@@ -498,6 +520,12 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
 
                 seekFontMagnifyDay.setProgress(prefFontMagnify_Days + 5);
                 valueFontMagnifyDay.setText(getString(R.string.pref_List_FontMagnify_progress, String.valueOf(100 + (seekFontMagnifyDay.getProgress() - 5) * 10)));
+
+                // Ограничиваем значение для ползунка 0..5 (50%..100%)
+                int moonProgress = Math.max(0, Math.min(5, prefFontMagnify_Moon + 5));
+                seekFontMagnifyMoon.setProgress(moonProgress);
+                valueFontMagnifyMoon.setText(getString(R.string.pref_List_FontMagnify_progress, String.valueOf(50 + moonProgress * 10)));
+
             } catch (Exception e) {/**/}
 
             //Реакция на нажатие
@@ -526,6 +554,7 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
                 @ColorInt int colorWidgetBackground = ContextCompat.getColor(this.eventsData.getContext(), R.color.pref_Widgets_Color_Calendar_Back_default);
                 @ColorInt int colorWidgetBorder = ContextCompat.getColor(this.eventsData.getContext(), R.color.pref_Widgets_Color_WidgetBorder_default);
                 @ColorInt int colorGrid = ContextCompat.getColor(this.eventsData.getContext(), R.color.pref_Widgets_Color_Grid_default);
+                @ColorInt int colorMoon = ContextCompat.getColor(this.eventsData.getContext(), R.color.pref_Widgets_Color_Moon_default);
                 String eventColorDot = getString(R.string.widget_config_color_dots_default);
                 if (widgetPref.size() > 7 && !widgetPref.get(7).isEmpty()) {
                     try {
@@ -540,11 +569,15 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
                         if (prefColors.length > 3 && !prefColors[3].isEmpty()) {
                             eventColorDot = prefColors[3];
                         }
+                        if (prefColors.length > 4 && !prefColors[4].isEmpty()) {
+                            colorMoon = Color.parseColor(prefColors[4]);
+                        }
                     } catch (IllegalArgumentException ignored) { /**/ }
                 }
                 pickerColorWidgetBackground.setColor(colorWidgetBackground);
                 pickerColorWidgetBorder.setColor(colorWidgetBorder);
                 pickerColorGrid.setColor(colorGrid);
+                pickerColorMoon.setColor(colorMoon);
 
                 List<String> colorDots = Arrays.asList(getResources().getStringArray(R.array.widget_config_color_dots_entries));
                 if (colorDots.contains(eventColorDot)) {
@@ -696,18 +729,22 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
             }
 
             final String eventSources = TextUtils.join("+", eventSourcesSelected);
+
             String fontMagnify;
             if (this.checkFontMagnifyManual.isChecked()) {
                 fontMagnify = String.valueOf(seekFontMagnify.getProgress() - 5);
             } else {
-                fontMagnify =  String.valueOf(seekFontMagnify.getProgress() - 5)
+                fontMagnify = String.valueOf(seekFontMagnify.getProgress() - 5)
                         .concat("+")
                         .concat(String.valueOf(seekFontMagnifyMonth.getProgress() - 5))
                         .concat("+")
                         .concat(String.valueOf(seekFontMagnifyWeek.getProgress() - 5))
                         .concat("+")
-                        .concat(String.valueOf(seekFontMagnifyDay.getProgress() - 5));
+                        .concat(String.valueOf(seekFontMagnifyDay.getProgress() - 5))
+                        .concat("+")
+                        .concat(String.valueOf(seekFontMagnifyMoon.getProgress() - 5));
             }
+
             List<String> onclickHolidaysIDs = Arrays.asList(getResources().getStringArray(R.array.pref_widget_month_onclick_holidays_values));
             List<String> onclickCommonIDs = Arrays.asList(getResources().getStringArray(R.array.pref_widget_month_onclick_common_values));
             final String selectedOnClick = onclickCommonIDs.get(spinnerOnClickCommon.getSelectedItemPosition())
@@ -721,6 +758,9 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
             final int colorGrid = pickerColorGrid.getColor();
             final String selectedGrid = colorGrid != ContextCompat.getColor(this, R.color.pref_Widgets_Color_Grid_default)
                     ? ImageUtils.toARGBString(colorGrid) : "";
+            final int colorMoon = pickerColorMoon.getColor();
+            final String selectedMoon = colorMoon != ContextCompat.getColor(this, R.color.pref_Widgets_Color_Moon_default)
+                    ? ImageUtils.toARGBString(colorMoon) : "";
             final int colorCommon = pickerColorCommon.getColor();
             final String selectedCommon = colorCommon != ContextCompat.getColor(this, R.color.pref_Widgets_Color_Calendar_Common_default)
                     ? ImageUtils.toARGBString(colorCommon) : "";
@@ -770,7 +810,8 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
             prefsToStore.add(selectedWidgetBackground //Цвет подложки
                     + "+" + selectedWidgetBorder //Цвет бордюра
                     + "+" + selectedGrid //Цвет сетки
-                    + "+" + strColorDot); //Цветная метка
+                    + "+" + strColorDot //Цветная метка
+                    + "+" + selectedMoon); //Цвет луны
             prefsToStore.add(selectedCommon); //Цвет обычных дней
             prefsToStore.add(selectedMonthTitle); //Цвет заголовка
             prefsToStore.add(selectedHeaderBack); //Фон заголовка
@@ -1333,6 +1374,7 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
             if (isNewPinnedWidget) {
                 findViewById(R.id.button_cancel).setVisibility(View.GONE);
             }
+
             TransitionManager.beginDelayedTransition(findViewById(R.id.layout_main));
             int currentPaintFlags = valueFontMagnify.getPaintFlags();
             if (checkFontMagnifyManual.isChecked()) {
@@ -1344,6 +1386,10 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
                 valueFontMagnify.setPaintFlags(currentPaintFlags | Paint.STRIKE_THRU_TEXT_FLAG);
                 blockFontMagnifyManual.setVisibility(View.VISIBLE);
             }
+
+            boolean showMoonPhases = prefElements.contains(getString(R.string.widget_config_elements_moon_phases));
+            findViewById(R.id.blockFontMagnifyMoon).setVisibility(showMoonPhases ? View.VISIBLE : View.GONE);
+
             boolean isAdvSettings = eventsData.isFeatureEnabled(Constants.FEATURE_WIDGETS_MORE_SETTINGS);
             int advSettingsVisibility = isAdvSettings ? View.VISIBLE : View.GONE;
 
@@ -1387,6 +1433,10 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
                 boolean showGrid = prefElements.contains(getString(R.string.widget_config_elements_grid));
                 findViewById(R.id.dividerColorGrid).setVisibility(showGrid ? View.VISIBLE : View.GONE);
                 findViewById(R.id.colorGrid).setVisibility(showGrid ? View.VISIBLE : View.GONE);
+
+                // Фазы луны
+                findViewById(R.id.dividerMoon).setVisibility(showMoonPhases ? View.VISIBLE : View.GONE);
+                findViewById(R.id.colorMoon).setVisibility(showMoonPhases ? View.VISIBLE : View.GONE);
 
                 // Цветные метки событий
                 boolean showColorDots = prefElements.contains(getString(R.string.widget_config_elements_dots));

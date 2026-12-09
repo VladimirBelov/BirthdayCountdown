@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 28.09.2026, 18:02
+ *  * Created by Vladimir Belov on 09.12.2026, 14:54
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 28.09.2026, 17:27
+ *  * Last modified 09.12.2026, 14:27
  *
  */
 
@@ -88,12 +88,14 @@ public class WidgetCalendar extends AppWidgetProvider {
     private boolean enabledWeeks;
     private boolean enableGrid;
     private boolean enableColorDots;
+    private boolean enableMoonPhases;
     private boolean highlightDayOfWeek;
     private boolean weekdaysFromSunday;
     private float fontMagnify_Month;
     private float fontMagnify_Weekdays;
     /** Масштабирование размера текста */
     private float fontMagnify_Days;
+    private float fontMagnify_Moon = 1.0f;
     private float monthRowTextSize;
     private int today;
     private int todayYear;
@@ -112,7 +114,11 @@ public class WidgetCalendar extends AppWidgetProvider {
     private SimpleDateFormat sdfMonth = new SimpleDateFormat(Constants.DATE_LLLL, Locale.getDefault());
     private SparseIntArray colorGridMap;
     @ColorInt private int colorGrid;
+    @ColorInt private int colorMoon;
     private String eventColorDot;
+    private static final double SYNODIC_MONTH_MS = 29.530588853 * 24 * 60 * 60 * 1000;
+    private static final long KNOWN_NEW_MOON_MS = 947182440000L;
+    private static final long ONE_DAY_MS = 24 * 60 * 60 * 1000L;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -238,12 +244,13 @@ public class WidgetCalendar extends AppWidgetProvider {
             //Настройки
             List<String> widgetPref = eventsData.getWidgetPreference(appWidgetId, widgetType);
 
-            //Размер шрифта
+            //Размеры элементов
             String[] prefFontMagnify;
             int prefFontMagnify_Common = 0;
             int prefFontMagnify_Month = 0;
             int prefFontMagnify_Weekdays = 0;
             int prefFontMagnify_Days = 0;
+            int prefFontMagnify_Moon = 0;
             if (widgetPref.size() > 6) {
                 prefFontMagnify = widgetPref.get(6).split(Constants.REGEX_PLUS, -1);
                 try {
@@ -252,10 +259,16 @@ public class WidgetCalendar extends AppWidgetProvider {
                         prefFontMagnify_Month = Integer.parseInt(prefFontMagnify[1]);
                         prefFontMagnify_Weekdays = Integer.parseInt(prefFontMagnify[2]);
                         prefFontMagnify_Days = Integer.parseInt(prefFontMagnify[3]);
-                    } else { //Берём общее масштабирование
+                        if (prefFontMagnify.length > 4 && !prefFontMagnify[4].isEmpty()) {
+                            prefFontMagnify_Moon = Integer.parseInt(prefFontMagnify[4]);
+                        } else {
+                            prefFontMagnify_Moon = Math.min(0, prefFontMagnify_Days);
+                        }
+                    } else { // Берём общее масштабирование (для луны не больше 100%)
                         prefFontMagnify_Month = prefFontMagnify_Common;
                         prefFontMagnify_Weekdays = prefFontMagnify_Common;
                         prefFontMagnify_Days = prefFontMagnify_Common;
+                        prefFontMagnify_Moon = Math.min(0, prefFontMagnify_Common);
                     }
                 } catch (NumberFormatException ignored) { /**/ }
             }
@@ -264,6 +277,7 @@ public class WidgetCalendar extends AppWidgetProvider {
             fontMagnify_Month = (float) (1 + prefFontMagnify_Month * 0.1);
             fontMagnify_Weekdays = (float) (1 + prefFontMagnify_Weekdays * 0.1);
             fontMagnify_Days = (float) (1 + prefFontMagnify_Days * 0.1);
+            fontMagnify_Moon = Math.max(0.5f, Math.min(1.0f, (float) (1 + prefFontMagnify_Moon * 0.1)));
 
             //Количество месяцев
             String prefLayout = res.getString(R.string.widget_config_layout_default);
@@ -358,6 +372,7 @@ public class WidgetCalendar extends AppWidgetProvider {
             enabledFillDays = prefElements.contains(res.getString(R.string.widget_config_elements_fill_days)); //Дни до и после месяца
             highlightDayOfWeek = prefElements.contains(res.getString(R.string.widget_config_elements_highlight_weekday));
             final boolean drawBorder = prefElements.contains(res.getString(R.string.widget_config_elements_border));
+            enableMoonPhases = prefElements.contains(res.getString(R.string.widget_config_elements_moon_phases));
 
             boolean isPre192Config = !prefElements.contains(Constants.migration192);
             if (isPre192Config) {
@@ -434,6 +449,7 @@ public class WidgetCalendar extends AppWidgetProvider {
             @ColorInt int colorWidgetBackground = ContextCompat.getColor(context, R.color.pref_Widgets_Color_Calendar_Back_default);
             @ColorInt int colorWidgetBorder = ContextCompat.getColor(context, R.color.pref_Widgets_Color_WidgetBorder_default);
             colorGrid = ContextCompat.getColor(this.eventsData.getContext(), R.color.pref_Widgets_Color_Grid_default);
+            colorMoon = ContextCompat.getColor(this.eventsData.getContext(), R.color.pref_Widgets_Color_Moon_default);
             eventColorDot = context.getString(R.string.widget_config_color_dots_default);
             if (widgetPref.size() > 7 && !widgetPref.get(7).isEmpty()) {
                 try {
@@ -447,6 +463,9 @@ public class WidgetCalendar extends AppWidgetProvider {
                     }
                     if (prefColors.length > 3 && !prefColors[3].isEmpty()) {
                         eventColorDot = prefColors[3];
+                    }
+                    if (prefColors.length > 4 && !prefColors[4].isEmpty()) {
+                        colorMoon = Color.parseColor(prefColors[4]);
                     }
                 } catch (final Exception e) {/* */}
             }
@@ -897,7 +916,7 @@ public class WidgetCalendar extends AppWidgetProvider {
             //Рамка
             cellRv = new RemoteViews(context.getPackageName(), R.layout.cell_day);
             if (isToday) {
-                color = colorToday;
+                color = Color.alpha(colorToday) == 0 ? colorCommon : colorToday;
                 //todo: сделать различные варианты выделения "сегодня": рамка, подчёркивание
                 cellRv.setInt(R.id.cell_day, Constants.METHOD_SET_BACKGROUND_RES, R.drawable.cell_today);
                 atLeastOneDayInMonth = true;
@@ -981,9 +1000,6 @@ public class WidgetCalendar extends AppWidgetProvider {
             }
 
             if (enabledFillDays || inMonth) {
-                // Цифра дня
-                cellRv.setTextViewText(android.R.id.text1, Integer.toString(cal.get(Calendar.DAY_OF_MONTH)));
-
                 // Цветные точки
                 if (countColorDots > 0) {
                     cellRv.setViewVisibility(R.id.text_dots, View.VISIBLE);
@@ -1008,63 +1024,123 @@ public class WidgetCalendar extends AppWidgetProvider {
             }
 
             // --- НАЧАЛО БЛОКА ФОНОВ И ЦВЕТА ТЕКСТА ---
-            // Управляем видимостью сетки через overlay-слой, не трогая основной фон
-            if (inMonth && enableGrid) {
+
+            // 1. Проверяем, есть ли кастомный цвет заливки дня (только для дней текущего месяца)
+            int customDayBgColor = 0;
+            if (inMonth) {
+                String storedColorValue = eventsData.getDayInfo(dateToCompose);
+                if (!storedColorValue.isEmpty()) {
+                    try {
+                        customDayBgColor = Integer.parseInt(storedColorValue);
+                    } catch (NumberFormatException ignored) { /**/ }
+                }
+            }
+
+            // 2. Управляем рамкой / сеткой через grid_overlay
+            boolean isTodayTransparent = isToday && Color.alpha(colorToday) == 0;
+            if (inMonth && (enableGrid || isTodayTransparent)) {
                 cellRv.setViewVisibility(R.id.grid_overlay, View.VISIBLE);
-                cellRv.setInt(R.id.grid_overlay, Constants.METHOD_SET_BACKGROUND_RES, getGridDrawable(colorGrid));
+                int gridRes;
+                if (isTodayTransparent && enableGrid) {
+                    // Если сетка включена и "Сегодня" прозрачный — выделяем жёлтой рамкой
+                    // (а если сама сетка уже жёлтая — берём оранжевую для контраста)
+                    if (colorGrid == ContextCompat.getColor(context, R.color.widget_calendar_grid_yellow)) {
+                        gridRes = R.drawable.widget_calendar_cell_bright_orange;
+                    } else {
+                        gridRes = R.drawable.widget_calendar_cell_bright_yellow;
+                    }
+                } else {
+                    gridRes = getGridDrawable(colorGrid);
+                }
+                cellRv.setInt(R.id.grid_overlay, Constants.METHOD_SET_BACKGROUND_RES, gridRes);
             } else {
                 cellRv.setViewVisibility(R.id.grid_overlay, View.GONE);
             }
 
-            // Сбрасываем старые внутренние фоны текстовых полей, они больше не нужны
+            // Сбрасываем старые внутренние фоны текстовых полей
             cellRv.setInt(android.R.id.text1, Constants.METHOD_SET_BACKGROUND_COLOR, 0);
             cellRv.setInt(R.id.text_dots, Constants.METHOD_SET_BACKGROUND_COLOR, 0);
 
-            if (color != null) {
-                if (isToday) { // Фон и цвет текста для "сегодня"
-                    // Всегда красим ячейку целиком! Пустоты больше не будет.
-                    cellRv.setInt(R.id.cell_day, Constants.METHOD_SET_BACKGROUND_COLOR, color);
+            // Итоговый цвет символа луны
+            @ColorInt int currentMoonColor = inMonth ? colorMoon :
+                    Color.argb(Constants.WIDGET_CALENDAR_OUT_MONTH_TINT, Color.red(colorMoon), Color.green(colorMoon), Color.blue(colorMoon));
 
-                    if (Color.red(color) + Color.green(color) + Color.blue(color) > 180 * 3) {
-                        cellRv.setTextColor(android.R.id.text1, res.getColor(R.color.black));
-                        cellRv.setTextColor(R.id.text_dots, res.getColor(R.color.black));
-                    } else {
-                        cellRv.setTextColor(android.R.id.text1, res.getColor(R.color.white));
-                        cellRv.setTextColor(R.id.text_dots, res.getColor(R.color.white));
-                    }
+            // 3. Определяем итоговый фон ячейки (cell_day) и контрастный цвет текста
+            if (isToday && !isTodayTransparent) {
+                // "Сегодня" с непрозрачным цветом — заливаем цветом "сегодня" (приоритет над кастомным фоном события)
+                cellRv.setInt(R.id.cell_day, Constants.METHOD_SET_BACKGROUND_COLOR, colorToday);
+
+                if (Color.red(colorToday) + Color.green(colorToday) + Color.blue(colorToday) > 180 * 3) {
+                    cellRv.setTextColor(android.R.id.text1, res.getColor(R.color.black));
+                    cellRv.setTextColor(R.id.text_dots, res.getColor(R.color.black));
+                    currentMoonColor = res.getColor(R.color.black);
                 } else {
-                    if (inMonth) { // Фон обычного дня с событиями
-                        int colorValue = 0;
-                        String storedColorValue = eventsData.getDayInfo(dateToCompose);
-                        if (!storedColorValue.isEmpty()) {
-                            try {
-                                colorValue = Integer.parseInt(storedColorValue);
-                            } catch (NumberFormatException ignored) { /**/ }
-                        }
-
-                        if (colorValue != 0) {
-                            // Всегда красим ячейку целиком
-                            cellRv.setInt(R.id.cell_day, Constants.METHOD_SET_BACKGROUND_COLOR, colorValue);
-
-                            if (colorValue == color) {
-                                if (Color.red(color) + Color.green(color) + Color.blue(color) > 180 * 3) {
-                                    color = ImageUtils.addColorValue(color, -50);
-                                } else {
-                                    color = ImageUtils.addColorValue(color, 50);
-                                }
-                            }
-                        } else {
-                            // Если заливки события нет — очищаем фон контейнера ячейки
-                            cellRv.setInt(R.id.cell_day, Constants.METHOD_SET_BACKGROUND_COLOR, 0);
-                        }
+                    cellRv.setTextColor(android.R.id.text1, res.getColor(R.color.white));
+                    cellRv.setTextColor(R.id.text_dots, res.getColor(R.color.white));
+                    if (colorToday == currentMoonColor) {
+                        currentMoonColor = res.getColor(R.color.white);
                     }
-                    cellRv.setTextColor(android.R.id.text1, color); // Цвет текста
                 }
             } else {
-                // Если базовый цвет текста null — просто очищаем фон контейнера ячейки
-                cellRv.setInt(R.id.cell_day, Constants.METHOD_SET_BACKGROUND_COLOR, 0);
+                // Либо обычный день, либо "Сегодня" с прозрачным фоном
+                if (inMonth && customDayBgColor != 0) {
+                    // Красим кастомным цветом дня
+                    cellRv.setInt(R.id.cell_day, Constants.METHOD_SET_BACKGROUND_COLOR, customDayBgColor);
+
+                    // Корректируем цвет цифры, если совпадает с фоном
+                    if (color != null && customDayBgColor == color) {
+                        if (Color.red(color) + Color.green(color) + Color.blue(color) > 180 * 3) {
+                            color = ImageUtils.addColorValue(color, -50);
+                        } else {
+                            color = ImageUtils.addColorValue(color, 50);
+                        }
+                    }
+
+                    // Если заливка совпадает с цветом луны или слишком светлая — делаем луну тёмной
+                    if (customDayBgColor == currentMoonColor || (Color.red(customDayBgColor) + Color.green(customDayBgColor) + Color.blue(customDayBgColor) > 180 * 3)) {
+                        currentMoonColor = res.getColor(R.color.black);
+                    }
+                } else {
+                    // Очищаем фон ячейки
+                    cellRv.setInt(R.id.cell_day, Constants.METHOD_SET_BACKGROUND_COLOR, 0);
+                }
+
+                // Цвет текста: если это прозрачный "Сегодня" без кастомного цвета события — берём colorCommon (или цвет события/выходного)
+                if (isTodayTransparent) {
+                    @ColorInt int todayTextColor = (isColoredByEvent || colorizeSaturdays || colorizeSundays) && color != null ? color : colorCommon;
+                    cellRv.setTextColor(android.R.id.text1, todayTextColor);
+                } else if (color != null) {
+                    cellRv.setTextColor(android.R.id.text1, color);
+                }
             }
+
             // --- КОНЕЦ БЛОКА ФОНОВ ---
+
+            // Формируем текст ячейки (фаза луны + число месяца)
+            if (enabledFillDays || inMonth) {
+                String dayText = Integer.toString(cal.get(Calendar.DAY_OF_MONTH));
+                if (enableMoonPhases) {
+                    String moonSymbol = getKeyMoonPhaseSymbol(cal.getTimeInMillis());
+                    if (!moonSymbol.isEmpty()) {
+                        SpannableStringBuilder sbDay = new SpannableStringBuilder();
+                        sbDay.append(moonSymbol).append("\u200A").append(dayText);
+
+                        // Красим символ Луны
+                        sbDay.setSpan(new ForegroundColorSpan(currentMoonColor), 0, moonSymbol.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+
+                        // Размер символа Луны
+                        if (fontMagnify_Moon < 1.0f) {
+                            sbDay.setSpan(new android.text.style.RelativeSizeSpan(fontMagnify_Moon), 0, moonSymbol.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                        }
+
+                        cellRv.setTextViewText(android.R.id.text1, sbDay);
+                    } else {
+                        cellRv.setTextViewText(android.R.id.text1, dayText);
+                    }
+                } else {
+                    cellRv.setTextViewText(android.R.id.text1, dayText);
+                }
+            }
 
             //Реакция на нажатие
             if (enabledFillDays || inMonth) {
@@ -1157,6 +1233,7 @@ public class WidgetCalendar extends AppWidgetProvider {
                 intent.putExtra(Constants.EXTRA_MAP, eventsColorsInMonth);
                 intent.putExtra(Constants.EXTRA_DAY1, calFirstDay);
                 intent.putExtra(Constants.EXTRA_DAY2, calLastDay);
+                intent.putExtra(res.getString(R.string.widget_config_elements_moon_phases), enableMoonPhases);
 
                 //Чтобы похожие intent разных виджетов отличались для системы
                 Uri data = Uri.parse("calendar://" + appWidgetId + "/" +
@@ -1210,6 +1287,36 @@ public class WidgetCalendar extends AppWidgetProvider {
         initColorMaps();
         int res = colorGridMap.get(color);
         return res != 0 ? res : R.drawable.widget_calendar_cell_white;
+    }
+
+    private double getMoonPhase(long timeMillis) {
+        long diff = timeMillis - KNOWN_NEW_MOON_MS;
+        double phase = (diff % SYNODIC_MONTH_MS) / SYNODIC_MONTH_MS;
+        if (phase < 0) {
+            phase += 1.0;
+        }
+        return phase;
+    }
+
+    private String getKeyMoonPhaseSymbol(long dayStartMillis) {
+        double startPhase = getMoonPhase(dayStartMillis);
+        double endPhase = getMoonPhase(dayStartMillis + ONE_DAY_MS - 1);
+
+        if (startPhase > endPhase) {
+            return "◯"; // ◯ Новолуние (тёмный диск с контуром)
+        }
+        if (startPhase <= 0.25 && endPhase > 0.25) {
+            //noinspection UnnecessaryUnicodeEscape
+            return "\u263D\uFE0E"; // ☽ Первая четверть (растущая, освещена справа)
+        }
+        if (startPhase <= 0.50 && endPhase > 0.50) {
+            return "⬤"; // ⬤ Полнолуние (полностью закрашенный диск)
+        }
+        if (startPhase <= 0.75 && endPhase > 0.75) {
+            //noinspection UnnecessaryUnicodeEscape
+            return "\u263E\uFE0E"; // ☾ Последняя четверть (убывающая, освещена слева)
+        }
+        return "";
     }
 
 }

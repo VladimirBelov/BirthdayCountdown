@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
+  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 03.12.2026, 12:23
+  ~  * Last modified 09.12.2026, 14:08
   ~  */
   -->
 
@@ -995,6 +995,9 @@ ad esempio: @@ (##)</string>
     <string name="widget_config_color_border_label">Colore bordo</string>
     <string name="widget_config_color_border_description">Colore del bordo del widget</string>
 
+    <string name="widget_config_color_moon_label">Colore della Luna</string>
+    <string name="widget_config_color_moon_description">Colore per il simbolo della Luna</string>
+
     <string name="widget_config_color_grid_label">Colore griglia</string>
     <string name="widget_config_color_grid_description">Colore della griglia per i giorni</string>
 
@@ -1013,6 +1016,7 @@ Pressione prolungata sull\'elemento per scegliere il colore"</string>
     <string name="widget_config_font_magnify_month_label">Nome del mese</string>
     <string name="widget_config_font_magnify_weekday_label">Giorni della settimana</string>
     <string name="widget_config_font_magnify_day_label">Giorni</string>
+    <string name="widget_config_font_magnify_moon_label">Simbolo della Luna</string>
     <string name="widget_config_onclick_label">Reazione al tocco</string>
     <string name="widget_config_onclick_common_label">Giorni senza eventi:</string>
     <string name="widget_config_onclick_holidays_label">Giorni con eventi:</string>
@@ -1081,6 +1085,7 @@ Pressione prolungata sull\'elemento per scegliere il colore"</string>
         <item>Evidenzia giorno della settimana</item>
         <item>Griglia dei giorni</item>
         <item>Marcatori eventi colorati</item>
+        <item>🌗 Fasi lunari</item>
     </string-array>
 
     <string-array name="pref_widget_month_onclick_holidays_entries">

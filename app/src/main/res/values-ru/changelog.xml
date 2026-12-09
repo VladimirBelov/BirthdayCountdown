@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
+  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 03.12.2026, 12:34
+  ~  * Last modified 09.12.2026, 14:35
   ~  */
   -->
 
@@ -14,6 +14,7 @@
         <item>#1.9.4</item>
         <item>Список событий дня в календаре сделан активным - можно нажать на событие и выполнить действие</item>
         <item>🤖 Оптимизация для Android 17 (переписаны списковые виджеты)</item>
+        <item>🌗 В календарный виджет добавлено отображение фаз Луны</item>
 
         <item>#1.9.3</item>
         <item>⚪ Добавлена белая тема</item>

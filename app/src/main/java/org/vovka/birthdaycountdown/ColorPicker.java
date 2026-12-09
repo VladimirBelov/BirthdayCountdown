@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 30.11.2026, 18:40
+ *  * Created by Vladimir Belov on 09.12.2026, 14:54
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 30.11.2026, 18:36
+ *  * Last modified 09.12.2026, 00:13
  *
  */
 package org.vovka.birthdaycountdown;
@@ -197,12 +197,15 @@ class ColorPicker extends FrameLayout implements View.OnClickListener {
             View rootView = View.inflate(new ContextThemeWrapper(context, eventsData.preferences_theme.themeMain), R.layout.dialog_colors, null);
 
             mAdapter = new ColorGridAdapter();
-
-            if (initValue != Integer.MIN_VALUE && defaultValue != Integer.MIN_VALUE) {
+            if (initValue != Integer.MIN_VALUE) {
                 mAdapter.setSelectedColor(initValue);
-                mDefaultValue = defaultValue;
+            } else if (defaultValue != Integer.MIN_VALUE) {
+                mAdapter.setSelectedColor(defaultValue);
             } else {
                 mAdapter.setSelectedColor(mValue);
+            }
+            if (defaultValue != Integer.MIN_VALUE) {
+                mDefaultValue = defaultValue;
             }
             mEnableCustomColors = enableCustomColors;
 
@@ -283,7 +286,7 @@ class ColorPicker extends FrameLayout implements View.OnClickListener {
                         dialog.cancel();
                     });
 
-            if (defaultValue != 0) {
+            if (defaultValue != Integer.MIN_VALUE) {
                 builder.setNeutralButton(R.string.button_reset, null);
             }
 
@@ -311,7 +314,7 @@ class ColorPicker extends FrameLayout implements View.OnClickListener {
                 icon.setVisibility(View.GONE);
             }
 
-            if (initValue != 0) {
+            if (initValue != Integer.MIN_VALUE) {
                 mValue = initValue;
             }
 
@@ -560,7 +563,7 @@ class ColorPicker extends FrameLayout implements View.OnClickListener {
                     }
                 });
 
-                if (defaultValue != 0) {
+                if (defaultValue != Integer.MIN_VALUE) {
                     final Button buttonNeutral = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
                     buttonNeutral.setOnClickListener(v -> {
                         colorValue[0] = defaultValue;

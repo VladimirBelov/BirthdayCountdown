@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
+  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 03.12.2026, 12:11
+  ~  * Last modified 09.12.2026, 14:08
   ~  */
   -->
 
@@ -995,6 +995,9 @@
     <string name="widget_config_color_border_label">Колір межі віджета</string>
     <string name="widget_config_color_border_description">Колір межі для віджета</string>
 
+    <string name="widget_config_color_moon_label">Колір Місяця</string>
+    <string name="widget_config_color_moon_description">Колір для символу Місяця</string>
+
     <string name="widget_config_color_grid_label">Колір сітки</string>
     <string name="widget_config_color_grid_description">Колір сітки для днів</string>
 
@@ -1013,6 +1016,7 @@
     <string name="widget_config_font_magnify_month_label">Назва місяця</string>
     <string name="widget_config_font_magnify_weekday_label">Дні тижня</string>
     <string name="widget_config_font_magnify_day_label">Дні</string>
+    <string name="widget_config_font_magnify_moon_label">Символ Місяця</string>
     <string name="widget_config_onclick_label">При натисканні</string>
     <string name="widget_config_onclick_common_label">Дні без подій:</string>
     <string name="widget_config_onclick_holidays_label">Дні з подіями:</string>
@@ -1081,6 +1085,7 @@
         <item>Виділіть день тижня</item>
         <item>Сітка днів</item>
         <item>Кольорові маркери подій</item>
+        <item>🌗 Фази Місяця</item>
     </string-array>
 
     <string-array name="pref_widget_month_onclick_holidays_entries">

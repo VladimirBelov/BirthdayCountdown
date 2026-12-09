@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
+  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 03.12.2026, 12:12
+  ~  * Last modified 09.12.2026, 14:08
   ~  */
   -->
 
@@ -995,6 +995,9 @@
     <string name="widget_config_color_border_label">Kolor obramowania widżetu</string>
     <string name="widget_config_color_border_description">Kolor obramowania widżetu</string>
 
+    <string name="widget_config_color_moon_label">Kolor Księżyca</string>
+    <string name="widget_config_color_moon_description">Kolor symbolu Księżyca</string>
+
     <string name="widget_config_color_grid_label">Kolor siatki</string>
     <string name="widget_config_color_grid_description">Kolor siatki dla dni</string>
 
@@ -1013,6 +1016,7 @@ Naciśnij i przytrzymaj element listy, aby wybrać kolor</string>
     <string name="widget_config_font_magnify_month_label">Tytuł miesiąca</string>
     <string name="widget_config_font_magnify_weekday_label">Dni robocze</string>
     <string name="widget_config_font_magnify_day_label">Dni</string>
+    <string name="widget_config_font_magnify_moon_label">Symbol Księżyca</string>
     <string name="widget_config_onclick_label">Odpowiedź na kliknięcie</string>
     <string name="widget_config_onclick_common_label">Dni bez wydarzeń:</string>
     <string name="widget_config_onclick_holidays_label">Dni z wydarzeniami:</string>
@@ -1081,6 +1085,7 @@ Naciśnij i przytrzymaj element listy, aby wybrać kolor</string>
         <item>Podświetl dzień tygodnia</item>
         <item>Siatka dni</item>
         <item>Kolorowe etykiety wydarzeń</item>
+        <item>🌗 Fazy Księżyca</item>
     </string-array>
 
     <string-array name="pref_widget_month_onclick_holidays_entries">

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 15.09.2026, 20:37
+  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 15.09.2026, 16:30
+  ~  * Last modified 08.12.2026, 23:17
   ~  */
   -->
 
@@ -28,6 +28,7 @@
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
             android:fontFamily="sans-serif-condensed"
+            android:includeFontPadding="false"
             android:maxLines="1" />
 
         <!-- Цветные точки (по умолчанию скрыты) -->

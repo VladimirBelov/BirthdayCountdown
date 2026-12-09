@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 02.09.2026, 01:33
+ *  * Created by Vladimir Belov on 09.12.2026, 14:54
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.09.2026, 20:55
+ *  * Last modified 09.12.2026, 13:02
  *
  */
 
@@ -68,12 +68,15 @@ public class FactsPopupActivity extends Activity {
             txtCaption.setText(R.string.facts_popup_caption);
 
             TextView txtInfo = findViewById(R.id.textInfo);
-            List<String> facts = eventsData.getNextRandomFacts(1, eventSources);
-            if (!facts.isEmpty()) {
-                txtInfo.setText(eventsData.getEventEmojiForType(Constants.EventType_Fact).concat(" ").concat(facts.get(0)));
-            } else {
-                txtInfo.setText(R.string.facts_popup_empty);
-                return;
+            if (txtInfo != null) {
+                txtInfo.setVisibility(View.VISIBLE);
+                List<String> facts = eventsData.getNextRandomFacts(1, eventSources);
+                if (!facts.isEmpty()) {
+                    txtInfo.setText(eventsData.getEventEmojiForType(Constants.EventType_Fact).concat(" ").concat(facts.get(0)));
+                } else {
+                    txtInfo.setText(R.string.facts_popup_empty);
+                    return;
+                }
             }
 
             List<String> listPrevFacts = new ArrayList<String>(){};

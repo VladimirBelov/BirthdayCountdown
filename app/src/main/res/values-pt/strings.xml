@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
+  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 03.12.2026, 12:11
+  ~  * Last modified 09.12.2026, 14:08
   ~  */
   -->
 
@@ -995,6 +995,9 @@
     <string name="widget_config_color_border_label">Cor da borda do widget</string>
     <string name="widget_config_color_border_description">Cor da borda do widget</string>
 
+    <string name="widget_config_color_moon_label">Cor da Lua</string>
+    <string name="widget_config_color_moon_description">Cor para o símbolo da Lua</string>
+
     <string name="widget_config_color_grid_label">Cor da grade</string>
     <string name="widget_config_color_grid_description">Cor da grade para os dias</string>
 
@@ -1013,6 +1016,7 @@ Clique longamente no item para selecionar a cor"</string>
     <string name="widget_config_font_magnify_month_label">Título do mês</string>
     <string name="widget_config_font_magnify_weekday_label">Dias da semana</string>
     <string name="widget_config_font_magnify_day_label">Dias</string>
+    <string name="widget_config_font_magnify_moon_label">Símbolo da Lua</string>
     <string name="widget_config_onclick_label">Comportamento ao clicar</string>
     <string name="widget_config_onclick_common_label">Dias sem eventos:</string>
     <string name="widget_config_onclick_holidays_label">Dias com eventos:</string>
@@ -1081,6 +1085,7 @@ Clique longamente no item para selecionar a cor"</string>
         <item>Dia da semana em destaque</item>
         <item>Grade de dias</item>
         <item>Marcadores de evento coloridos</item>
+        <item>🌗 Fases da Lua</item>
     </string-array>
 
     <string-array name="pref_widget_month_onclick_holidays_entries">

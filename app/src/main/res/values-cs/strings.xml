@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 03.12.2026, 13:13
+  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 03.12.2026, 12:13
+  ~  * Last modified 09.12.2026, 14:08
   ~  */
   -->
 
@@ -995,6 +995,9 @@
     <string name="widget_config_color_border_label">Barva ohraničení widgetu</string>
     <string name="widget_config_color_border_description">Barva ohraničení widgetu</string>
 
+    <string name="widget_config_color_moon_label">Barva Měsíce</string>
+    <string name="widget_config_color_moon_description">Barva pro symbol Měsíce</string>
+
     <string name="widget_config_color_grid_label">Barva mřížky</string>
     <string name="widget_config_color_grid_description">Barva mřížky pro dny</string>
 
@@ -1013,6 +1016,7 @@ Dlouhým kliknutím na položku vyberte barvu"</string>
     <string name="widget_config_font_magnify_month_label">Název měsíce</string>
     <string name="widget_config_font_magnify_weekday_label">Dny v týdnu</string>
     <string name="widget_config_font_magnify_day_label">Dny</string>
+    <string name="widget_config_font_magnify_moon_label">Symbol Měsíce</string>
     <string name="widget_config_onclick_label">Chování při kliknutí</string>
     <string name="widget_config_onclick_common_label">Běžné dny:</string>
     <string name="widget_config_onclick_holidays_label">Dny s událostmi:</string>
@@ -1081,6 +1085,7 @@ Dlouhým kliknutím na položku vyberte barvu"</string>
         <item>Zvýraznit den v týdnu</item>
         <item>Denní mřížka</item>
         <item>Barevné popisky událostí</item>
+        <item>🌗 Fáze Měsíce</item>
     </string-array>
 
     <string-array name="pref_widget_month_onclick_holidays_entries">
