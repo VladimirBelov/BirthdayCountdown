@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 19.11.2026, 23:29
+ *  * Created by Vladimir Belov on 10.12.2026, 22:51
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 19.11.2026, 22:26
+ *  * Last modified 10.12.2026, 21:57
  *
  */
 
@@ -385,6 +385,19 @@ public class SettingsActivity extends AppCompatPreferenceActivity implements Sha
     protected void onDestroy() {
         if (ta != null) ta.recycle();
         super.onDestroy();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (isTaskRoot()) {
+            Intent intent = new Intent();
+            intent.setComponent(eventsData.getActiveMainComponent());
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        } else {
+            super.onBackPressed();
+        }
     }
 
     /**
@@ -1312,6 +1325,8 @@ public class SettingsActivity extends AppCompatPreferenceActivity implements Sha
     private boolean updateSummary(@StringRes int prefKey, Object value, @NonNull String template, @ColorInt int colorCircle, @DrawableRes int drawable) {
 
         try {
+
+            if (!eventsData.isFeatureEnabled(Constants.FEATURE_ADV_INFO)) return false;
 
             Preference pref = findPreference(getString(prefKey));
             if (pref == null) return false;
@@ -2972,12 +2987,31 @@ public class SettingsActivity extends AppCompatPreferenceActivity implements Sha
             listView.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
 
             listView.setOnItemClickListener((parent, view, position, id) -> {
-                eventsData.setPreferences_Icon(iconIDs.get(position));
+                String newIcon = iconIDs.get(position);
+                if (newIcon.equals(eventsData.preferences_Icon)) {
+                    alertToShow.dismiss();
+                    return;
+                }
+                eventsData.setPreferences_Icon(newIcon);
                 eventsData.savePreferences();
                 alertToShow.dismiss();
-                eventsData.setAppIcon();
-                setSummaryForIcon();
+
+                // Показываем системный Toast (он переживёт перезапуск процесса, в отличие от Snackbar!)
+                android.widget.Toast.makeText(
+                        getApplicationContext(),
+                        getString(R.string.msg_icon_changed, newIcon),
+                        android.widget.Toast.LENGTH_SHORT
+                ).show();
+
+                // Перезапускаем SettingsActivity в новой задаче, чтобы после убийства старой задачи окно осталось открытым
+                Intent restartIntent = new Intent(this, SettingsActivity.class);
+                restartIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(restartIntent);
+
+                // Меняем иконку с небольшой задержкой (150 мс), чтобы новый Task успел стартовать
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> eventsData.setAppIcon(), 150);
             });
+
 
             alertToShow.setOnShowListener(arg0 -> {
                 alertToShow.getButton(AlertDialog.BUTTON_NEGATIVE).setTextColor(ta.getColor(R.styleable.Theme_dialogButtonColor, 0));

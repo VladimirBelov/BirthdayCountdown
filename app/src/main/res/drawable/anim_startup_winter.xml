@@ -1,0 +1,321 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ /**
+  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
+  ~  * Copyright (c) 2018 - 2026. All rights reserved.
+  ~  * Last modified 10.12.2026, 21:11
+  ~  */
+  -->
+
+<animated-vector xmlns:tools="http://schemas.android.com/tools"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    tools:ignore="UnusedAttribute">
+
+    <!-- Встроенный вектор (в статике отображается в финальном положении) -->
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="200dp"
+            android:height="200dp"
+            android:viewportWidth="640"
+            android:viewportHeight="640">
+
+            <!-- Круглый фон цвета #0266A8 -->
+            <group
+                android:name="background_circle"
+                android:pivotX="320"
+                android:pivotY="320"
+                android:scaleX="1.38"
+                android:scaleY="1.38">
+                <path
+                    android:fillColor="#0266A8"
+                    android:pathData="M320,120.4C430.18,120.4 519.6,209.82 519.6,320C519.6,430.18 430.18,519.6 320,519.6C209.82,519.6 120.4,430.18 120.4,320C120.4,209.82 209.82,120.4 320,120.4z" />
+            </group>
+
+            <!-- Контейнер календаря -->
+            <group
+                android:name="calendar_container"
+                android:pivotX="320"
+                android:pivotY="320"
+                android:scaleX="0.6"
+                android:scaleY="0.6">
+
+                <!-- Белый корпус календаря -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="320"
+                    android:translateY="400.01">
+                    <path
+                        android:fillColor="#FFFFFF"
+                        android:pathData="M-184.27,157.94h368.55c25.34,0 46.07,-19.6 46.07,-43.57V-157.94h-460.7v272.32c0,23.97 20.73,43.57 46.08,43.57z" />
+                </group>
+
+                <!-- Снежинки на белом фоне (обрезаны по контуру листа) -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="320"
+                    android:translateY="400.01">
+                    <clip-path android:pathData="M-184.27,157.94h368.55c25.34,0 46.07,-19.6 46.07,-43.57V-157.94h-460.7v272.32c0,23.97 20.73,43.57 46.08,43.57z" />
+
+                    <group android:name="snowflakes_layer">
+                        <!-- Блок 1 (Оригинальные позиции — концовка) -->
+                        <group android:translateX="-195" android:translateY="-92" android:scaleX="0.9" android:scaleY="0.9">
+                            <path android:fillColor="#00000000" android:strokeColor="#8DE4D6" android:strokeWidth="4.5" android:strokeLineJoin="round"
+                                android:pathData="M0,-55 L14,-35 L0,-18 L-14,-35 Z M0,55 L14,35 L0,18 L-14,35 Z M-48,-28 L-24,-28 L-16,-9 L-36,-10 Z M48,28 L24,28 L16,9 L36,10 Z M48,-28 L36,-10 L16,-9 L24,-28 Z M-48,28 L-36,10 L-16,9 L-24,28 Z M0,-18 L16,-9 L16,9 L0,18 L-16,9 L-16,-9 Z" />
+                        </group>
+                        <group android:translateX="-92" android:translateY="-115" android:scaleX="0.85" android:scaleY="0.85">
+                            <path android:fillColor="#00000000" android:strokeColor="#70C3DF" android:strokeWidth="4" android:strokeLineCap="round"
+                                android:pathData="M0,-58 L0,58 M-50,-29 L50,29 M50,-29 L-50,29 M-14,-42 L0,-28 L14,-42 M-14,42 L0,28 L14,42 M-44,-8 L-24,-14 L-30,-34 M44,8 L24,14 L30,34 M30,-34 L24,-14 L44,-8 M-30,34 L-24,14 L-44,8" />
+                        </group>
+                        <group android:translateX="78" android:translateY="-132" android:scaleX="0.9" android:scaleY="0.9">
+                            <path android:fillColor="#00000000" android:strokeColor="#9DB7D8" android:strokeWidth="4.5" android:strokeLineJoin="round"
+                                android:pathData="M0,-56 L14,-40 L0,-24 L-14,-40 Z M0,56 L14,40 L0,24 L-14,40 Z M-56,0 L-40,-14 L-24,0 L-40,14 Z M56,0 L40,-14 L24,0 L40,14 Z M-18,-18 L18,-18 L18,18 L-18,18 Z M-36,-36 L36,36 M36,-36 L-36,36" />
+                        </group>
+                        <group android:translateX="-188" android:translateY="42" android:scaleX="0.88" android:scaleY="0.88">
+                            <path android:fillColor="#00000000" android:strokeColor="#5BA3E8" android:strokeWidth="5" android:strokeLineJoin="round"
+                                android:pathData="M0,-56 L14,-30 L38,-38 L26,-14 L52,0 L26,14 L38,38 L14,30 L0,56 L-14,30 L-38,38 L-26,14 L-52,0 L-26,-14 L-38,-38 L-14,-30 Z M0,-20 L18,0 L0,20 L-18,0 Z" />
+                        </group>
+                        <group android:translateX="36" android:translateY="-32" android:scaleX="0.9" android:scaleY="0.9">
+                            <path android:fillColor="#00000000" android:strokeColor="#7EDCC6" android:strokeWidth="4.5" android:strokeLineJoin="round"
+                                android:pathData="M0,-54 L0,54 M-47,-27 L47,27 M47,-27 L-47,27 M0,-16 L14,-8 L14,8 L0,16 L-14,8 L-14,-8 Z M-16,-36 L0,-26 L16,-36 M-16,36 L0,26 L16,36 M-40,-4 L-23,-13 L-23,-32 M40,4 L23,13 L23,32 M23,-32 L23,-13 L40,-4 M-23,32 L-23,13 L-40,4" />
+                        </group>
+                        <group android:translateX="-4" android:translateY="88" android:scaleX="0.85" android:scaleY="0.85">
+                            <path android:fillColor="#00000000" android:strokeColor="#72A4DB" android:strokeWidth="5" android:strokeLineJoin="round"
+                                android:pathData="M0,-52 C14,-52 16,-32 0,-22 C16,-32 32,-18 22,-4 C38,-14 48,4 32,14 C48,4 48,26 30,22 C42,36 24,48 14,32 C24,48 4,54 0,36 C-4,54 -24,48 -14,32 C-24,48 -42,36 -30,22 C-48,26 -48,4 -32,14 C-48,4 -38,-14 -22,-4 C-32,-18 -16,-32 0,-22 C-16,-32 -14,-52 0,-52 Z" />
+                        </group>
+                        <group android:translateX="146" android:translateY="78" android:scaleX="0.95" android:scaleY="0.95">
+                            <path android:fillColor="#00000000" android:strokeColor="#AEB8B4" android:strokeWidth="4.5" android:strokeLineCap="round"
+                                android:pathData="M0,-56 L0,56 M-48,-28 L48,28 M48,-28 L-48,28 M-14,-44 L0,-30 L14,-44 M-14,-26 L0,-14 L14,-26 M-14,44 L0,30 L14,44 M-14,26 L0,14 L14,26 M-45,-10 L-26,-15 L-31,-34 M45,10 L26,15 L31,34 M31,-34 L26,-15 L45,-10 M-31,34 L-26,15 L-45,10" />
+                        </group>
+                        <group android:translateX="182" android:translateY="-42" android:scaleX="0.88" android:scaleY="0.88">
+                            <path android:fillColor="#00000000" android:strokeColor="#9EC0EA" android:strokeWidth="4.5" android:strokeLineJoin="round"
+                                android:pathData="M0,-56 L0,56 M-48,-28 L48,28 M48,-28 L-48,28 M0,-16 L14,-8 L14,8 L0,16 L-14,8 L-14,-8 Z M-15,-40 L0,-26 L15,-40 M-15,40 L0,26 L15,40 M-42,-6 L-22,-13 L-27,-33 M42,6 L22,13 L27,33 M27,-33 L22,-13 L42,-6 M-27,33 L-22,13 L-42,6" />
+                        </group>
+                        <group android:translateX="-92" android:translateY="138" android:scaleX="0.82" android:scaleY="0.82">
+                            <path android:fillColor="#00000000" android:strokeColor="#64D2F0" android:strokeWidth="4.5" android:strokeLineJoin="round"
+                                android:pathData="M0,-52 L14,-32 L0,-16 L-14,-32 Z M-46,-26 L-22,-26 L-14,-8 L-34,-8 Z M46,-26 L34,-8 L14,-8 L22,-26 Z M-16,-10 L16,-10 L16,12 L-16,12 Z" />
+                        </group>
+
+                        <!-- Блок 2 (Дубликат сверху для бесшовного падения снега) -->
+                        <group android:translateY="-316">
+                            <group android:translateX="-195" android:translateY="-92" android:scaleX="0.9" android:scaleY="0.9">
+                                <path android:fillColor="#00000000" android:strokeColor="#8DE4D6" android:strokeWidth="4.5" android:strokeLineJoin="round"
+                                    android:pathData="M0,-55 L14,-35 L0,-18 L-14,-35 Z M0,55 L14,35 L0,18 L-14,35 Z M-48,-28 L-24,-28 L-16,-9 L-36,-10 Z M48,28 L24,28 L16,9 L36,10 Z M48,-28 L36,-10 L16,-9 L24,-28 Z M-48,28 L-36,10 L-16,9 L-24,28 Z M0,-18 L16,-9 L16,9 L0,18 L-16,9 L-16,-9 Z" />
+                            </group>
+                            <group android:translateX="-92" android:translateY="-115" android:scaleX="0.85" android:scaleY="0.85">
+                                <path android:fillColor="#00000000" android:strokeColor="#70C3DF" android:strokeWidth="4" android:strokeLineCap="round"
+                                    android:pathData="M0,-58 L0,58 M-50,-29 L50,29 M50,-29 L-50,29 M-14,-42 L0,-28 L14,-42 M-14,42 L0,28 L14,42 M-44,-8 L-24,-14 L-30,-34 M44,8 L24,14 L30,34 M30,-34 L24,-14 L44,-8 M-30,34 L-24,14 L-44,8" />
+                            </group>
+                            <group android:translateX="78" android:translateY="-132" android:scaleX="0.9" android:scaleY="0.9">
+                                <path android:fillColor="#00000000" android:strokeColor="#9DB7D8" android:strokeWidth="4.5" android:strokeLineJoin="round"
+                                    android:pathData="M0,-56 L14,-40 L0,-24 L-14,-40 Z M0,56 L14,40 L0,24 L-14,40 Z M-56,0 L-40,-14 L-24,0 L-40,14 Z M56,0 L40,-14 L24,0 L40,14 Z M-18,-18 L18,-18 L18,18 L-18,18 Z M-36,-36 L36,36 M36,-36 L-36,36" />
+                            </group>
+                            <group android:translateX="-188" android:translateY="42" android:scaleX="0.88" android:scaleY="0.88">
+                                <path android:fillColor="#00000000" android:strokeColor="#5BA3E8" android:strokeWidth="5" android:strokeLineJoin="round"
+                                    android:pathData="M0,-56 L14,-30 L38,-38 L26,-14 L52,0 L26,14 L38,38 L14,30 L0,56 L-14,30 L-38,38 L-26,14 L-52,0 L-26,-14 L-38,-38 L-14,-30 Z M0,-20 L18,0 L0,20 L-18,0 Z" />
+                            </group>
+                            <group android:translateX="36" android:translateY="-32" android:scaleX="0.9" android:scaleY="0.9">
+                                <path android:fillColor="#00000000" android:strokeColor="#7EDCC6" android:strokeWidth="4.5" android:strokeLineJoin="round"
+                                    android:pathData="M0,-54 L0,54 M-47,-27 L47,27 M47,-27 L-47,27 M0,-16 L14,-8 L14,8 L0,16 L-14,8 L-14,-8 Z M-16,-36 L0,-26 L16,-36 M-16,36 L0,26 L16,36 M-40,-4 L-23,-13 L-23,-32 M40,4 L23,13 L23,32 M23,-32 L23,-13 L40,-4 M-23,32 L-23,13 L-40,4" />
+                            </group>
+                            <group android:translateX="-4" android:translateY="88" android:scaleX="0.85" android:scaleY="0.85">
+                                <path android:fillColor="#00000000" android:strokeColor="#72A4DB" android:strokeWidth="5" android:strokeLineJoin="round"
+                                    android:pathData="M0,-52 C14,-52 16,-32 0,-22 C16,-32 32,-18 22,-4 C38,-14 48,4 32,14 C48,4 48,26 30,22 C42,36 24,48 14,32 C24,48 4,54 0,36 C-4,54 -24,48 -14,32 C-24,48 -42,36 -30,22 C-48,26 -48,4 -32,14 C-48,4 -38,-14 -22,-4 C-32,-18 -16,-32 0,-22 C-16,-32 -14,-52 0,-52 Z" />
+                            </group>
+                            <group android:translateX="146" android:translateY="78" android:scaleX="0.95" android:scaleY="0.95">
+                                <path android:fillColor="#00000000" android:strokeColor="#AEB8B4" android:strokeWidth="4.5" android:strokeLineCap="round"
+                                    android:pathData="M0,-56 L0,56 M-48,-28 L48,28 M48,-28 L-48,28 M-14,-44 L0,-30 L14,-44 M-14,-26 L0,-14 L14,-26 M-14,44 L0,30 L14,44 M-14,26 L0,14 L14,26 M-45,-10 L-26,-15 L-31,-34 M45,10 L26,15 L31,34 M31,-34 L26,-15 L45,-10 M-31,34 L-26,15 L-45,10" />
+                            </group>
+                            <group android:translateX="182" android:translateY="-42" android:scaleX="0.88" android:scaleY="0.88">
+                                <path android:fillColor="#00000000" android:strokeColor="#9EC0EA" android:strokeWidth="4.5" android:strokeLineJoin="round"
+                                    android:pathData="M0,-56 L0,56 M-48,-28 L48,28 M48,-28 L-48,28 M0,-16 L14,-8 L14,8 L0,16 L-14,8 L-14,-8 Z M-15,-40 L0,-26 L15,-40 M-15,40 L0,26 L15,40 M-42,-6 L-22,-13 L-27,-33 M42,6 L22,13 L27,33 M27,-33 L22,-13 L42,-6 M-27,33 L-22,13 L-42,6" />
+                            </group>
+                            <group android:translateX="-92" android:translateY="138" android:scaleX="0.82" android:scaleY="0.82">
+                                <path android:fillColor="#00000000" android:strokeColor="#64D2F0" android:strokeWidth="4.5" android:strokeLineJoin="round"
+                                    android:pathData="M0,-52 L14,-32 L0,-16 L-14,-32 Z M-46,-26 L-22,-26 L-14,-8 L-34,-8 Z M46,-26 L34,-8 L14,-8 L22,-26 Z M-16,-10 L16,-10 L16,12 L-16,12 Z" />
+                            </group>
+                        </group>
+                    </group>
+                </group>
+
+                <!-- Тёмная разделительная полоса -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="319.57"
+                    android:translateY="153.27">
+                    <path
+                        android:fillColor="#231F20"
+                        android:pathData="M-230.35,-17.55v81.9h460.7v-81.9c0,-25.74 -20.73,-46.8 -46.07,-46.8h-368.55c-25.35,0 -46.08,21.06 -46.08,46.8z" />
+                </group>
+
+                <!-- Верхняя тёмно-синяя шапка календаря -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="319.57"
+                    android:translateY="127.31">
+                    <path
+                        android:fillColor="#004481"
+                        android:pathData="M-230.35,-17.55v81.9h460.7v-81.9c0,-25.74 -20.73,-46.79 -46.07,-46.79h-368.55c-25.35,0 -46.08,21.05 -46.08,46.79z" />
+                </group>
+
+                <!-- Кольца (тени и основа) -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="485.77"
+                    android:translateY="101.32">
+                    <path
+                        android:fillColor="#231F20"
+                        android:pathData="M-23.03,-40.94c0,-12.88 10.36,-23.41 23.02,-23.41s23.04,10.53 23.04,23.41v81.89c0,12.87 -10.36,23.4 -23.04,23.4 -15.35,-7.02 -23.02,-14.82 -23.02,-23.4v-81.89z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="166.16"
+                    android:translateY="101.32">
+                    <path
+                        android:fillColor="#231F20"
+                        android:pathData="M-23.04,-40.94c0,-12.88 10.36,-23.41 23.04,-23.41s23.03,10.53 23.03,23.41v81.89c0,12.87 -10.37,23.4 -23.03,23.4 -15.37,-7.02 -23.04,-14.82 -23.04,-23.4v-81.89z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="485.77"
+                    android:translateY="75.35">
+                    <path
+                        android:fillColor="#E0E0D1"
+                        android:pathData="M-23.03,-40.95c0,-12.87 10.36,-23.4 23.02,-23.4s23.04,10.53 23.04,23.4v81.9c0,12.88 -10.36,23.4 -23.04,23.4 -15.35,-7.02 -23.02,-14.82 -23.02,-23.4v-81.9z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="166.16"
+                    android:translateY="75.35">
+                    <path
+                        android:fillColor="#E0E0D1"
+                        android:pathData="M-23.04,-40.95c0,-12.87 10.36,-23.4 23.04,-23.4s23.03,10.53 23.03,23.4v81.9c0,12.88 -10.37,23.4 -23.03,23.4 -15.37,-7.02 -23.04,-14.82 -23.04,-23.4v-81.9z" />
+                </group>
+
+                <!-- Цифры 77 -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="425.01"
+                    android:translateY="392.93">
+                    <path
+                        android:fillColor="#4F6D73"
+                        android:pathData="M11.42,-58.5h-74.86c-12.66,0 -23.03,-10.52 -23.03,-23.39s10.37,-23.4 23.03,-23.4h126.7c10.36,0 18.42,7.01 21.88,16.37 3.45,9.37 0,19.9 -8.07,25.74 -2.29,2.34 -59.88,45.63 -59.88,145.08 0,12.87 -10.37,23.4 -23.04,23.4s-23.03,-10.53 -23.03,-23.4c0,-64.34 20.72,-111.15 40.3,-140.4z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="221.16"
+                    android:translateY="392.93">
+                    <path
+                        android:fillColor="#4F6D73"
+                        android:pathData="M11.42,-58.5h-74.86c-12.66,0 -23.02,-10.52 -23.02,-23.39s10.36,-23.4 23.02,-23.4h126.7c10.37,0 18.43,7.01 21.89,16.37 3.44,9.37 0,19.9 -8.08,25.74 -2.29,2.34 -59.88,45.63 -59.88,145.08 0,12.87 -10.37,23.4 -23.04,23.4s-23.03,-10.53 -23.03,-23.4c0,-64.34 20.73,-111.15 40.31,-140.4z" />
+                </group>
+
+                <!-- Новогодняя шапка Санты (исходная позиция на правой семёрке) -->
+                <group
+                    android:name="santa_hat"
+                    android:rotation="38"
+                    android:translateX="502"
+                    android:translateY="272">
+                    <path
+                        android:fillColor="#EB4E27"
+                        android:strokeColor="#231F20"
+                        android:strokeWidth="3.5"
+                        android:strokeLineJoin="round"
+                        android:pathData="M-38,-2 C-34,-34 -6,-52 24,-44 C42,-39 50,-22 46,-8 C36,-16 24,-18 14,-8 C2,-10 -20,-8 -38,-2 Z" />
+                    <path
+                        android:fillColor="#E1ECEB"
+                        android:strokeColor="#231F20"
+                        android:strokeWidth="3.5"
+                        android:strokeLineJoin="round"
+                        android:pathData="M-44,-4 C-46,-14 -34,-18 -16,-16 C4,-14 22,-10 34,-2 C42,4 38,16 26,14 C10,12 -14,10 -34,8 C-42,6 -44,2 -44,-4 Z" />
+                    <path
+                        android:fillColor="#E1ECEB"
+                        android:strokeColor="#231F20"
+                        android:strokeWidth="3.5"
+                        android:pathData="M48,-16 C55,-16 60,-11 60,-4 C60,3 55,8 48,8 C41,8 36,3 36,-4 C36,-11 41,-16 48,-16 Z" />
+                </group>
+
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <!-- Анимация снежинок (равномерно вниз за 2000 мс) -->
+    <target android:name="snowflakes_layer">
+        <aapt:attr name="android:animation">
+            <objectAnimator
+                android:duration="2000"
+                android:interpolator="@android:anim/linear_interpolator"
+                android:propertyName="translateY"
+                android:valueFrom="0"
+                android:valueTo="316"
+                android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+
+    <!-- Анимация шапки Санты (появление слева -> дуга на левую 7 -> дуга на правую 7) -->
+    <target android:name="santa_hat">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+
+                <!-- 1. Мгновенный увод шапки за левый край на старте (1 мс) -->
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="translateX"
+                    android:valueFrom="502"
+                    android:valueTo="-120"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="translateY"
+                    android:valueFrom="272"
+                    android:valueTo="380"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="rotation"
+                    android:valueFrom="38"
+                    android:valueTo="-25"
+                    android:valueType="floatType" />
+
+                <!-- 2. Полёт по двум дугам (1999 мс) -->
+                <objectAnimator
+                    android:startOffset="1"
+                    android:duration="1999"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:pathData="M -120,380 Q 95,115 298,272 L 298,272 Q 400,115 502,272"
+                    android:propertyXName="translateX"
+                    android:propertyYName="translateY" />
+
+                <!-- 3. Поворот шапки при прыжках по дугам (1999 мс) -->
+                <objectAnimator
+                    android:startOffset="1"
+                    android:duration="1999"
+                    android:propertyName="rotation"
+                    android:valueType="floatType">
+                    <propertyValuesHolder android:propertyName="rotation">
+                        <keyframe android:fraction="0.0" />
+                        <keyframe android:fraction="0.20" android:value="12" />
+                        <keyframe android:fraction="0.38" android:value="38" />
+                        <keyframe android:fraction="0.45" android:value="44" />
+                        <keyframe android:fraction="0.52" android:value="38" />
+                        <keyframe android:fraction="0.75" android:value="10" />
+                        <keyframe android:fraction="0.93" android:value="43" />
+                        <keyframe android:fraction="1.0" android:value="38" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+
+            </set>
+        </aapt:attr>
+    </target>
+
+</animated-vector>

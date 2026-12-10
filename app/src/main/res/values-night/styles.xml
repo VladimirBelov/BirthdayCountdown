@@ -1,8 +1,8 @@
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 17.01.2024, 23:29
-  ~  * Copyright (c) 2018 - 2024. All rights reserved.
-  ~  * Last modified 04.12.2022, 12:46
+  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
+  ~  * Copyright (c) 2018 - 2026. All rights reserved.
+  ~  * Last modified 10.12.2026, 21:30
   ~  */
   -->
 
@@ -11,11 +11,31 @@
     <!-- Начальный экран -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/theme_black_primary</item>
-        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup</item>
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_spring</item>
         <item name="windowSplashScreenAnimationDuration">2000</item>
         <item name="postSplashScreenTheme">@style/AppTheme.Black.NoActionBar</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="Theme.App.Starting.Summer" parent="Theme.App.Starting">
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_summer</item>
+    </style>
+
+    <style name="Theme.App.Starting.Autumn" parent="Theme.App.Starting">
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_autumn</item>
+    </style>
+
+    <style name="Theme.App.Starting.Winter" parent="Theme.App.Starting">
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_winter</item>
+    </style>
+
+    <style name="Theme.App.Starting.Grey" parent="Theme.App.Starting">
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_grey</item>
+    </style>
+
+    <style name="Theme.App.Starting.Black" parent="Theme.App.Starting">
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_black</item>
     </style>
 
 </resources>

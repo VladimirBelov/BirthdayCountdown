@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 22:55
+ *  * Created by Vladimir Belov on 10.12.2026, 22:51
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 22:55
+ *  * Last modified 10.12.2026, 22:19
  *
  */
 
@@ -1610,7 +1610,7 @@ public class ContactsEvents {
 
             } else if (prefAction == 7) { // Запуск приложения
 
-                Intent intentAction = new Intent(context, MainActivity.class);
+                Intent intentAction = ContactsEvents.getInstance().getMainActivityIntent(context);
                 intentAction.setAction(Constants.ACTION_LAUNCH);
                 intentAction.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 return intentAction;
@@ -2286,10 +2286,10 @@ public class ContactsEvents {
         try {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N_MR1) return;
 
+            ComponentName activeComponent = getActiveMainComponent();
             List<String> shortcutIdsToRemove = new ArrayList<>();
 
             if (!preferences_notifications_days.isEmpty() || (isFeatureEnabled(Constants.FEATURE_NOTIFY_Q2) && !preferences_notifications2_days.isEmpty())) {
-
                 Intent intentNotify = new Intent(context, NotifyActivity.class);
                 intentNotify.setAction(Intent.ACTION_VIEW);
 
@@ -2297,31 +2297,30 @@ public class ContactsEvents {
                         .setShortLabel(resources.getString(R.string.shortcut_notify))
                         .setIcon(getTintedIcon(R.drawable.shortcut_notify))
                         .setIntent(intentNotify)
+                        .setActivity(activeComponent)
                         .setRank(1)
-
                         .build();
                 try {
                     ShortcutManagerCompat.pushDynamicShortcut(context, shortcutNotify);
                 } catch (RuntimeException ignored) { /**/ }
-
             } else {
                 shortcutIdsToRemove.add(Constants.SHORTCUT_NOTIFY);
             }
 
             if (!preferences_FactEvent_ids.isEmpty() || !preferences_FactEvent_files.isEmpty()) {
-
                 Intent intentFactsPopup = new Intent(context, FactsPopupActivity.class);
                 intentFactsPopup.setAction(Intent.ACTION_VIEW);
+
                 ShortcutInfoCompat shortcutFactsPopup = new ShortcutInfoCompat.Builder(context, Constants.SHORTCUT_FACTS)
                         .setShortLabel(resources.getString(R.string.shortcut_facts))
                         .setIcon(getTintedIcon(R.drawable.shortcut_facts))
                         .setIntent(intentFactsPopup)
+                        .setActivity(activeComponent)
                         .setRank(2)
                         .build();
                 try {
                     ShortcutManagerCompat.pushDynamicShortcut(context, shortcutFactsPopup);
                 } catch (RuntimeException ignored) { /**/ }
-
             } else {
                 shortcutIdsToRemove.add(Constants.SHORTCUT_FACTS);
             }
@@ -2329,10 +2328,12 @@ public class ContactsEvents {
             if (isFeatureEnabled(Constants.FEATURE_QUIZ)) {
                 Intent intentQuiz = new Intent(context, QuizActivity.class);
                 intentQuiz.setAction(Intent.ACTION_VIEW);
+
                 ShortcutInfoCompat shortcutQuiz = new ShortcutInfoCompat.Builder(context, Constants.SHORTCUT_QUIZ)
                         .setShortLabel(resources.getString(R.string.shortcut_quiz))
                         .setIcon(getTintedIcon(R.drawable.shortcut_quiz))
                         .setIntent(intentQuiz)
+                        .setActivity(activeComponent)
                         .setRank(3)
                         .build();
                 try {
@@ -2345,16 +2346,17 @@ public class ContactsEvents {
             if (isFeatureEnabled(Constants.FEATURE_ADV_ACTIONS)) {
                 Intent intentSettings = new Intent(context, SettingsActivity.class);
                 intentSettings.setAction(Intent.ACTION_VIEW);
+
                 ShortcutInfoCompat shortcutSettings = new ShortcutInfoCompat.Builder(context, Constants.SHORTCUT_SETTINGS)
                         .setShortLabel(resources.getString(R.string.shortcut_settings))
                         .setIcon(getTintedIcon(R.drawable.shortcut_settings))
                         .setIntent(intentSettings)
+                        .setActivity(activeComponent)
                         .setRank(4)
                         .build();
                 try {
                     ShortcutManagerCompat.pushDynamicShortcut(context, shortcutSettings);
                 } catch (RuntimeException ignored) { /**/ }
-
             } else {
                 shortcutIdsToRemove.add(Constants.SHORTCUT_SETTINGS);
             }
@@ -8086,10 +8088,6 @@ public class ContactsEvents {
                 }
 
                 if (textSmall != null) {
-                    //Запуск основной активности
-                    //Intent intent = new Intent(context, MainActivity.class);
-                    //intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    //PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntentImmutable);
 
                     //Запуск диалога со списком событий
                     Intent intent = new Intent(context, EventsPopupActivity.class);
@@ -8237,7 +8235,7 @@ public class ContactsEvents {
 
                         if (prefOnClickAction == 7) { //Основной список событий
 
-                            intent = new Intent(context, MainActivity.class);
+                            intent = getMainActivityIntent(context);
                             intent.setAction(Constants.ACTION_LAUNCH);
 
                         } else if (prefOnClickAction >= 1 & prefOnClickAction <= 4) {
@@ -8880,7 +8878,7 @@ public class ContactsEvents {
             Intent intent = null;
 
             if (preferences_notifications_on_click_action == 7) { //Основной список событий
-                intent = new Intent(context, MainActivity.class);
+                intent = getMainActivityIntent(context);
                 intent.setAction(Constants.ACTION_LAUNCH);
             } else if (preferences_notifications_on_click_action >= 1 & preferences_notifications_on_click_action <= 4) {
                 intent = getViewActionIntent(dataNotify, eventTitle, singleEventArray, preferences_notifications_on_click_action, context);
@@ -10459,30 +10457,50 @@ public class ContactsEvents {
 
     void setAppIcon() {
         try {
-            //https://stackoverflow.com/questions/54685889/using-activity-alias-does-not-reflect-on-app-icon
             PackageManager pm = context.getPackageManager();
+            String pkg = context.getPackageName();
             boolean atLeastOneActive = false;
+            String defaultIconID = resources.getString(R.string.pref_Icon_default);
+            ComponentName targetComponent = null;
+
+            // 1. Сначала включаем выбранный класс Main*
+            for (String iconID : resources.getStringArray(R.array.pref_Icon_values)) {
+                if (preferences_Icon.equals(iconID)) {
+                    targetComponent = new ComponentName(pkg, "org.vovka.birthdaycountdown.Main" + iconID);
+                    int state = pm.getComponentEnabledSetting(targetComponent);
+                    if (state != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                        pm.setComponentEnabledSetting(targetComponent, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+                    }
+                    atLeastOneActive = true;
+                    break;
+                }
+            }
+
+            if (!atLeastOneActive) {
+                targetComponent = new ComponentName(pkg, "org.vovka.birthdaycountdown.Main" + defaultIconID);
+                pm.setComponentEnabledSetting(targetComponent, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+            }
+
+            // 2. Отключаем все остальные Main* и старые activity-alias
             for (String iconID : resources.getStringArray(R.array.pref_Icon_values)) {
                 try {
-                    final String activityName = BuildConfig.APPLICATION_ID + "." + iconID;
-                    if (preferences_Icon.equals(iconID)) {
-                        int state = pm.getComponentEnabledSetting(new ComponentName(BuildConfig.APPLICATION_ID, activityName));
-                        if (state != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
-                            ToastExpander.showInfoMsg(context, resources.getString(R.string.msg_icon_changed, iconID));
-                            pm.setComponentEnabledSetting(new ComponentName(BuildConfig.APPLICATION_ID, activityName), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
+                    ComponentName mainCn = new ComponentName(pkg, "org.vovka.birthdaycountdown.Main" + iconID);
+                    if (!mainCn.equals(targetComponent)) {
+                        if (pm.getComponentEnabledSetting(mainCn) != PackageManager.COMPONENT_ENABLED_STATE_DISABLED) {
+                            pm.setComponentEnabledSetting(mainCn, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
                         }
-                        atLeastOneActive = true;
-                    } else {
-                        pm.setComponentEnabledSetting(new ComponentName(BuildConfig.APPLICATION_ID, activityName), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
                     }
-                } catch (IllegalArgumentException e) { /**/ }
+                    ComponentName legacyAliasCn = new ComponentName(pkg, BuildConfig.APPLICATION_ID + "." + iconID);
+                    if (pm.getComponentEnabledSetting(legacyAliasCn) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {
+                        pm.setComponentEnabledSetting(legacyAliasCn, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+                    }
+                } catch (IllegalArgumentException ignored) { /**/ }
             }
-            if (!atLeastOneActive) {
-                try {
-                    if (preferences_debug_on)
-                        ToastExpander.showInfoMsg(context, resources.getString(R.string.msg_icon_changed, resources.getString(R.string.pref_Icon_default) + " (default)"));
-                    pm.setComponentEnabledSetting(new ComponentName(BuildConfig.APPLICATION_ID, BuildConfig.APPLICATION_ID + "." + resources.getString(R.string.pref_Icon_default)), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP);
-                } catch (IllegalArgumentException e) { /**/ }
+
+            // 3. Обновляем динамические ярлыки под новый активный компонент
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
+                ShortcutManagerCompat.removeAllDynamicShortcuts(context);
+                updateShortcuts();
             }
 
         } catch (Exception e) {
@@ -10490,6 +10508,7 @@ public class ContactsEvents {
             ToastExpander.showDebugMsg(context, StringUtils.getMethodName(3) + ": " + e);
         }
     }
+
 
     /**
      * Возвращает True, если для текущего языка доступна документация
@@ -12847,4 +12866,34 @@ public class ContactsEvents {
             ToastExpander.showDebugMsg(activity, StringUtils.getMethodName(3) + ": " + e);
         }
     }
+
+    @NonNull
+    ComponentName getActiveMainComponent() {
+        PackageManager pm = context.getPackageManager();
+        String pkg = context.getPackageName();
+        String defaultIconID = resources.getString(R.string.pref_Icon_default);
+
+        for (String iconID : resources.getStringArray(R.array.pref_Icon_values)) {
+            try {
+                ComponentName cn = new ComponentName(pkg, "org.vovka.birthdaycountdown.Main" + iconID);
+                int state = pm.getComponentEnabledSetting(cn);
+                if (state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                        || (state == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && iconID.equals(defaultIconID))) {
+                    return cn;
+                }
+            } catch (IllegalArgumentException ignored) { /**/ }
+        }
+        return new ComponentName(pkg, "org.vovka.birthdaycountdown.Main" + defaultIconID);
+    }
+
+    @NonNull
+    Intent getMainActivityIntent(@NonNull Context ctx) {
+        if (this.context == null || this.resources == null) {
+            initLanguage(ctx);
+        }
+        Intent intent = new Intent();
+        intent.setComponent(getActiveMainComponent());
+        return intent;
+    }
+
 }

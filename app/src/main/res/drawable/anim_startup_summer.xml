@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ /**
+  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
+  ~  * Copyright (c) 2018 - 2026. All rights reserved.
+  ~  * Last modified 10.12.2026, 22:27
+  ~  */
+  -->
+
+<animated-vector xmlns:tools="http://schemas.android.com/tools"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    tools:ignore="UnusedAttribute">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="200dp"
+            android:height="200dp"
+            android:viewportWidth="640"
+            android:viewportHeight="640">
+
+            <!-- Круглый фон цвета #1B5E20 -->
+            <group
+                android:name="background_circle"
+                android:pivotX="320"
+                android:pivotY="320"
+                android:scaleX="1.38"
+                android:scaleY="1.38">
+                <path
+                    android:fillColor="#1B5E20"
+                    android:pathData="M320,120.4C430.18,120.4 519.6,209.82 519.6,320C519.6,430.18 430.18,519.6 320,519.6C209.82,519.6 120.4,430.18 120.4,320C120.4,209.82 209.82,120.4 320,120.4z" />
+            </group>
+
+            <!-- Контейнер календаря -->
+            <group
+                android:name="calendar_container"
+                android:pivotX="320"
+                android:pivotY="320"
+                android:scaleX="0.6"
+                android:scaleY="0.6">
+
+                <!-- Тень и белый корпус календаря -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="319.57"
+                    android:translateY="413.01">
+                    <path
+                        android:fillColor="#231F20"
+                        android:pathData="M-184.27,169.64h368.55c25.34,0 46.07,-21.06 46.07,-46.79V-169.64h-460.7v292.5c0,25.73 20.73,46.79 46.08,46.79z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="320"
+                    android:translateY="400.01">
+                    <path
+                        android:fillColor="#FFFFFF"
+                        android:pathData="M-184.27,157.94h368.55c25.34,0 46.07,-19.6 46.07,-43.57V-157.94h-460.7v272.32c0,23.97 20.73,43.57 46.08,43.57z" />
+                </group>
+
+                <!-- Тёмная разделительная полоса -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="319.57"
+                    android:translateY="153.27">
+                    <path
+                        android:fillColor="#231F20"
+                        android:pathData="M-230.35,-17.55v81.9h460.7v-81.9c0,-25.74 -20.73,-46.8 -46.07,-46.8h-368.55c-25.35,0 -46.08,21.06 -46.08,46.8z" />
+                </group>
+
+                <!-- Верхняя зелёная шапка календаря -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="319.57"
+                    android:translateY="127.31">
+                    <path
+                        android:fillColor="#5CC77E"
+                        android:pathData="M-230.35,-17.55v81.9h460.7v-81.9c0,-25.74 -20.73,-46.79 -46.07,-46.79h-368.55c-25.35,0 -46.08,21.05 -46.08,46.79z" />
+                </group>
+
+                <!-- Кольца (тени и основа) -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="485.77"
+                    android:translateY="101.32">
+                    <path
+                        android:fillColor="#231F20"
+                        android:pathData="M-23.03,-40.94c0,-12.88 10.36,-23.41 23.02,-23.41s23.04,10.53 23.04,23.41v81.89c0,12.87 -10.36,23.4 -23.04,23.4 -15.35,-7.02 -23.02,-14.82 -23.02,-23.4v-81.89z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="166.16"
+                    android:translateY="101.32">
+                    <path
+                        android:fillColor="#231F20"
+                        android:pathData="M-23.04,-40.94c0,-12.88 10.36,-23.41 23.04,-23.41s23.03,10.53 23.03,23.41v81.89c0,12.87 -10.37,23.4 -23.03,23.4 -15.37,-7.02 -23.04,-14.82 -23.04,-23.4v-81.89z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="485.77"
+                    android:translateY="75.35">
+                    <path
+                        android:fillColor="#E0E0D1"
+                        android:pathData="M-23.03,-40.95c0,-12.87 10.36,-23.4 23.02,-23.4s23.04,10.53 23.04,23.4v81.9c0,12.88 -10.36,23.4 -23.04,23.4 -15.35,-7.02 -23.02,-14.82 -23.02,-23.4v-81.9z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="166.16"
+                    android:translateY="75.35">
+                    <path
+                        android:fillColor="#E0E0D1"
+                        android:pathData="M-23.04,-40.95c0,-12.87 10.36,-23.4 23.04,-23.4s23.03,10.53 23.03,23.4v81.9c0,12.88 -10.37,23.4 -23.03,23.4 -15.37,-7.02 -23.04,-14.82 -23.04,-23.4v-81.9z" />
+                </group>
+
+                <!-- Солнце за цифрами -->
+                <group
+                    android:name="sun"
+                    android:pivotX="0"
+                    android:pivotY="0"
+                    android:translateX="325"
+                    android:translateY="395">
+                    <!-- 12 лучей -->
+                    <path
+                        android:fillColor="#F9DC4A"
+                        android:pathData="M0,-168 L36,-132 L84,-145 L97,-97 L145,-84 L132,-36 L168,0 L132,36 L145,84 L97,97 L84,145 L36,132 L0,168 L-36,132 L-84,145 L-97,97 L-145,84 L-132,36 L-168,0 L-132,-36 L-145,-84 L-97,-97 L-84,-145 L-36,-132 Z" />
+                    <!-- Левая половина диска солнца -->
+                    <path
+                        android:fillColor="#F39C27"
+                        android:pathData="M0,-116 C-64.06,-116 -116,-64.06 -116,0 C-116,64.06 -64.06,116 0,116 Z" />
+                    <!-- Правая половина диска солнца -->
+                    <path
+                        android:fillColor="#F7B928"
+                        android:pathData="M0,-116 C64.06,-116 116,-64.06 116,0 C116,64.06 64.06,116 0,116 Z" />
+                </group>
+
+                <!-- Цифры 77 -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="425.01"
+                    android:translateY="392.93">
+                    <path
+                        android:fillColor="#4F6D73"
+                        android:pathData="M11.42,-58.5h-74.86c-12.66,0 -23.03,-10.52 -23.03,-23.39s10.37,-23.4 23.03,-23.4h126.7c10.36,0 18.42,7.01 21.88,16.37 3.45,9.37 0,19.9 -8.07,25.74 -2.29,2.34 -59.88,45.63 -59.88,145.08 0,12.87 -10.37,23.4 -23.04,23.4s-23.03,-10.53 -23.03,-23.4c0,-64.34 20.72,-111.15 40.3,-140.4z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="221.16"
+                    android:translateY="392.93">
+                    <path
+                        android:fillColor="#4F6D73"
+                        android:pathData="M11.42,-58.5h-74.86c-12.66,0 -23.02,-10.52 -23.02,-23.39s10.36,-23.4 23.02,-23.4h126.7c10.37,0 18.43,7.01 21.89,16.37 3.44,9.37 0,19.9 -8.08,25.74 -2.29,2.34 -59.88,45.63 -59.88,145.08 0,12.87 -10.37,23.4 -23.04,23.4s-23.03,-10.53 -23.03,-23.4c0,-64.34 20.73,-111.15 40.31,-140.4z" />
+                </group>
+
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <!-- Плавное появление и вращение солнца -->
+    <target android:name="sun">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <!-- 1. Мгновенное скрытие в точке на старте (1 мс) -->
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="scaleX"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="scaleY"
+                    android:valueFrom="1"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="rotation"
+                    android:valueFrom="0"
+                    android:valueTo="-90"
+                    android:valueType="floatType" />
+
+                <!-- 2. Плавное увеличение до оригинала (1999 мс) -->
+                <objectAnimator
+                    android:startOffset="1"
+                    android:duration="1999"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="scaleX"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:startOffset="1"
+                    android:duration="1999"
+                    android:interpolator="@android:anim/overshoot_interpolator"
+                    android:propertyName="scaleY"
+                    android:valueFrom="0"
+                    android:valueTo="1"
+                    android:valueType="floatType" />
+
+                <!-- 3. Плавный поворот при появлении (1999 мс) -->
+                <objectAnimator
+                    android:startOffset="1"
+                    android:duration="1999"
+                    android:interpolator="@android:anim/decelerate_interpolator"
+                    android:propertyName="rotation"
+                    android:valueFrom="-90"
+                    android:valueTo="0"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+</animated-vector>

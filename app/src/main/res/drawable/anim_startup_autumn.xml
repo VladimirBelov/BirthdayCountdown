@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ~ /**
+  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
+  ~  * Copyright (c) 2018 - 2026. All rights reserved.
+  ~  * Last modified 10.12.2026, 22:42
+  ~  */
+  -->
+
+<animated-vector xmlns:tools="http://schemas.android.com/tools"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    tools:ignore="UnusedAttribute">
+
+    <aapt:attr name="android:drawable">
+        <vector
+            android:width="200dp"
+            android:height="200dp"
+            android:viewportWidth="640"
+            android:viewportHeight="640">
+
+            <!-- Круглый фон цвета #FB8C00 -->
+            <group
+                android:pivotX="320"
+                android:pivotY="320"
+                android:scaleX="1.38"
+                android:scaleY="1.38">
+                <path
+                    android:fillColor="#FB8C00"
+                    android:pathData="M320,120.4A199.6,199.6 0,1 1,319.99 120.4Z" />
+            </group>
+
+            <!-- Контейнер для вписывания календаря в круг -->
+            <group
+                android:pivotX="320"
+                android:pivotY="320"
+                android:scaleX="0.6"
+                android:scaleY="0.6">
+
+                <!-- Тень и основа календаря -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="319.57"
+                    android:translateY="413.01">
+                    <path
+                        android:fillColor="#231F20"
+                        android:pathData="M-184.27,169.64h368.55c25.34,0 46.07,-21.06 46.07,-46.79V-169.64h-460.7v292.5c0,25.73 20.73,46.79 46.08,46.79z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="320"
+                    android:translateY="400.01">
+                    <path
+                        android:fillColor="#F5FFAB"
+                        android:pathData="M-184.27,157.94h368.55c25.34,0 46.07,-19.6 46.07,-43.57V-157.94h-460.7v272.32c0,23.97 20.73,43.57 46.08,43.57z" />
+                </group>
+
+                <!-- Верхняя планка календаря -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="319.57"
+                    android:translateY="153.27">
+                    <path
+                        android:fillColor="#231F20"
+                        android:pathData="M-230.35,-17.55v81.9h460.7v-81.9c0,-25.74 -20.73,-46.8 -46.07,-46.8h-368.55c-25.35,0 -46.08,21.06 -46.08,46.8z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="319.57"
+                    android:translateY="127.31">
+                    <path
+                        android:fillColor="#873A07"
+                        android:pathData="M-230.35,-17.55v81.9h460.7v-81.9c0,-25.74 -20.73,-46.79 -46.07,-46.79h-368.55c-25.35,0 -46.08,21.05 -46.08,46.79z" />
+                </group>
+
+                <!-- Кольца (тени и основа) -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="485.77"
+                    android:translateY="101.32">
+                    <path
+                        android:fillColor="#231F20"
+                        android:pathData="M-23.03,-40.94c0,-12.88 10.36,-23.41 23.02,-23.41s23.04,10.53 23.04,23.41v81.89c0,12.87 -10.36,23.4 -23.04,23.4 -15.35,-7.02 -23.02,-14.82 -23.02,-23.4v-81.89z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="166.16"
+                    android:translateY="101.32">
+                    <path
+                        android:fillColor="#231F20"
+                        android:pathData="M-23.04,-40.94c0,-12.88 10.36,-23.41 23.04,-23.41s23.03,10.53 23.03,23.41v81.89c0,12.87 -10.37,23.4 -23.03,23.4 -15.37,-7.02 -23.04,-14.82 -23.04,-23.4v-81.89z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="485.77"
+                    android:translateY="75.35">
+                    <path
+                        android:fillColor="#E0E0D1"
+                        android:pathData="M-23.03,-40.95c0,-12.87 10.36,-23.4 23.02,-23.4s23.04,10.53 23.04,23.4v81.9c0,12.88 -10.36,23.4 -23.04,23.4 -15.35,-7.02 -23.02,-14.82 -23.02,-23.4v-81.9z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="166.16"
+                    android:translateY="75.35">
+                    <path
+                        android:fillColor="#E0E0D1"
+                        android:pathData="M-23.04,-40.95c0,-12.87 10.36,-23.4 23.04,-23.4s23.03,10.53 23.03,23.4v81.9c0,12.88 -10.37,23.4 -23.03,23.4 -15.37,-7.02 -23.04,-14.82 -23.04,-23.4v-81.9z" />
+                </group>
+
+                <!-- Цифры 77 -->
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="425.01"
+                    android:translateY="392.93">
+                    <path
+                        android:fillColor="#4F6D73"
+                        android:pathData="M11.42,-58.5h-74.86c-12.66,0 -23.03,-10.52 -23.03,-23.39s10.37,-23.4 23.03,-23.4h126.7c10.36,0 18.42,7.01 21.88,16.37 3.45,9.37 0,19.9 -8.07,25.74 -2.29,2.34 -59.88,45.63 -59.88,145.08 0,12.87 -10.37,23.4 -23.04,23.4s-23.03,-10.53 -23.03,-23.4c0,-64.34 20.72,-111.15 40.3,-140.4z" />
+                </group>
+                <group
+                    android:scaleX="1.11"
+                    android:scaleY="1.11"
+                    android:translateX="221.16"
+                    android:translateY="392.93">
+                    <path
+                        android:fillColor="#4F6D73"
+                        android:pathData="M11.42,-58.5h-74.86c-12.66,0 -23.02,-10.52 -23.02,-23.39s10.36,-23.4 23.02,-23.4h126.7c10.37,0 18.43,7.01 21.89,16.37 3.44,9.37 0,19.9 -8.08,25.74 -2.29,2.34 -59.88,45.63 -59.88,145.08 0,12.87 -10.37,23.4 -23.04,23.4s-23.03,-10.53 -23.03,-23.4c0,-64.34 20.73,-111.15 40.31,-140.4z" />
+                </group>
+
+                <!-- Оранжевый дубовый лист -->
+                <group
+                    android:name="oak_leaf"
+                    android:rotation="42"
+                    android:translateX="166.16"
+                    android:translateY="216.68">
+                    <path
+                        android:fillColor="#FF4A00"
+                        android:pathData="M0,-102 C12,-102 18,-88 15,-76 C26,-78 36,-66 30,-52 C42,-50 48,-36 38,-22 C48,-16 48,0 35,8 C42,20 34,34 20,34 C22,48 10,58 0,55 L0,88 L-5,88 L-5,55 C-15,58 -27,48 -25,34 C-39,34 -47,20 -40,8 C-53,0 -53,-16 -43,-22 C-53,-36 -47,-50 -35,-52 C-41,-66 -31,-78 -20,-76 C-23,-88 -17,-102 -5,-102 Z" />
+                    <path
+                        android:pathData="M-2.5,58 L-2.5,-78 M-2.5,24 L20,4 M-2.5,14 L-24,-6 M-2.5,-12 L24,-34 M-2.5,-22 L-26,-44 M-2.5,-48 L15,-66 M-2.5,-54 L-18,-70"
+                        android:strokeColor="#FEF3EF"
+                        android:strokeLineCap="round"
+                        android:strokeWidth="4.5" />
+                </group>
+
+                <!-- Зелёный кленовый лист -->
+                <group
+                    android:name="maple_leaf"
+                    android:rotation="-24"
+                    android:translateX="458.14"
+                    android:translateY="325.0">
+                    <path
+                        android:fillColor="#415F23"
+                        android:pathData="M0,-105 L14,-70 L36,-82 L28,-48 L66,-56 L48,-24 L82,-14 L48,14 L62,38 L16,32 L8,68 L-8,68 L-16,32 L-62,38 L-48,14 L-82,-14 L-48,-24 L-66,-56 L-28,-48 L-36,-82 L-14,-70 Z" />
+                    <path
+                        android:pathData="M0,62 L0,98"
+                        android:strokeColor="#415F23"
+                        android:strokeLineCap="round"
+                        android:strokeWidth="5.5" />
+                    <path
+                        android:pathData="M0,45 L0,-82 M0,26 L44,24 M0,26 L-44,24 M0,4 L56,-12 M0,4 L-56,-12 M0,-22 L46,-44 M0,-22 L-46,-44 M18,-5 L28,-22 M-18,-5 L-28,-22 M22,25 L34,12 M-22,25 L-34,12"
+                        android:strokeColor="#FFFFFF"
+                        android:strokeLineCap="round"
+                        android:strokeWidth="4" />
+                </group>
+
+                <!-- Жёлудь -->
+                <group
+                    android:name="acorn"
+                    android:rotation="42"
+                    android:translateX="311.47"
+                    android:translateY="505.0">
+                    <path
+                        android:fillColor="#B25E27"
+                        android:pathData="M-38,-8 C-42,26 -24,54 0,62 C24,54 42,26 38,-8 Z" />
+                    <path
+                        android:pathData="M24,8 C25,24 18,38 8,45"
+                        android:strokeColor="#EDE3DC"
+                        android:strokeLineCap="round"
+                        android:strokeWidth="3.5" />
+                    <path
+                        android:fillColor="#542B0F"
+                        android:pathData="M-6,-36 L6,-36 L8,-52 L-8,-52 Z" />
+                    <path
+                        android:fillColor="#542B0F"
+                        android:pathData="M-45,-6 C-48,-26 -28,-38 0,-38 C28,-38 48,-26 45,-6 C20,-2 -20,-2 -45,-6 Z" />
+                    <path
+                        android:pathData="M-32,-12 L-14,-34 M-16,-9 L6,-36 M2,-8 L24,-33 M20,-9 L36,-26 M32,-12 L14,-34 M16,-9 L-6,-36 M-2,-8 L-24,-33 M-20,-9 L-36,-26"
+                        android:strokeColor="#EDE3DC"
+                        android:strokeLineCap="round"
+                        android:strokeWidth="2.5" />
+                </group>
+
+            </group>
+        </vector>
+    </aapt:attr>
+
+    <!-- 1. Анимация дубового листа (падает сверху с покачиванием) -->
+    <target android:name="oak_leaf">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="translateX"
+                    android:valueFrom="166.16"
+                    android:valueTo="110.0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="translateY"
+                    android:valueFrom="216.68"
+                    android:valueTo="-280.0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="rotation"
+                    android:valueFrom="42"
+                    android:valueTo="-15"
+                    android:valueType="floatType" />
+
+                <objectAnimator
+                    android:startOffset="1"
+                    android:duration="1499"
+                    android:interpolator="@android:anim/decelerate_interpolator"
+                    android:propertyName="translateY"
+                    android:valueFrom="-280.0"
+                    android:valueTo="216.68"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:startOffset="1"
+                    android:duration="1499"
+                    android:propertyName="translateX"
+                    android:valueType="floatType">
+                    <propertyValuesHolder android:propertyName="translateX">
+                        <keyframe android:fraction="0.0" android:value="110.0" />
+                        <keyframe android:fraction="0.45" android:value="205.0" />
+                        <keyframe android:fraction="0.80" android:value="150.0" />
+                        <keyframe android:fraction="1.0" android:value="166.16" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+                <objectAnimator
+                    android:startOffset="1"
+                    android:duration="1499"
+                    android:propertyName="rotation"
+                    android:valueType="floatType">
+                    <propertyValuesHolder android:propertyName="rotation">
+                        <keyframe android:fraction="0.0" android:value="-15" />
+                        <keyframe android:fraction="0.45" android:value="62" />
+                        <keyframe android:fraction="0.80" android:value="30" />
+                        <keyframe android:fraction="1.0" android:value="42" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+
+    <!-- 2. Анимация кленового листа (падает сверху чуть позже с покачиванием) -->
+    <target android:name="maple_leaf">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="translateX"
+                    android:valueFrom="458.14"
+                    android:valueTo="515.0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="translateY"
+                    android:valueFrom="325.0"
+                    android:valueTo="-280.0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="rotation"
+                    android:valueFrom="-24"
+                    android:valueTo="28"
+                    android:valueType="floatType" />
+
+                <objectAnimator
+                    android:startOffset="300"
+                    android:duration="1550"
+                    android:interpolator="@android:anim/decelerate_interpolator"
+                    android:propertyName="translateY"
+                    android:valueFrom="-280.0"
+                    android:valueTo="325.0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:startOffset="300"
+                    android:duration="1550"
+                    android:propertyName="translateX"
+                    android:valueType="floatType">
+                    <propertyValuesHolder android:propertyName="translateX">
+                        <keyframe android:fraction="0.0" android:value="515.0" />
+                        <keyframe android:fraction="0.45" android:value="415.0" />
+                        <keyframe android:fraction="0.80" android:value="472.0" />
+                        <keyframe android:fraction="1.0" android:value="458.14" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+                <objectAnimator
+                    android:startOffset="300"
+                    android:duration="1550"
+                    android:propertyName="rotation"
+                    android:valueType="floatType">
+                    <propertyValuesHolder android:propertyName="rotation">
+                        <keyframe android:fraction="0.0" android:value="28" />
+                        <keyframe android:fraction="0.45" android:value="-45" />
+                        <keyframe android:fraction="0.80" android:value="-12" />
+                        <keyframe android:fraction="1.0" android:value="-24" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+            </set>
+        </aapt:attr>
+    </target>
+
+    <!-- 3. Анимация жёлудя (прикатывается слева направо с полным оборотом) -->
+    <target android:name="acorn">
+        <aapt:attr name="android:animation">
+            <set android:ordering="together">
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="translateX"
+                    android:valueFrom="311.47"
+                    android:valueTo="-220.0"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:duration="1"
+                    android:propertyName="rotation"
+                    android:valueFrom="42"
+                    android:valueTo="-318"
+                    android:valueType="floatType" />
+
+                <objectAnimator
+                    android:startOffset="200"
+                    android:duration="1800"
+                    android:interpolator="@android:anim/decelerate_interpolator"
+                    android:propertyName="translateX"
+                    android:valueFrom="-220.0"
+                    android:valueTo="311.47"
+                    android:valueType="floatType" />
+                <objectAnimator
+                    android:startOffset="200"
+                    android:duration="1800"
+                    android:interpolator="@android:anim/decelerate_interpolator"
+                    android:propertyName="rotation"
+                    android:valueFrom="-318"
+                    android:valueTo="42"
+                    android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+
+</animated-vector>

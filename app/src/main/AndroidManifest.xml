@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 20.11.2026, 13:23
+  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 20.11.2026, 10:29
+  ~  * Last modified 10.12.2026, 22:04
   ~  */
   -->
 
@@ -175,106 +175,148 @@
         android:localeConfig="@xml/locale_config"
         android:networkSecurityConfig="@xml/network_security_config">
 
+        <!-- Наследники MainActivity: каждый сразу рисует главный экран и имеет свою нативную Splash-тему -->
         <activity
-            android:name=".MainActivity"
+            android:name=".MainSpring"
             android:theme="@style/Theme.App.Starting"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="true"
+            android:enabled="true"
             android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
                 <action android:name="android.intent.action.SEARCH" />
             </intent-filter>
             <meta-data android:name="android.app.searchable" android:resource="@xml/searchable" />
         </activity>
 
-        <activity-alias
-            android:name="${applicationId}.Spring"
-            android:targetActivity=".MainActivity"
+        <activity
+            android:name=".MainSummer"
+            android:icon="@drawable/app_icon_summer"
+            android:theme="@style/Theme.App.Starting.Summer"
+            android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="true"
-            android:enabled="true">
+            android:enabled="false"
+            android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
                 <action android:name="android.intent.action.SEARCH" />
             </intent-filter>
             <meta-data android:name="android.app.searchable" android:resource="@xml/searchable" />
-        </activity-alias>
+        </activity>
+
+        <activity
+            android:name=".MainAutumn"
+            android:icon="@drawable/app_icon_autumn"
+            android:theme="@style/Theme.App.Starting.Autumn"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:exported="true"
+            android:enabled="false"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data android:name="android.app.searchable" android:resource="@xml/searchable" />
+        </activity>
+
+        <activity
+            android:name=".MainWinter"
+            android:icon="@drawable/app_icon_winter"
+            android:theme="@style/Theme.App.Starting.Winter"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:exported="true"
+            android:enabled="false"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data android:name="android.app.searchable" android:resource="@xml/searchable" />
+        </activity>
+
+        <activity
+            android:name=".MainGrey"
+            android:icon="@drawable/app_icon_grey"
+            android:theme="@style/Theme.App.Starting.Grey"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:exported="true"
+            android:enabled="false"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data android:name="android.app.searchable" android:resource="@xml/searchable" />
+        </activity>
+
+        <activity
+            android:name=".MainBlack"
+            android:icon="@drawable/app_icon_black"
+            android:theme="@style/Theme.App.Starting.Black"
+            android:configChanges="keyboardHidden|orientation|screenSize"
+            android:exported="true"
+            android:enabled="false"
+            android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data android:name="android.app.searchable" android:resource="@xml/searchable" />
+        </activity>
+
+        <!-- Легаси-алиасы для плавной миграции после обновления (БЕЗ CATEGORY_LAUNCHER) -->
+        <activity-alias
+            android:name="${applicationId}.Spring"
+            android:targetActivity=".MainSpring"
+            android:exported="true"
+            android:enabled="false" />
 
         <activity-alias
             android:name="${applicationId}.Summer"
             android:icon="@drawable/app_icon_summer"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainSummer"
             android:exported="true"
-            android:enabled="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <action android:name="android.intent.action.SEARCH" />
-            </intent-filter>
-            <meta-data android:name="android.app.searchable" android:resource="@xml/searchable" />
-        </activity-alias>
+            android:enabled="false" />
 
         <activity-alias
             android:name="${applicationId}.Autumn"
             android:icon="@drawable/app_icon_autumn"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainAutumn"
             android:exported="true"
-            android:enabled="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <action android:name="android.intent.action.SEARCH" />
-            </intent-filter>
-            <meta-data android:name="android.app.searchable" android:resource="@xml/searchable" />
-        </activity-alias>
+            android:enabled="false" />
 
         <activity-alias
             android:name="${applicationId}.Winter"
             android:icon="@drawable/app_icon_winter"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainWinter"
             android:exported="true"
-            android:enabled="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <action android:name="android.intent.action.SEARCH" />
-            </intent-filter>
-            <meta-data android:name="android.app.searchable" android:resource="@xml/searchable" />
-        </activity-alias>
+            android:enabled="false" />
 
         <activity-alias
             android:name="${applicationId}.Grey"
             android:icon="@drawable/app_icon_grey"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainGrey"
             android:exported="true"
-            android:enabled="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <action android:name="android.intent.action.SEARCH" />
-            </intent-filter>
-            <meta-data android:name="android.app.searchable" android:resource="@xml/searchable" />
-        </activity-alias>
+            android:enabled="false" />
 
         <activity-alias
             android:name="${applicationId}.Black"
             android:icon="@drawable/app_icon_black"
-            android:targetActivity=".MainActivity"
+            android:targetActivity=".MainBlack"
             android:exported="true"
-            android:enabled="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <action android:name="android.intent.action.SEARCH" />
-            </intent-filter>
-            <meta-data android:name="android.app.searchable" android:resource="@xml/searchable" />
-        </activity-alias>
+            android:enabled="false" />
+
 
         <activity
             android:name=".SettingsActivity"
             android:theme="@style/AppTheme.DarkGray.NoActionBar"
-            android:parentActivityName=".MainActivity"
             android:configChanges="keyboardHidden|orientation|screenSize"
             android:exported="false"
             android:autoRemoveFromRecents="true">

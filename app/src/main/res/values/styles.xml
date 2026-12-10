@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 15.10.2026, 16:49
+  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 13.10.2026, 16:36
+  ~  * Last modified 10.12.2026, 21:30
   ~  */
   -->
 
@@ -218,7 +218,7 @@
         <item name="windowNoTitle">true</item>
         <item name="android:alertDialogTheme">@style/AlertDialog.Black</item>
         <!--<item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/theme_secondary</item>
-        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup</item>
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_spring</item>
         <item name="windowSplashScreenAnimationDuration">2000</item>-->
     </style>
 
@@ -863,11 +863,31 @@
     <!-- Начальный экран -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
         <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/theme_secondary</item>
-        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup</item>
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_spring</item>
         <item name="windowSplashScreenAnimationDuration">2000</item>
         <item name="postSplashScreenTheme">@style/AppTheme.Black.NoActionBar</item>
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
+    </style>
+
+    <style name="Theme.App.Starting.Summer" parent="Theme.App.Starting">
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_summer</item>
+    </style>
+
+    <style name="Theme.App.Starting.Autumn" parent="Theme.App.Starting">
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_autumn</item>
+    </style>
+
+    <style name="Theme.App.Starting.Winter" parent="Theme.App.Starting">
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_winter</item>
+    </style>
+
+    <style name="Theme.App.Starting.Grey" parent="Theme.App.Starting">
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_grey</item>
+    </style>
+
+    <style name="Theme.App.Starting.Black" parent="Theme.App.Starting">
+        <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_black</item>
     </style>
 
     <!-- EditText -->

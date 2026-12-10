@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 04.11.2026, 16:44
+ *  * Created by Vladimir Belov on 10.12.2026, 22:51
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 04.11.2026, 16:23
+ *  * Last modified 10.12.2026, 22:11
  *
  */
 
@@ -117,7 +117,7 @@ class WidgetUpdater {
             final List<String> currentEvents = eventsData.getEventList();
 
             //По нажатию на виджет открываем основное окно
-            Intent intentView = new Intent(context, MainActivity.class);
+            Intent intentView = eventsData.getMainActivityIntent(context);
             intentView.setAction(Constants.ACTION_LAUNCH);
             views.setOnClickPendingIntent(R.id.appwidget_main, PendingIntent.getActivity(context, 0, intentView, PendingIntentImmutable | PendingIntent.FLAG_UPDATE_CURRENT));
 

@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 08.12.2026, 02:14
+ *  * Created by Vladimir Belov on 10.12.2026, 22:51
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 08.12.2026, 02:13
+ *  * Last modified 10.12.2026, 22:51
  *
  */
 
@@ -108,6 +108,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * MainActivity - это активность для отображения списка событий.
  */
+@SuppressLint("Registered")
 public class MainActivity extends AppCompatActivity implements SwipeRefreshLayout.OnRefreshListener {
 
     private static final String TAG = "MainActivity";
@@ -1472,6 +1473,8 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
             switch (checkNewVersion()) {
                 case +1: //при запуске новой версии показывать what's new
 
+                    eventsData.setAppIcon();
+
                     StringBuilder sb = new StringBuilder();
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) sb.append(Constants.HTML_BR);
 
@@ -2410,7 +2413,7 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
                 eventsData.currentTheme = eventsData.preferences_theme.themeMain;
                 eventsData.updateShortcuts();
 
-                Intent intent = new Intent(this, MainActivity.class);
+                Intent intent = new Intent(this, this.getClass());
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 this.finish();
                 startActivity(intent);
