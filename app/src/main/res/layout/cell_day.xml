@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
+  ~  * Created by Vladimir Belov on 10.12.2026, 13:46
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 08.12.2026, 23:17
+  ~  * Last modified 10.12.2026, 11:26
   ~  */
   -->
 
@@ -21,15 +21,32 @@
         android:orientation="vertical"
         android:gravity="center_horizontal|top">
 
-        <!-- Номер дня -->
-        <TextView
-            android:id="@android:id/text1"
+        <!-- Префикс (фаза луны и т.п.) + Номер дня -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:fontFamily="sans-serif-condensed"
-            android:includeFontPadding="false"
-            android:maxLines="1" />
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <TextView
+                android:id="@+id/text_prefix"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:fontFamily="sans-serif-condensed"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@android:id/text1"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:fontFamily="sans-serif-condensed"
+                android:includeFontPadding="false"
+                android:maxLines="1" />
+        </LinearLayout>
 
         <!-- Цветные точки (по умолчанию скрыты) -->
         <TextView
@@ -41,6 +58,7 @@
             android:gravity="center_horizontal"
             android:fontFamily="sans-serif-condensed"
             android:maxLines="1"
+            android:includeFontPadding="false"
             android:visibility="gone" />
     </LinearLayout>
 

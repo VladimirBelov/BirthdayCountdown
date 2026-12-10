@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 09.12.2026, 14:54
+ *  * Created by Vladimir Belov on 10.12.2026, 13:46
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 09.12.2026, 14:27
+ *  * Last modified 10.12.2026, 13:44
  *
  */
 
@@ -773,7 +773,7 @@ public class WidgetCalendar extends AppWidgetProvider {
                 int todayWeekdayFromSunday = weekdaysFromSunday ? todayWeekday : (todayWeekday == Calendar.SUNDAY ? 7 : todayWeekday - 1);
 
                 for (int day = Calendar.SUNDAY; day <= Calendar.SATURDAY; day++) {
-                    RemoteViews dayRv = new RemoteViews(context.getPackageName(), R.layout.cell_day);
+                    RemoteViews dayRv = new RemoteViews(context.getPackageName(), R.layout.cell_weekday);
                     int sundayPosition =  weekdaysFromSunday ? 1 : 7;
                     int saturdayPosition =  weekdaysFromSunday ? 7 : 6;
                     if (highlightDayOfWeek && inYear && inMonth && todayWeekdayFromSunday == day) {
@@ -1116,30 +1116,34 @@ public class WidgetCalendar extends AppWidgetProvider {
 
             // --- КОНЕЦ БЛОКА ФОНОВ ---
 
-            // Формируем текст ячейки (фаза луны + число месяца)
+            // Формируем текст ячейки (префикс фазы луны + число месяца)
             if (enabledFillDays || inMonth) {
-                String dayText = Integer.toString(cal.get(Calendar.DAY_OF_MONTH));
+                cellRv.setTextViewText(android.R.id.text1, Integer.toString(cal.get(Calendar.DAY_OF_MONTH)));
+
                 if (enableMoonPhases) {
                     String moonSymbol = getKeyMoonPhaseSymbol(cal.getTimeInMillis());
                     if (!moonSymbol.isEmpty()) {
-                        SpannableStringBuilder sbDay = new SpannableStringBuilder();
-                        sbDay.append(moonSymbol).append("\u200A").append(dayText);
-
-                        // Красим символ Луны
-                        sbDay.setSpan(new ForegroundColorSpan(currentMoonColor), 0, moonSymbol.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-                        // Размер символа Луны
-                        if (fontMagnify_Moon < 1.0f) {
-                            sbDay.setSpan(new android.text.style.RelativeSizeSpan(fontMagnify_Moon), 0, moonSymbol.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                        }
-
-                        cellRv.setTextViewText(android.R.id.text1, sbDay);
+                        if (moonSymbol.equals("◯")) moonSymbol += "\u200A"; //Чуть-чуть не вмещается
+                        cellRv.setViewVisibility(R.id.text_prefix, View.VISIBLE);
+                        cellRv.setTextViewText(R.id.text_prefix, moonSymbol);
+                        cellRv.setTextColor(R.id.text_prefix, currentMoonColor);
+                        cellRv.setTextViewTextSize(R.id.text_prefix, COMPLEX_UNIT_SP,
+                                Constants.WIDGET_TEXT_SIZE_TINY * fontMagnify_Days * fontMagnify_Moon);
+                    } else if (!isToday) {
+                        // Вставляем прозрачный символ для точного попиксельного выравнивания столбца
+                        cellRv.setViewVisibility(R.id.text_prefix, View.VISIBLE);
+                        cellRv.setTextViewText(R.id.text_prefix, "●");
+                        cellRv.setTextColor(R.id.text_prefix, Color.TRANSPARENT);
+                        cellRv.setTextViewTextSize(R.id.text_prefix, COMPLEX_UNIT_SP,
+                                Constants.WIDGET_TEXT_SIZE_TINY * fontMagnify_Days * fontMagnify_Moon);
                     } else {
-                        cellRv.setTextViewText(android.R.id.text1, dayText);
+                        cellRv.setViewVisibility(R.id.text_prefix, View.GONE);
                     }
                 } else {
-                    cellRv.setTextViewText(android.R.id.text1, dayText);
+                    cellRv.setViewVisibility(R.id.text_prefix, View.GONE);
                 }
+            } else {
+                cellRv.setViewVisibility(R.id.text_prefix, View.GONE);
             }
 
             //Реакция на нажатие
