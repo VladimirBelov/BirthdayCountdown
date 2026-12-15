@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 19.11.2026, 23:29
+ *  * Created by Vladimir Belov on 15.12.2026, 21:29
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 19.11.2026, 22:53
+ *  * Last modified 15.12.2026, 17:38
  *
  */
 
@@ -474,6 +474,19 @@ public class AboutActivity extends AppCompatActivity {
             recreate();
         }
     }
+
+    @Override
+    public void onBackPressed() {
+        if (isTaskRoot()) {
+            Intent intent = ContactsEvents.getInstance().getMainActivityIntent(this);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+        } else {
+            super.onBackPressed();
+        }
+    }
+
 
     public void setDebug() {
 

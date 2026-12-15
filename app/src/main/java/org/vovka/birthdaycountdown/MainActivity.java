@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 10.12.2026, 22:51
+ *  * Created by Vladimir Belov on 15.12.2026, 21:29
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 10.12.2026, 22:51
+ *  * Last modified 15.12.2026, 17:37
  *
  */
 
@@ -13,6 +13,7 @@ import android.annotation.SuppressLint;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipDescription;
+import android.content.ComponentName;
 import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
@@ -1471,28 +1472,24 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
             AlertDialog alertToShow;
 
             switch (checkNewVersion()) {
-                case +1: //при запуске новой версии показывать what's new
+                case +1: // при запуске новой версии показывать what's new
+                    setLastRunVersion(); // Сразу фиксируем версию, чтобы при перезапуске Activity диалог не открылся повторно
 
-                    eventsData.setAppIcon();
-
+                    boolean dialogShown = false;
                     StringBuilder sb = new StringBuilder();
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) sb.append(Constants.HTML_BR);
 
                     String[] arrChangeLog = resources.getStringArray(R.array.changelog);
-                    if (!arrChangeLog[0].isEmpty()) {
-
+                    if (arrChangeLog.length > 0 && !arrChangeLog[0].isEmpty()) {
                         String currentVersion = "";
                         int countChanges = 0;
 
                         for (String strChange : arrChangeLog) {
-
                             if (strChange.charAt(0) == '#') {
-
                                 if (!currentVersion.isEmpty()) break;
                                 currentVersion = strChange.substring(1);
                                 if (!currentVersion.startsWith(BuildConfig.VERSION_NAME)) break;
                                 sb.append(Constants.HTML_UL_START);
-
                             } else {
                                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                                     sb.append(Constants.HTML_LI).append(strChange.replace("\n", Constants.HTML_BR)).append(Constants.HTML_LI_END);
@@ -1500,9 +1497,9 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
                                     sb.append(Constants.HTML_BR).append(Constants.HTML_LI_API21).append(strChange.replace("\n", Constants.HTML_BR));
                                 }
                                 countChanges++;
-
                             }
                         }
+
                         if (countChanges > 0) {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                                 sb.append(Constants.HTML_UL_END);
@@ -1510,14 +1507,18 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
                                 sb.append(Constants.HTML_BR);
                             }
 
+                            final boolean[] openingAbout = {false};
                             builder = new AlertDialog.Builder(new ContextThemeWrapper(this, ContactsEvents.getInstance().preferences_theme.themeDialog));
                             builder.setTitle(getString(R.string.msg_new_version_title, currentVersion));
                             builder.setIcon(android.R.drawable.ic_menu_info_details);
                             builder.setMessage(HtmlCompat.fromHtml(sb.toString(), HtmlCompat.FROM_HTML_MODE_LEGACY));
-                            builder.setPositiveButton(R.string.button_ok, (dialog, which) -> dialog.cancel());
+                            builder.setPositiveButton(R.string.button_ok, (dialog, which) -> dialog.dismiss());
                             builder.setNeutralButton(R.string.button_open_version_history, (dialog, which) -> {
+                                openingAbout[0] = true;
                                 try {
-                                    startActivity(new Intent(this, AboutActivity.class));
+                                    Intent aboutIntent = new Intent(this, AboutActivity.class);
+                                    aboutIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                    startActivity(aboutIntent);
                                 } catch (ActivityNotFoundException e) { /**/ }
                             });
                             alertToShow = builder.create();
@@ -1525,12 +1526,18 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
                                 alertToShow.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ta.getColor(R.styleable.Theme_dialogButtonColor, 0));
                                 alertToShow.getButton(AlertDialog.BUTTON_NEUTRAL).setTextColor(ta.getColor(R.styleable.Theme_dialogButtonColor, 0));
                             });
+                            // Запускаем миграцию иконки при закрытии диалога (OK, Назад или клик мимо)
+                            alertToShow.setOnDismissListener(dialog -> migrateAppIconIfNeeded(!openingAbout[0]));
                             alertToShow.requestWindowFeature(Window.FEATURE_NO_TITLE);
                             alertToShow.show();
+                            dialogShown = true;
                         }
-
                     }
-                    setLastRunVersion();
+
+                    // Если диалог не показывался (бета-версия, пустой changelog) — мигрируем сразу
+                    if (!dialogShown) {
+                        migrateAppIconIfNeeded(true);
+                    }
                     break;
 
                 case 0: //при первом запуске показывать welcome screen
@@ -1612,6 +1619,26 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
             return -1;
         }
     }
+
+    private void migrateAppIconIfNeeded(boolean launchMain) {
+        ComponentName expected = eventsData.getActiveMainComponent();
+        ComponentName current = getComponentName();
+        // Если активный компонент в PackageManager ещё не настроен или запущена не та Main*
+        PackageManager pm = getPackageManager();
+        if (pm.getComponentEnabledSetting(expected) != PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                || !current.equals(expected)) {
+            // Сначала запускаем правильную Main* (если она отличается от текущей)
+            if (launchMain && !current.equals(expected)) {
+                Intent intent = new Intent();
+                intent.setComponent(expected);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+            }
+            // Переключаем компоненты в PackageManager с небольшой задержкой
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> eventsData.setAppIcon(), 150);
+        }
+    }
+
 
     public void onRefresh() {
         if (swipeRefreshListener == null) return;

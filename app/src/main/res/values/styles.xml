@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
+  ~  * Created by Vladimir Belov on 15.12.2026, 21:29
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 10.12.2026, 21:30
+  ~  * Last modified 15.12.2026, 18:58
   ~  */
   -->
 
@@ -862,7 +862,7 @@
 
     <!-- Начальный экран -->
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/theme_secondary</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/splash_bg_spring</item>
         <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_spring</item>
         <item name="windowSplashScreenAnimationDuration">2000</item>
         <item name="postSplashScreenTheme">@style/AppTheme.Black.NoActionBar</item>
@@ -871,23 +871,29 @@
     </style>
 
     <style name="Theme.App.Starting.Summer" parent="Theme.App.Starting">
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/splash_bg_summer</item>
         <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_summer</item>
     </style>
 
     <style name="Theme.App.Starting.Autumn" parent="Theme.App.Starting">
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/splash_bg_autumn</item>
         <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_autumn</item>
     </style>
 
     <style name="Theme.App.Starting.Winter" parent="Theme.App.Starting">
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/splash_bg_winter</item>
         <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_winter</item>
     </style>
 
     <style name="Theme.App.Starting.Grey" parent="Theme.App.Starting">
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/splash_bg_grey</item>
         <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_grey</item>
     </style>
 
     <style name="Theme.App.Starting.Black" parent="Theme.App.Starting">
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/splash_bg_black</item>
         <item name="windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/anim_startup_black</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="s">false</item>
     </style>
 
     <!-- EditText -->

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
+  ~  * Created by Vladimir Belov on 15.12.2026, 21:29
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 10.12.2026, 22:04
+  ~  * Last modified 15.12.2026, 21:21
   ~  */
   -->
 
@@ -356,7 +356,6 @@
         <activity android:name=".AboutActivity"
             android:theme="@style/AppTheme.DarkGray.NoActionBar"
             tools:ignore="LockedOrientationActivity"
-            android:parentActivityName=".MainActivity"
             android:exported="false"/>
 
         <activity android:name=".FAQActivity"
@@ -366,26 +365,22 @@
             android:exported="false"
             android:autoRemoveFromRecents="true"/>
 
-        <!--https://developer.android.com/guide/topics/ui/shortcuts https://habr.com/ru/post/335480/-->
         <activity android:name=".NotifyActivity"
             android:autoRemoveFromRecents="true"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.NoDisplay"
-            android:parentActivityName=".MainActivity"
             android:exported="false"/>
 
         <activity android:name=".QuizActivity"
             android:autoRemoveFromRecents="true"
             android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Dialog"
-            android:parentActivityName=".MainActivity"
             android:exported="false"/>
 
         <activity android:name=".EventDisplayConfigActivity"
             android:theme="@style/Theme.Dialog"
             android:autoRemoveFromRecents="true"
             android:excludeFromRecents="true"
-            android:parentActivityName=".MainActivity"
             android:exported="false"/>
 
         <activity android:name=".WidgetCalendarPopup"
@@ -438,8 +433,6 @@
             android:enabled="true"
             android:exported="true">
             <intent-filter>
-                <!-- https://stackoverflow.com/questions/31787778/android-is-android-intent-action-date-changed-triggered-at-device-reboot -->
-                <!-- https://stackoverflow.com/questions/32114436/broadcastreceiver-for-date-changed-only-works-if-i-set-a-date-in-the-future/32172482#32172482 -->
                 <action android:name="android.intent.action.DATE_CHANGED" />
                 <action android:name="android.intent.action.TIME_SET" />
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />

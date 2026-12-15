@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 20.11.2026, 01:56
+  ~  * Created by Vladimir Belov on 15.12.2026, 21:29
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 20.11.2026, 01:28
+  ~  * Last modified 15.12.2026, 18:58
   ~  */
   -->
 
@@ -185,5 +185,13 @@
     </string-array>
 
     <color name="list_item_pressed">#40808080</color>
+
+    <!-- Фоны для стартовых экранов (SplashScreen) -->
+    <color name="splash_bg_spring">#E8F5E9</color>
+    <color name="splash_bg_summer">#FFFDE7</color>
+    <color name="splash_bg_autumn">#FFF3E0</color>
+    <color name="splash_bg_winter">#E3F2FD</color>
+    <color name="splash_bg_grey">@color/theme_secondary</color>
+    <color name="splash_bg_black">@color/theme_black_primary</color>
 
 </resources>

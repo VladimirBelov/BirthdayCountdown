@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+  ~ /**
+  ~  * Created by Vladimir Belov on 15.12.2026, 21:29
+  ~  * Copyright (c) 2018 - 2026. All rights reserved.
+  ~  * Last modified 15.12.2026, 18:55
+  ~  */
+  -->
+
+<resources>
+    <!-- Фоны для стартовых экранов (SplashScreen) в ночном режиме -->
+    <color name="splash_bg_spring">#101F13</color>
+    <color name="splash_bg_summer">#1F1B10</color>
+    <color name="splash_bg_autumn">#21160D</color>
+    <color name="splash_bg_winter">#0D1924</color>
+    <color name="splash_bg_grey">#1E1E1E</color>
+    <color name="splash_bg_black">#0A0A0A</color>
+</resources>

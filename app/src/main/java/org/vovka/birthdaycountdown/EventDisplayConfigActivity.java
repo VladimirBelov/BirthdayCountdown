@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 28.10.2026, 19:53
+ *  * Created by Vladimir Belov on 15.12.2026, 21:29
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 28.10.2026, 19:46
+ *  * Last modified 15.12.2026, 17:53
  *
  */
 
@@ -43,6 +43,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * 'EventDisplayConfigActivity' - настройка макета отображения информации о событиях
+ */
 public class EventDisplayConfigActivity extends AppCompatActivity {
 
     private static final ContactsEvents eventsData;
