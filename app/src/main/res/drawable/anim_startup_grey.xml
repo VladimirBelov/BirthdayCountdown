@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
+  ~  * Created by Vladimir Belov on 16.12.2026, 14:51
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 10.12.2026, 22:28
+  ~  * Last modified 16.12.2026, 14:27
   ~  */
   -->
 
@@ -20,24 +20,17 @@
             android:viewportHeight="640">
 
             <!-- Круглый фон (серый потемнее) -->
-            <group
-                android:name="background_circle"
-                android:pivotX="320"
-                android:pivotY="320"
-                android:scaleX="1.38"
-                android:scaleY="1.38">
-                <path
-                    android:fillColor="#6E6E6E"
-                    android:pathData="M320,120.4C430.18,120.4 519.6,209.82 519.6,320C519.6,430.18 430.18,519.6 320,519.6C209.82,519.6 120.4,430.18 120.4,320C120.4,209.82 209.82,120.4 320,120.4z" />
-            </group>
+            <path
+                android:fillColor="#6E6E6E"
+                android:pathData="M320,120.4C430.18,120.4 519.6,209.82 519.6,320C519.6,430.18 430.18,519.6 320,519.6C209.82,519.6 120.4,430.18 120.4,320C120.4,209.82 209.82,120.4 320,120.4z" />
 
             <!-- Контейнер календаря -->
             <group
                 android:name="calendar_container"
                 android:pivotX="320"
                 android:pivotY="320"
-                android:scaleX="0.6"
-                android:scaleY="0.6">
+                android:scaleX="0.55"
+                android:scaleY="0.55">
 
                 <!-- Нижняя тень корпуса -->
                 <group
@@ -160,7 +153,7 @@
         </vector>
     </aapt:attr>
 
-    <!-- Левая цифра 7 выезжает слева -->
+    <!-- Левая цифра 7 плавно сдвигается от левого края листа к центру -->
     <target android:name="digit_left">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
@@ -168,21 +161,21 @@
                     android:duration="1"
                     android:propertyName="translateX"
                     android:valueFrom="221.16"
-                    android:valueTo="-120.0"
+                    android:valueTo="165.0"
                     android:valueType="floatType" />
                 <objectAnimator
                     android:startOffset="1"
                     android:duration="1999"
                     android:interpolator="@android:anim/decelerate_interpolator"
                     android:propertyName="translateX"
-                    android:valueFrom="-120.0"
+                    android:valueFrom="165.0"
                     android:valueTo="221.16"
                     android:valueType="floatType" />
             </set>
         </aapt:attr>
     </target>
 
-    <!-- Правая цифра 7 выезжает справа -->
+    <!-- Правая цифра 7 плавно сдвигается от правого края листа к центру -->
     <target android:name="digit_right">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
@@ -190,14 +183,14 @@
                     android:duration="1"
                     android:propertyName="translateX"
                     android:valueFrom="425.01"
-                    android:valueTo="760.0"
+                    android:valueTo="481.0"
                     android:valueType="floatType" />
                 <objectAnimator
                     android:startOffset="1"
                     android:duration="1999"
                     android:interpolator="@android:anim/decelerate_interpolator"
                     android:propertyName="translateX"
-                    android:valueFrom="760.0"
+                    android:valueFrom="481.0"
                     android:valueTo="425.01"
                     android:valueType="floatType" />
             </set>

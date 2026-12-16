@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
+  ~  * Created by Vladimir Belov on 16.12.2026, 14:51
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 10.12.2026, 22:42
+  ~  * Last modified 16.12.2026, 14:22
   ~  */
   -->
 
@@ -19,25 +19,20 @@
             android:viewportWidth="640"
             android:viewportHeight="640">
 
-            <!-- Круглый фон цвета #FB8C00 -->
+            <!-- Круглый фон -->
+            <path
+                android:fillColor="#FB8C00"
+                android:pathData="M320,120.4C430.18,120.4 519.6,209.82 519.6,320C519.6,430.18 430.18,519.6 320,519.6C209.82,519.6 120.4,430.18 120.4,320C120.4,209.82 209.82,120.4 320,120.4z" />
+
+            <!-- Контейнер календаря -->
             <group
+                android:name="calendar_container"
                 android:pivotX="320"
                 android:pivotY="320"
-                android:scaleX="1.38"
-                android:scaleY="1.38">
-                <path
-                    android:fillColor="#FB8C00"
-                    android:pathData="M320,120.4A199.6,199.6 0,1 1,319.99 120.4Z" />
-            </group>
+                android:scaleX="0.55"
+                android:scaleY="0.55">
 
-            <!-- Контейнер для вписывания календаря в круг -->
-            <group
-                android:pivotX="320"
-                android:pivotY="320"
-                android:scaleX="0.6"
-                android:scaleY="0.6">
-
-                <!-- Тень и основа календаря -->
+            <!-- Тень и основа календаря -->
                 <group
                     android:scaleX="1.11"
                     android:scaleY="1.11"
@@ -203,7 +198,7 @@
         </vector>
     </aapt:attr>
 
-    <!-- 1. Анимация дубового листа (падает сверху с покачиванием) -->
+    <!-- 1. Дубовый лист: падает от верхней границы круга за 1000 мс, затем покачивается (1000–2000 мс) -->
     <target android:name="oak_leaf">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
@@ -211,50 +206,62 @@
                     android:duration="1"
                     android:propertyName="translateX"
                     android:valueFrom="166.16"
-                    android:valueTo="110.0"
+                    android:valueTo="135.0"
                     android:valueType="floatType" />
                 <objectAnimator
                     android:duration="1"
                     android:propertyName="translateY"
                     android:valueFrom="216.68"
-                    android:valueTo="-280.0"
+                    android:valueTo="-35.0"
                     android:valueType="floatType" />
                 <objectAnimator
                     android:duration="1"
                     android:propertyName="rotation"
                     android:valueFrom="42"
-                    android:valueTo="-15"
+                    android:valueTo="10"
                     android:valueType="floatType" />
 
                 <objectAnimator
                     android:startOffset="1"
-                    android:duration="1499"
+                    android:duration="999"
                     android:interpolator="@android:anim/decelerate_interpolator"
                     android:propertyName="translateY"
-                    android:valueFrom="-280.0"
+                    android:valueFrom="-35.0"
                     android:valueTo="216.68"
                     android:valueType="floatType" />
                 <objectAnimator
                     android:startOffset="1"
-                    android:duration="1499"
+                    android:duration="999"
                     android:propertyName="translateX"
                     android:valueType="floatType">
                     <propertyValuesHolder android:propertyName="translateX">
-                        <keyframe android:fraction="0.0" android:value="110.0" />
-                        <keyframe android:fraction="0.45" android:value="205.0" />
-                        <keyframe android:fraction="0.80" android:value="150.0" />
+                        <keyframe android:fraction="0.0" android:value="135.0" />
+                        <keyframe android:fraction="0.50" android:value="185.0" />
                         <keyframe android:fraction="1.0" android:value="166.16" />
                     </propertyValuesHolder>
                 </objectAnimator>
                 <objectAnimator
                     android:startOffset="1"
-                    android:duration="1499"
+                    android:duration="999"
                     android:propertyName="rotation"
                     android:valueType="floatType">
                     <propertyValuesHolder android:propertyName="rotation">
-                        <keyframe android:fraction="0.0" android:value="-15" />
-                        <keyframe android:fraction="0.45" android:value="62" />
-                        <keyframe android:fraction="0.80" android:value="30" />
+                        <keyframe android:fraction="0.0" android:value="10" />
+                        <keyframe android:fraction="0.50" android:value="56" />
+                        <keyframe android:fraction="1.0" android:value="42" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+
+                <!-- Покачивание на второй секунде -->
+                <objectAnimator
+                    android:startOffset="1000"
+                    android:duration="1000"
+                    android:propertyName="rotation"
+                    android:valueType="floatType">
+                    <propertyValuesHolder android:propertyName="rotation">
+                        <keyframe android:fraction="0.0" android:value="42" />
+                        <keyframe android:fraction="0.33" android:value="48" />
+                        <keyframe android:fraction="0.67" android:value="37" />
                         <keyframe android:fraction="1.0" android:value="42" />
                     </propertyValuesHolder>
                 </objectAnimator>
@@ -262,7 +269,7 @@
         </aapt:attr>
     </target>
 
-    <!-- 2. Анимация кленового листа (падает сверху чуть позже с покачиванием) -->
+    <!-- 2. Кленовый лист: падает от границы круга за 1000 мс, затем покачивается (1000–2000 мс) -->
     <target android:name="maple_leaf">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
@@ -270,50 +277,62 @@
                     android:duration="1"
                     android:propertyName="translateX"
                     android:valueFrom="458.14"
-                    android:valueTo="515.0"
+                    android:valueTo="495.0"
                     android:valueType="floatType" />
                 <objectAnimator
                     android:duration="1"
                     android:propertyName="translateY"
                     android:valueFrom="325.0"
-                    android:valueTo="-280.0"
+                    android:valueTo="-25.0"
                     android:valueType="floatType" />
                 <objectAnimator
                     android:duration="1"
                     android:propertyName="rotation"
                     android:valueFrom="-24"
-                    android:valueTo="28"
+                    android:valueTo="12"
                     android:valueType="floatType" />
 
                 <objectAnimator
-                    android:startOffset="300"
-                    android:duration="1550"
+                    android:startOffset="1"
+                    android:duration="999"
                     android:interpolator="@android:anim/decelerate_interpolator"
                     android:propertyName="translateY"
-                    android:valueFrom="-280.0"
+                    android:valueFrom="-25.0"
                     android:valueTo="325.0"
                     android:valueType="floatType" />
                 <objectAnimator
-                    android:startOffset="300"
-                    android:duration="1550"
+                    android:startOffset="1"
+                    android:duration="999"
                     android:propertyName="translateX"
                     android:valueType="floatType">
                     <propertyValuesHolder android:propertyName="translateX">
-                        <keyframe android:fraction="0.0" android:value="515.0" />
-                        <keyframe android:fraction="0.45" android:value="415.0" />
-                        <keyframe android:fraction="0.80" android:value="472.0" />
+                        <keyframe android:fraction="0.0" android:value="495.0" />
+                        <keyframe android:fraction="0.50" android:value="435.0" />
                         <keyframe android:fraction="1.0" android:value="458.14" />
                     </propertyValuesHolder>
                 </objectAnimator>
                 <objectAnimator
-                    android:startOffset="300"
-                    android:duration="1550"
+                    android:startOffset="1"
+                    android:duration="999"
                     android:propertyName="rotation"
                     android:valueType="floatType">
                     <propertyValuesHolder android:propertyName="rotation">
-                        <keyframe android:fraction="0.0" android:value="28" />
-                        <keyframe android:fraction="0.45" android:value="-45" />
-                        <keyframe android:fraction="0.80" android:value="-12" />
+                        <keyframe android:fraction="0.0" android:value="12" />
+                        <keyframe android:fraction="0.50" android:value="-38" />
+                        <keyframe android:fraction="1.0" android:value="-24" />
+                    </propertyValuesHolder>
+                </objectAnimator>
+
+                <!-- Покачивание на второй секунде -->
+                <objectAnimator
+                    android:startOffset="1000"
+                    android:duration="1000"
+                    android:propertyName="rotation"
+                    android:valueType="floatType">
+                    <propertyValuesHolder android:propertyName="rotation">
+                        <keyframe android:fraction="0.0" android:value="-24" />
+                        <keyframe android:fraction="0.33" android:value="-30" />
+                        <keyframe android:fraction="0.67" android:value="-19" />
                         <keyframe android:fraction="1.0" android:value="-24" />
                     </propertyValuesHolder>
                 </objectAnimator>
@@ -321,7 +340,7 @@
         </aapt:attr>
     </target>
 
-    <!-- 3. Анимация жёлудя (прикатывается слева направо с полным оборотом) -->
+    <!-- 3. Жёлудь: прикатывается от левого края круга за 1000 мс, затем покачивается (1000–2000 мс) -->
     <target android:name="acorn">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
@@ -329,7 +348,7 @@
                     android:duration="1"
                     android:propertyName="translateX"
                     android:valueFrom="311.47"
-                    android:valueTo="-220.0"
+                    android:valueTo="-85.0"
                     android:valueType="floatType" />
                 <objectAnimator
                     android:duration="1"
@@ -339,21 +358,35 @@
                     android:valueType="floatType" />
 
                 <objectAnimator
-                    android:startOffset="200"
-                    android:duration="1800"
+                    android:startOffset="1"
+                    android:duration="999"
                     android:interpolator="@android:anim/decelerate_interpolator"
                     android:propertyName="translateX"
-                    android:valueFrom="-220.0"
+                    android:valueFrom="-85.0"
                     android:valueTo="311.47"
                     android:valueType="floatType" />
                 <objectAnimator
-                    android:startOffset="200"
-                    android:duration="1800"
+                    android:startOffset="1"
+                    android:duration="999"
                     android:interpolator="@android:anim/decelerate_interpolator"
                     android:propertyName="rotation"
                     android:valueFrom="-318"
                     android:valueTo="42"
                     android:valueType="floatType" />
+
+                <!-- Покачивание на второй секунде -->
+                <objectAnimator
+                    android:startOffset="1000"
+                    android:duration="1000"
+                    android:propertyName="rotation"
+                    android:valueType="floatType">
+                    <propertyValuesHolder android:propertyName="rotation">
+                        <keyframe android:fraction="0.0" android:value="42" />
+                        <keyframe android:fraction="0.33" android:value="50" />
+                        <keyframe android:fraction="0.67" android:value="36" />
+                        <keyframe android:fraction="1.0" android:value="42" />
+                    </propertyValuesHolder>
+                </objectAnimator>
             </set>
         </aapt:attr>
     </target>

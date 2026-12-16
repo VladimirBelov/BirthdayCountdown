@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 15.12.2026, 21:29
+ *  * Created by Vladimir Belov on 16.12.2026, 14:51
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 15.12.2026, 17:38
+ *  * Last modified 16.12.2026, 13:32
  *
  */
 
@@ -175,7 +175,23 @@ public class AboutActivity extends AppCompatActivity {
             }
 
             ImageView imageIcon = findViewById(R.id.imageIcon);
-            imageIcon.setImageBitmap(eventsData.getPreferences_Icon());
+            Drawable animatedIcon = eventsData.getPreferences_IconAnimated(this);
+            if (animatedIcon != null) {
+                imageIcon.setImageDrawable(animatedIcon);
+                if (animatedIcon instanceof android.graphics.drawable.Animatable) {
+                    android.graphics.drawable.Animatable animatable = (android.graphics.drawable.Animatable) animatedIcon;
+                    imageIcon.post(animatable::start);
+                    // Повторный запуск анимации по клику на иконку
+                    imageIcon.setOnClickListener(v -> {
+                        if (!animatable.isRunning()) {
+                            animatable.start();
+                        }
+                    });
+                }
+            } else {
+                imageIcon.setImageBitmap(eventsData.getPreferences_Icon());
+            }
+
 
             //https://stackoverflow.com/questions/14652894/using-html-in-android-alert-dialog
             //https://commonsware.com/blog/Android/2010/05/26/html-tags-supported-by-textview.html
@@ -487,6 +503,14 @@ public class AboutActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    public boolean onOptionsItemSelected(@androidx.annotation.NonNull android.view.MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            onBackPressed();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
 
     public void setDebug() {
 

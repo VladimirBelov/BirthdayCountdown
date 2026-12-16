@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
+  ~  * Created by Vladimir Belov on 16.12.2026, 14:51
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 10.12.2026, 21:34
+  ~  * Last modified 16.12.2026, 12:44
   ~  */
   -->
 
@@ -131,7 +131,10 @@
             </group>
 
             <!-- Пчела (верхняя часть календаря) -->
-            <group android:name="bee">
+            <group
+                android:name="bee"
+                android:pivotX="310"
+                android:pivotY="185">
                 <!-- Усики пчелы -->
                 <path
                     android:fillColor="#1B1B1B"
@@ -289,35 +292,31 @@
         </vector>
     </aapt:attr>
 
+    <!-- Пчела: плавный замкнутый круг против часовой стрелки (1000 мс × 2) -->
     <target android:name="bee">
         <aapt:attr name="android:animation">
-            <set>
+            <set android:ordering="together">
                 <objectAnimator
-                    android:duration="1"
-                    android:propertyName="translateX"
-                    android:valueFrom="0"
-                    android:valueTo="450"
-                    android:valueType="floatType" />
+                    android:duration="1000"
+                    android:interpolator="@android:anim/linear_interpolator"
+                    android:pathData="M 0,0 C -55,15 -30,55 25,40 C 80,25 55,-35 0,0"
+                    android:propertyXName="translateX"
+                    android:propertyYName="translateY"
+                    android:repeatCount="1"
+                    android:repeatMode="restart" />
                 <objectAnimator
-                    android:duration="1"
-                    android:propertyName="translateY"
-                    android:valueFrom="0"
-                    android:valueTo="450"
-                    android:valueType="floatType" />
-                <objectAnimator
-                    android:startOffset="1"
-                    android:duration="1999"
-                    android:propertyName="translateX"
-                    android:valueFrom="450"
-                    android:valueTo="0"
-                    android:valueType="floatType" />
-                <objectAnimator
-                    android:startOffset="1"
-                    android:duration="1999"
-                    android:propertyName="translateY"
-                    android:valueFrom="450"
-                    android:valueTo="0"
-                    android:valueType="floatType" />
+                    android:duration="1000"
+                    android:propertyName="rotation"
+                    android:repeatCount="1"
+                    android:repeatMode="restart"
+                    android:valueType="floatType">
+                    <propertyValuesHolder android:propertyName="rotation">
+                        <keyframe android:fraction="0.0" android:value="0" />
+                        <keyframe android:fraction="0.25" android:value="-14" />
+                        <keyframe android:fraction="0.65" android:value="12" />
+                        <keyframe android:fraction="1.0" android:value="0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
             </set>
         </aapt:attr>
     </target>

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 20.06.2026, 22:04
+  ~  * Created by Vladimir Belov on 16.12.2026, 14:51
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 20.06.2026, 21:47
+  ~  * Last modified 16.12.2026, 13:24
   ~  */
   -->
 
@@ -48,9 +48,10 @@
 
 			<ImageView
 				android:id="@+id/imageIcon"
-				android:layout_width="100dp"
-				android:layout_height="80dp"
+				android:layout_width="120dp"
+				android:layout_height="100dp"
 				android:layout_weight="1"
+				android:padding="-17dp"
 				android:contentDescription="@string/hint_EventIcon"
 				android:scaleType="fitCenter" />
 

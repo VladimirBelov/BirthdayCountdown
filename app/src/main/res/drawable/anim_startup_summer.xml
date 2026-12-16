@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
+  ~  * Created by Vladimir Belov on 16.12.2026, 14:51
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 10.12.2026, 22:27
+  ~  * Last modified 16.12.2026, 14:28
   ~  */
   -->
 
@@ -20,24 +20,17 @@
             android:viewportHeight="640">
 
             <!-- Круглый фон цвета #1B5E20 -->
-            <group
-                android:name="background_circle"
-                android:pivotX="320"
-                android:pivotY="320"
-                android:scaleX="1.38"
-                android:scaleY="1.38">
-                <path
-                    android:fillColor="#1B5E20"
-                    android:pathData="M320,120.4C430.18,120.4 519.6,209.82 519.6,320C519.6,430.18 430.18,519.6 320,519.6C209.82,519.6 120.4,430.18 120.4,320C120.4,209.82 209.82,120.4 320,120.4z" />
-            </group>
+            <path
+                android:fillColor="#1B5E20"
+                android:pathData="M320,120.4C430.18,120.4 519.6,209.82 519.6,320C519.6,430.18 430.18,519.6 320,519.6C209.82,519.6 120.4,430.18 120.4,320C120.4,209.82 209.82,120.4 320,120.4z" />
 
             <!-- Контейнер календаря -->
             <group
                 android:name="calendar_container"
                 android:pivotX="320"
                 android:pivotY="320"
-                android:scaleX="0.6"
-                android:scaleY="0.6">
+                android:scaleX="0.55"
+                android:scaleY="0.55">
 
                 <!-- Тень и белый корпус календаря -->
                 <group

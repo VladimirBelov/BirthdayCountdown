@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 10.12.2026, 22:51
+ *  * Created by Vladimir Belov on 16.12.2026, 14:51
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 10.12.2026, 22:19
+ *  * Last modified 16.12.2026, 13:08
  *
  */
 
@@ -77,6 +77,7 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
@@ -10032,6 +10033,40 @@ public class ContactsEvents {
             Log.e(TAG, e.getMessage(), e);
             ToastExpander.showDebugMsg(context, StringUtils.getMethodName(3) + ": " + e);
             return defaultIcon;
+        }
+    }
+
+    @Nullable
+    Drawable getPreferences_IconAnimated(@NonNull Context ctx) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null;
+
+        int animResId;
+        switch (preferences_Icon) {
+            case "Summer":
+                animResId = R.drawable.anim_startup_summer;
+                break;
+            case "Autumn":
+                animResId = R.drawable.anim_startup_autumn;
+                break;
+            case "Winter":
+                animResId = R.drawable.anim_startup_winter;
+                break;
+            case "Grey":
+                animResId = R.drawable.anim_startup_grey;
+                break;
+            case "Black":
+                animResId = R.drawable.anim_startup_black;
+                break;
+            default:
+                animResId = R.drawable.anim_startup_spring;
+                break;
+        }
+
+        try {
+            return AppCompatResources.getDrawable(ctx, animResId);
+        } catch (Exception e) {
+            Log.e(TAG, e.getMessage(), e);
+            return null;
         }
     }
 

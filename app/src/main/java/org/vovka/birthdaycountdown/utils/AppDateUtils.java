@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 16.12.2026, 12:31
+ *  * Created by Vladimir Belov on 16.12.2026, 14:51
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 16.12.2026, 12:14
+ *  * Last modified 16.12.2026, 14:43
  *
  */
 
@@ -1213,7 +1213,7 @@ public class AppDateUtils {
 
         // Главные периодические поправки к разности долгот Луны и Солнца (в градусах)
         double correction =
-                + 6.288774 * Math.sin(Mprad)
+                6.288774 * Math.sin(Mprad)
                         - 2.100000 * Math.sin(Mrad)
                         + 1.274027 * Math.sin(2 * Drad - Mprad)
                         + 0.658314 * Math.sin(2 * Drad)

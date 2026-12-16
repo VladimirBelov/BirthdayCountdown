@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
+  ~  * Created by Vladimir Belov on 16.12.2026, 14:51
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 10.12.2026, 21:11
+  ~  * Last modified 16.12.2026, 14:28
   ~  */
   -->
 
@@ -12,7 +12,6 @@
     xmlns:aapt="http://schemas.android.com/aapt"
     tools:ignore="UnusedAttribute">
 
-    <!-- Встроенный вектор (в статике отображается в финальном положении) -->
     <aapt:attr name="android:drawable">
         <vector
             android:width="200dp"
@@ -21,24 +20,17 @@
             android:viewportHeight="640">
 
             <!-- Круглый фон цвета #0266A8 -->
-            <group
-                android:name="background_circle"
-                android:pivotX="320"
-                android:pivotY="320"
-                android:scaleX="1.38"
-                android:scaleY="1.38">
-                <path
-                    android:fillColor="#0266A8"
-                    android:pathData="M320,120.4C430.18,120.4 519.6,209.82 519.6,320C519.6,430.18 430.18,519.6 320,519.6C209.82,519.6 120.4,430.18 120.4,320C120.4,209.82 209.82,120.4 320,120.4z" />
-            </group>
+            <path
+                android:fillColor="#0266A8"
+                android:pathData="M320,120.4C430.18,120.4 519.6,209.82 519.6,320C519.6,430.18 430.18,519.6 320,519.6C209.82,519.6 120.4,430.18 120.4,320C120.4,209.82 209.82,120.4 320,120.4z" />
 
             <!-- Контейнер календаря -->
             <group
                 android:name="calendar_container"
                 android:pivotX="320"
                 android:pivotY="320"
-                android:scaleX="0.6"
-                android:scaleY="0.6">
+                android:scaleX="0.55"
+                android:scaleY="0.55">
 
                 <!-- Белый корпус календаря -->
                 <group
@@ -262,54 +254,40 @@
         </aapt:attr>
     </target>
 
-    <!-- Анимация шапки Санты (появление слева -> дуга на левую 7 -> дуга на правую 7) -->
+    <!-- Анимация шапки Санты: прыжок с правой 7 на левую 7 (1000 мс) и обратно (1000 мс) -->
     <target android:name="santa_hat">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
 
-                <!-- 1. Мгновенный увод шапки за левый край на старте (1 мс) -->
+                <!-- 1. Прыжок по дуге справа налево (0–1000 мс) -->
                 <objectAnimator
-                    android:duration="1"
-                    android:propertyName="translateX"
-                    android:valueFrom="502"
-                    android:valueTo="-120"
-                    android:valueType="floatType" />
-                <objectAnimator
-                    android:duration="1"
-                    android:propertyName="translateY"
-                    android:valueFrom="272"
-                    android:valueTo="380"
-                    android:valueType="floatType" />
-                <objectAnimator
-                    android:duration="1"
-                    android:propertyName="rotation"
-                    android:valueFrom="38"
-                    android:valueTo="-25"
-                    android:valueType="floatType" />
-
-                <!-- 2. Полёт по двум дугам (1999 мс) -->
-                <objectAnimator
-                    android:startOffset="1"
-                    android:duration="1999"
+                    android:startOffset="0"
+                    android:duration="1000"
                     android:interpolator="@android:interpolator/fast_out_slow_in"
-                    android:pathData="M -120,380 Q 95,115 298,272 L 298,272 Q 400,115 502,272"
+                    android:pathData="M 502,272 Q 400,115 298,272"
                     android:propertyXName="translateX"
                     android:propertyYName="translateY" />
 
-                <!-- 3. Поворот шапки при прыжках по дугам (1999 мс) -->
+                <!-- 2. Прыжок по дуге слева направо (1000–2000 мс) -->
                 <objectAnimator
-                    android:startOffset="1"
-                    android:duration="1999"
+                    android:startOffset="1000"
+                    android:duration="1000"
+                    android:interpolator="@android:interpolator/fast_out_slow_in"
+                    android:pathData="M 298,272 Q 400,115 502,272"
+                    android:propertyXName="translateX"
+                    android:propertyYName="translateY" />
+
+                <!-- 3. Лёгкий наклон в воздухе при каждом прыжке -->
+                <objectAnimator
+                    android:startOffset="0"
+                    android:duration="2000"
                     android:propertyName="rotation"
                     android:valueType="floatType">
                     <propertyValuesHolder android:propertyName="rotation">
-                        <keyframe android:fraction="0.0" />
-                        <keyframe android:fraction="0.20" android:value="12" />
-                        <keyframe android:fraction="0.38" android:value="38" />
-                        <keyframe android:fraction="0.45" android:value="44" />
-                        <keyframe android:fraction="0.52" android:value="38" />
-                        <keyframe android:fraction="0.75" android:value="10" />
-                        <keyframe android:fraction="0.93" android:value="43" />
+                        <keyframe android:fraction="0.0" android:value="38" />
+                        <keyframe android:fraction="0.25" android:value="12" />
+                        <keyframe android:fraction="0.50" android:value="38" />
+                        <keyframe android:fraction="0.75" android:value="62" />
                         <keyframe android:fraction="1.0" android:value="38" />
                     </propertyValuesHolder>
                 </objectAnimator>

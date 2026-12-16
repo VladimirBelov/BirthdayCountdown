@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 10.12.2026, 22:51
+  ~  * Created by Vladimir Belov on 16.12.2026, 14:51
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 10.12.2026, 22:32
+  ~  * Last modified 16.12.2026, 14:27
   ~  */
   -->
 
@@ -20,22 +20,17 @@
             android:viewportHeight="640">
 
             <!-- Круглый фон цвета #4E4E4E -->
-            <group
-                android:pivotX="320"
-                android:pivotY="320"
-                android:scaleX="1.38"
-                android:scaleY="1.38">
-                <path
-                    android:fillColor="#4E4E4E"
-                    android:pathData="M320,120.4C430.18,120.4 519.6,209.82 519.6,320C519.6,430.18 430.18,519.6 320,519.6C209.82,519.6 120.4,430.18 120.4,320C120.4,209.82 209.82,120.4 320,120.4z" />
-            </group>
+            <path
+                android:fillColor="#4E4E4E"
+                android:pathData="M320,120.4C430.18,120.4 519.6,209.82 519.6,320C519.6,430.18 430.18,519.6 320,519.6C209.82,519.6 120.4,430.18 120.4,320C120.4,209.82 209.82,120.4 320,120.4z" />
 
             <!-- Контейнер календаря -->
             <group
+                android:name="calendar_container"
                 android:pivotX="320"
                 android:pivotY="320"
-                android:scaleX="0.6"
-                android:scaleY="0.6">
+                android:scaleX="0.55"
+                android:scaleY="0.55">
 
                 <!-- Основной тёмный корпус календаря -->
                 <group
@@ -203,93 +198,81 @@
         </vector>
     </aapt:attr>
 
-    <!-- 1. Паук приползает из нижнего правого угла (1–1250 мс) -->
+    <!-- 1. Паук обходит периметр календаря против часовой стрелки головой вперёд (2000 мс) -->
     <target android:name="spider">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
-                <!-- Мгновенный старт за нижним правым краем -->
-                <objectAnimator
-                    android:duration="1"
-                    android:propertyName="translateX"
-                    android:valueFrom="322"
-                    android:valueTo="760"
-                    android:valueType="floatType" />
-                <objectAnimator
-                    android:duration="1"
-                    android:propertyName="translateY"
-                    android:valueFrom="170"
-                    android:valueTo="680"
-                    android:valueType="floatType" />
-                <objectAnimator
-                    android:duration="1"
-                    android:propertyName="rotation"
-                    android:valueFrom="-25"
-                    android:valueTo="-42"
-                    android:valueType="floatType" />
 
-                <!-- Движение по дуге к верхней планке -->
+                <!-- 1-я секунда (0–1000 мс): от верха (322,170) влево (110,170) и вниз по левому краю (110,520) -->
                 <objectAnimator
-                    android:startOffset="1"
-                    android:duration="1249"
-                    android:interpolator="@android:anim/decelerate_interpolator"
-                    android:pathData="M 760,680 Q 620,330 322,170"
+                    android:startOffset="0"
+                    android:duration="1000"
+                    android:interpolator="@android:anim/linear_interpolator"
+                    android:pathData="M 322,170 L 140,170 Q 110,170 110,200 L 110,520"
                     android:propertyXName="translateX"
                     android:propertyYName="translateY" />
 
-                <!-- Лёгкое семенящее покачивание при ползании -->
+                <!-- 2-я секунда (1000–2000 мс): по низу вправо (530,520), вверх по правому краю (530,170) и на место (322,170) -->
                 <objectAnimator
-                    android:startOffset="1"
-                    android:duration="1249"
+                    android:startOffset="1000"
+                    android:duration="1000"
+                    android:interpolator="@android:anim/linear_interpolator"
+                    android:pathData="M 110,520 Q 110,550 140,550 L 500,550 Q 530,550 530,520 L 530,200 Q 530,170 500,170 L 322,170"
+                    android:propertyXName="translateX"
+                    android:propertyYName="translateY" />
+
+                <!-- Разворот паука головой по направлению движения (0° = вверх, -90° = влево, -180° = вниз, -270° = вправо) -->
+                <objectAnimator
+                    android:startOffset="0"
+                    android:duration="2000"
                     android:propertyName="rotation"
                     android:valueType="floatType">
                     <propertyValuesHolder android:propertyName="rotation">
-                        <keyframe android:fraction="0.0" android:value="-42" />
-                        <keyframe android:fraction="0.2" android:value="-30" />
-                        <keyframe android:fraction="0.4" android:value="-44" />
-                        <keyframe android:fraction="0.6" android:value="-28" />
-                        <keyframe android:fraction="0.8" android:value="-36" />
-                        <keyframe android:fraction="1.0" android:value="-25" />
+                        <keyframe android:fraction="0.0" android:value="-25" />
+                        <keyframe android:fraction="0.06" android:value="-90" />
+                        <keyframe android:fraction="0.18" android:value="-90" />
+                        <keyframe android:fraction="0.24" android:value="-180" />
+                        <keyframe android:fraction="0.48" android:value="-180" />
+                        <keyframe android:fraction="0.54" android:value="-270" />
+                        <keyframe android:fraction="0.72" android:value="-270" />
+                        <keyframe android:fraction="0.78" android:value="-360" />
+                        <keyframe android:fraction="0.90" android:value="-360" />
+                        <keyframe android:fraction="0.95" android:value="-450" />
+                        <keyframe android:fraction="1.0" android:value="-385" />
                     </propertyValuesHolder>
                 </objectAnimator>
             </set>
         </aapt:attr>
     </target>
 
-    <!-- 2. Паутина пружинисто раскрывается после приползания паука (1250–2000 мс) -->
+    <!-- 2. Паутина плавно приближается и отдаляется за 1000 мс (повтор 2 раза) -->
     <target android:name="spider_web">
         <aapt:attr name="android:animation">
             <set android:ordering="together">
-                <!-- Мгновенное сжатие в 0 на старте -->
                 <objectAnimator
-                    android:duration="1"
+                    android:duration="1000"
                     android:propertyName="scaleX"
-                    android:valueFrom="1"
-                    android:valueTo="0"
-                    android:valueType="floatType" />
+                    android:repeatCount="1"
+                    android:repeatMode="restart"
+                    android:valueType="floatType">
+                    <propertyValuesHolder android:propertyName="scaleX">
+                        <keyframe android:fraction="0.0" android:value="1.0" />
+                        <keyframe android:fraction="0.5" android:value="1.07" />
+                        <keyframe android:fraction="1.0" android:value="1.0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
                 <objectAnimator
-                    android:duration="1"
+                    android:duration="1000"
                     android:propertyName="scaleY"
-                    android:valueFrom="1"
-                    android:valueTo="0"
-                    android:valueType="floatType" />
-
-                <!-- Пружинящее появление -->
-                <objectAnimator
-                    android:startOffset="1250"
-                    android:duration="750"
-                    android:interpolator="@android:anim/overshoot_interpolator"
-                    android:propertyName="scaleX"
-                    android:valueFrom="0"
-                    android:valueTo="1"
-                    android:valueType="floatType" />
-                <objectAnimator
-                    android:startOffset="1250"
-                    android:duration="750"
-                    android:interpolator="@android:anim/overshoot_interpolator"
-                    android:propertyName="scaleY"
-                    android:valueFrom="0"
-                    android:valueTo="1"
-                    android:valueType="floatType" />
+                    android:repeatCount="1"
+                    android:repeatMode="restart"
+                    android:valueType="floatType">
+                    <propertyValuesHolder android:propertyName="scaleY">
+                        <keyframe android:fraction="0.0" android:value="1.0" />
+                        <keyframe android:fraction="0.5" android:value="1.07" />
+                        <keyframe android:fraction="1.0" android:value="1.0" />
+                    </propertyValuesHolder>
+                </objectAnimator>
             </set>
         </aapt:attr>
     </target>
