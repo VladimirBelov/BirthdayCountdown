@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 09.12.2026, 14:54
+ *  * Created by Vladimir Belov on 16.12.2026, 12:31
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 09.12.2026, 14:30
+ *  * Last modified 16.12.2026, 12:17
  *
  */
 package org.vovka.birthdaycountdown;
@@ -72,9 +72,6 @@ import java.util.regex.Pattern;
 public class WidgetCalendarPopup extends Activity {
 
     private static final String TAG = "WidgetCalendarPopup";
-    private static final double SYNODIC_MONTH_MS = 29.530588853 * 24 * 60 * 60 * 1000;
-    private static final long KNOWN_NEW_MOON_MS = 947182440000L;
-    private static final long ONE_DAY_MS = 24 * 60 * 60 * 1000L;
 
     ContactsEvents eventsData;
     Intent intent;
@@ -696,7 +693,7 @@ public class WidgetCalendarPopup extends Activity {
             if (!TextUtils.isEmpty(dayCaption)) {
                 if (enableMoonPhases && dayMills != null) {
                     try {
-                        String moonEmoji = getMoonPhaseEmoji(Long.parseLong(dayMills));
+                        String moonEmoji = AppDateUtils.getMoonPhaseEmoji(Long.parseLong(dayMills));
                         viewCaption.setText(dayCaption.trim().concat(" ").concat(moonEmoji));
                     } catch (NumberFormatException e) {
                         viewCaption.setText(dayCaption);
@@ -753,39 +750,6 @@ public class WidgetCalendarPopup extends Activity {
             return (HashMap<String, Integer>) serializable;
         }
         return null;
-    }
-
-    private double getMoonPhase(long timeMillis) {
-        long diff = timeMillis - KNOWN_NEW_MOON_MS;
-        double phase = (diff % SYNODIC_MONTH_MS) / SYNODIC_MONTH_MS;
-        if (phase < 0) {
-            phase += 1.0;
-        }
-        return phase;
-    }
-
-    @NonNull
-    private String getMoonPhaseEmoji(long dayMillis) {
-        Calendar calStart = Calendar.getInstance();
-        calStart.setTimeInMillis(dayMillis);
-        AppDateUtils.clearTime(calStart);
-
-        long startMillis = calStart.getTimeInMillis();
-        double startPhase = getMoonPhase(startMillis);
-        double endPhase = getMoonPhase(startMillis + ONE_DAY_MS - 1);
-
-        // 1. Сначала проверяем попадание 4 ключевых фаз в эти сутки (для полного совпадения с виджетом)
-        if (startPhase > endPhase) return "\uD83C\uDF11"; // 🌑 Новолуние
-        if (startPhase <= 0.25 && endPhase > 0.25) return "\uD83C\uDF13"; // 🌓 Первая четверть
-        if (startPhase <= 0.50 && endPhase > 0.50) return "\uD83C\uDF15"; // 🌕 Полнолуние
-        if (startPhase <= 0.75 && endPhase > 0.75) return "\uD83C\uDF17"; // 🌗 Последняя четверть
-
-        // 2. Для остальных дней возвращаем промежуточную фазу на середину дня
-        double midPhase = getMoonPhase(startMillis + ONE_DAY_MS / 2);
-        if (midPhase < 0.25) return "\uD83C\uDF12"; // 🌒 Растущий серп
-        if (midPhase < 0.50) return "\uD83C\uDF14"; // 🌔 Растущая луна
-        if (midPhase < 0.75) return "\uD83C\uDF16"; // 🌖 Убывающая луна
-        return "\uD83C\uDF18"; // 🌘 Убывающий серп
     }
 
 }

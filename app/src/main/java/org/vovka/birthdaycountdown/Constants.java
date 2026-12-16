@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 22:55
+ *  * Created by Vladimir Belov on 16.12.2026, 12:31
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 01.12.2026, 22:55
+ *  * Last modified 16.12.2026, 12:22
  *
  */
 
@@ -274,6 +274,7 @@ public final class Constants {
     static final int pref_Events_Scope_Clear = 10;
     static final int pref_Events_Scope_Clean = 11;
 
+    public static final int WIDGET_TEXT_SIZE_TINY_MINUS_1 = 9;
     public static final int WIDGET_TEXT_SIZE_TINY = 10;
     static final int WIDGET_TEXT_SIZE_SMALL = 12;
     static final int WIDGET_TEXT_SIZE_BIG = 18;

@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 10.12.2026, 13:46
+ *  * Created by Vladimir Belov on 16.12.2026, 12:31
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 10.12.2026, 13:44
+ *  * Last modified 16.12.2026, 12:23
  *
  */
 
@@ -116,9 +116,6 @@ public class WidgetCalendar extends AppWidgetProvider {
     @ColorInt private int colorGrid;
     @ColorInt private int colorMoon;
     private String eventColorDot;
-    private static final double SYNODIC_MONTH_MS = 29.530588853 * 24 * 60 * 60 * 1000;
-    private static final long KNOWN_NEW_MOON_MS = 947182440000L;
-    private static final long ONE_DAY_MS = 24 * 60 * 60 * 1000L;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -1121,21 +1118,21 @@ public class WidgetCalendar extends AppWidgetProvider {
                 cellRv.setTextViewText(android.R.id.text1, Integer.toString(cal.get(Calendar.DAY_OF_MONTH)));
 
                 if (enableMoonPhases) {
-                    String moonSymbol = getKeyMoonPhaseSymbol(cal.getTimeInMillis());
+                    String moonSymbol = AppDateUtils.getKeyMoonPhaseSymbol(cal.getTimeInMillis());
                     if (!moonSymbol.isEmpty()) {
                         if (moonSymbol.equals("◯")) moonSymbol += "\u200A"; //Чуть-чуть не вмещается
                         cellRv.setViewVisibility(R.id.text_prefix, View.VISIBLE);
                         cellRv.setTextViewText(R.id.text_prefix, moonSymbol);
                         cellRv.setTextColor(R.id.text_prefix, currentMoonColor);
                         cellRv.setTextViewTextSize(R.id.text_prefix, COMPLEX_UNIT_SP,
-                                Constants.WIDGET_TEXT_SIZE_TINY * fontMagnify_Days * fontMagnify_Moon);
+                                Constants.WIDGET_TEXT_SIZE_TINY_MINUS_1 * fontMagnify_Days * fontMagnify_Moon);
                     } else if (!isToday) {
                         // Вставляем прозрачный символ для точного попиксельного выравнивания столбца
                         cellRv.setViewVisibility(R.id.text_prefix, View.VISIBLE);
                         cellRv.setTextViewText(R.id.text_prefix, "●");
                         cellRv.setTextColor(R.id.text_prefix, Color.TRANSPARENT);
                         cellRv.setTextViewTextSize(R.id.text_prefix, COMPLEX_UNIT_SP,
-                                Constants.WIDGET_TEXT_SIZE_TINY * fontMagnify_Days * fontMagnify_Moon);
+                                Constants.WIDGET_TEXT_SIZE_TINY_MINUS_1 * fontMagnify_Days * fontMagnify_Moon);
                     } else {
                         cellRv.setViewVisibility(R.id.text_prefix, View.GONE);
                     }
@@ -1291,36 +1288,6 @@ public class WidgetCalendar extends AppWidgetProvider {
         initColorMaps();
         int res = colorGridMap.get(color);
         return res != 0 ? res : R.drawable.widget_calendar_cell_white;
-    }
-
-    private double getMoonPhase(long timeMillis) {
-        long diff = timeMillis - KNOWN_NEW_MOON_MS;
-        double phase = (diff % SYNODIC_MONTH_MS) / SYNODIC_MONTH_MS;
-        if (phase < 0) {
-            phase += 1.0;
-        }
-        return phase;
-    }
-
-    private String getKeyMoonPhaseSymbol(long dayStartMillis) {
-        double startPhase = getMoonPhase(dayStartMillis);
-        double endPhase = getMoonPhase(dayStartMillis + ONE_DAY_MS - 1);
-
-        if (startPhase > endPhase) {
-            return "◯"; // ◯ Новолуние (тёмный диск с контуром)
-        }
-        if (startPhase <= 0.25 && endPhase > 0.25) {
-            //noinspection UnnecessaryUnicodeEscape
-            return "\u263D\uFE0E"; // ☽ Первая четверть (растущая, освещена справа)
-        }
-        if (startPhase <= 0.50 && endPhase > 0.50) {
-            return "⬤"; // ⬤ Полнолуние (полностью закрашенный диск)
-        }
-        if (startPhase <= 0.75 && endPhase > 0.75) {
-            //noinspection UnnecessaryUnicodeEscape
-            return "\u263E\uFE0E"; // ☾ Последняя четверть (убывающая, освещена слева)
-        }
-        return "";
     }
 
 }

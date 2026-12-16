@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 29.09.2026, 14:54
+ *  * Created by Vladimir Belov on 16.12.2026, 12:31
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 29.09.2026, 14:52
+ *  * Last modified 16.12.2026, 12:14
  *
  */
 
@@ -47,6 +47,7 @@ import java.util.Set;
 
 public class AppDateUtils {
     static final String TAG = "DateUtils";
+    public static final long ONE_DAY_MS = 24 * 60 * 60 * 1000L;
     private static Calendar cacheCalendar1 = null;
     private static Calendar cacheCalendar2 = null;
 
@@ -1182,4 +1183,110 @@ public class AppDateUtils {
             return "";
         }
     }
+
+    /**
+     * Вычисляет эклиптическую разность долгот Луны и Солнца (фазу от 0.0 до 1.0)
+     * с учётом главных орбитальных неравенств (по алгоритму Жана Меёса).
+     * Точность — порядка нескольких минут.
+     */
+    public static double getMoonPhase(long timeMillis) {
+        // Юлианская дата (JD) и юлианские столетия от эпохи J2000.0
+        double jd = (timeMillis / 86400000.0) + 2440587.5;
+        double T = (jd - 2451545.0) / 36525.0;
+        double T2 = T * T;
+        double T3 = T2 * T;
+        double T4 = T3 * T;
+
+        // Средняя элонгация Луны (D), в градусах
+        double D = 297.8501921 + 445267.1114034 * T - 0.0018819 * T2 + T3 / 545868.0 - T4 / 113065000.0;
+        // Средняя аномалия Солнца (M), в градусах
+        double M = 357.5291092 + 35999.0502909 * T - 0.0001536 * T2 + T3 / 24490000.0;
+        // Средняя аномалия Луны (M'), в градусах
+        double Mp = 134.9633964 + 477198.8675055 * T + 0.0087414 * T2 + T3 / 69699.0 - T4 / 14712000.0;
+        // Аргумент широты Луны (F), в градусах
+        double F = 93.2720950 + 483202.0175233 * T - 0.0036539 * T2 - T3 / 3526000.0 + T4 / 863310000.0;
+
+        double Drad = Math.toRadians(D);
+        double Mrad = Math.toRadians(M);
+        double Mprad = Math.toRadians(Mp);
+        double Frad = Math.toRadians(F);
+
+        // Главные периодические поправки к разности долгот Луны и Солнца (в градусах)
+        double correction =
+                + 6.288774 * Math.sin(Mprad)
+                        - 2.100000 * Math.sin(Mrad)
+                        + 1.274027 * Math.sin(2 * Drad - Mprad)
+                        + 0.658314 * Math.sin(2 * Drad)
+                        - 0.185116 * Math.sin(Mrad)
+                        - 0.114332 * Math.sin(2 * Frad)
+                        + 0.058793 * Math.sin(2 * Drad - 2 * Mprad)
+                        + 0.057066 * Math.sin(2 * Drad - Mrad - Mprad)
+                        + 0.053322 * Math.sin(2 * Drad + Mprad)
+                        + 0.045758 * Math.sin(2 * Drad - Mrad)
+                        - 0.040923 * Math.sin(Mrad - Mprad)
+                        - 0.034720 * Math.sin(Drad)
+                        - 0.030383 * Math.sin(Mrad + Mprad);
+
+        double phaseAngle = (D + correction) % 360.0;
+        if (phaseAngle < 0) {
+            phaseAngle += 360.0;
+        }
+
+        return phaseAngle / 360.0;
+    }
+
+    /**
+     * Возвращает монохромный символ ключевой фазы Луны, если она наступает в течение заданных суток,
+     * или пустую строку в остальные дни.
+     */
+    @NonNull
+    public static String getKeyMoonPhaseSymbol(long dayStartMillis) {
+        double startPhase = getMoonPhase(dayStartMillis);
+        double endPhase = getMoonPhase(dayStartMillis + ONE_DAY_MS - 1);
+
+        if (startPhase > endPhase) {
+            return "◯"; // ◯ Новолуние
+        }
+        if (startPhase <= 0.25 && endPhase > 0.25) {
+            //noinspection UnnecessaryUnicodeEscape
+            return "\u263D\uFE0E"; // ☽ Первая четверть
+        }
+        if (startPhase <= 0.50 && endPhase > 0.50) {
+            return "⬤"; // ⬤ Полнолуние
+        }
+        if (startPhase <= 0.75 && endPhase > 0.75) {
+            //noinspection UnnecessaryUnicodeEscape
+            return "\u263E\uFE0E"; // ☾ Последняя четверть
+        }
+        return "";
+    }
+
+    /**
+     * Возвращает эмодзи фазы Луны для заданного дня (с приоритетом 4 ключевых фаз в пределах суток).
+     */
+    @NonNull
+    public static String getMoonPhaseEmoji(long dayMillis) {
+        Calendar calStart = Calendar.getInstance();
+        calStart.setTimeInMillis(dayMillis);
+        clearTime(calStart);
+
+        long startMillis = calStart.getTimeInMillis();
+        double startPhase = getMoonPhase(startMillis);
+        double endPhase = getMoonPhase(startMillis + ONE_DAY_MS - 1);
+
+        // 1. Сначала проверяем попадание 4 ключевых фаз в эти сутки
+        if (startPhase > endPhase) return "\uD83C\uDF11"; // 🌑 Новолуние
+        if (startPhase <= 0.25 && endPhase > 0.25) return "\uD83C\uDF13"; // 🌓 Первая четверть
+        if (startPhase <= 0.50 && endPhase > 0.50) return "\uD83C\uDF15"; // 🌕 Полнолуние
+        if (startPhase <= 0.75 && endPhase > 0.75) return "\uD83C\uDF17"; // 🌗 Последняя четверть
+
+        // 2. Для остальных дней возвращаем промежуточную фазу на середину дня
+        double midPhase = getMoonPhase(startMillis + ONE_DAY_MS / 2);
+        if (midPhase < 0.25) return "\uD83C\uDF12"; // 🌒 Растущий серп
+        if (midPhase < 0.50) return "\uD83C\uDF14"; // 🌔 Растущая луна
+        if (midPhase < 0.75) return "\uD83C\uDF16"; // 🌖 Убывающая луна
+        return "\uD83C\uDF18"; // 🌘 Убывающий серп
+    }
+
+
 }
