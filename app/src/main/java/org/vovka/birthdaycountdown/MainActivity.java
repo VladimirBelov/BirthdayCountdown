@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 15.12.2026, 21:29
+ *  * Created by Vladimir Belov on 17.12.2026, 18:19
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 15.12.2026, 17:37
+ *  * Last modified 17.12.2026, 16:28
  *
  */
 
@@ -89,6 +89,7 @@ import org.vovka.birthdaycountdown.utils.AppDateUtils;
 import org.vovka.birthdaycountdown.utils.DeviceTools;
 import org.vovka.birthdaycountdown.utils.ImageUtils;
 import org.vovka.birthdaycountdown.utils.StringUtils;
+import org.vovka.birthdaycountdown.utils.UiTools;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -655,7 +656,7 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
 
             } else if (itemId == Constants.ContextMenu_EventInfo) {
 
-                eventsData.showEventDetails(selectedEvent, this);
+                UiTools.showEventDetails(eventsData, selectedEvent, this);
                 return true;
 
             } else if (itemId == Constants.ContextMenu_AddToFavorites) {
@@ -743,7 +744,7 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
 
             } else if (itemId == Constants.ContextMenu_AnniversaryList) {
 
-                eventsData.showAnniversaryList(this, selectedEvent[ContactsEvents.Position_age]);
+                UiTools.showAnniversaryList(this, selectedEvent[ContactsEvents.Position_age], eventsData.preferences_theme.themeDialog);
                 return true;
 
             } else if (itemId == Constants.ContextMenu_SilentEvent) {
@@ -2118,7 +2119,7 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
                         dialog.cancel();
                         Uri uri = Uri.parse(fileURIs.get(which));
                         if (uri != null) {
-                            eventsData.launchIntentOnFile(uri);
+                            DeviceTools.launchIntentOnFile(this, uri);
                         }
                     })
                     .setNegativeButton(R.string.button_cancel, (dialog, which) -> dialog.cancel())

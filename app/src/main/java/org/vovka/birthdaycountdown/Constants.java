@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 16.12.2026, 12:31
+ *  * Created by Vladimir Belov on 17.12.2026, 18:19
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 16.12.2026, 12:22
+ *  * Last modified 17.12.2026, 16:40
  *
  */
 
@@ -146,8 +146,8 @@ public final class Constants {
     public static final String EventType_Custom5 = "19";
     public static final String EventType_Another = "2"; //ContactsContract.CommonDataKinds.Event.TYPE_OTHER
     public static final String EventType_Holiday = "4";
-    static final String EventType_Calendar = "20";
-    static final String EventType_File = "21";
+    public static final String EventType_Calendar = "20";
+    public static final String EventType_File = "21";
     public static final String EventType_XDays = "22";
     public static final String EventType_Fact = "24";
     static final String EventType_Unrecognized = "99";

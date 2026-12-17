@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 17.12.2026, 13:21
+ *  * Created by Vladimir Belov on 17.12.2026, 18:19
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 17.12.2026, 13:18
+ *  * Last modified 17.12.2026, 16:51
  *
  */
 
@@ -13,13 +13,11 @@ import android.accounts.Account;
 import android.accounts.AccountManager;
 import android.accounts.AuthenticatorDescription;
 import android.annotation.SuppressLint;
-import android.app.Activity;
 import android.app.AlarmManager;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
-import android.content.ActivityNotFoundException;
 import android.content.ClipDescription;
 import android.content.ComponentName;
 import android.content.ContentResolver;
@@ -28,7 +26,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
@@ -37,7 +34,6 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -53,9 +49,7 @@ import android.provider.BaseColumns;
 import android.provider.CalendarContract;
 import android.provider.ContactsContract;
 import android.provider.Settings;
-import android.text.SpannableString;
 import android.text.TextUtils;
-import android.text.style.StyleSpan;
 import android.util.Base64;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -68,13 +62,12 @@ import android.widget.ArrayAdapter;
 import android.widget.CheckedTextView;
 import android.widget.ListAdapter;
 import android.widget.ListView;
-import android.widget.TextView;
 
 import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.annotation.StringRes;
+import androidx.annotation.StyleRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.content.res.AppCompatResources;
@@ -89,7 +82,6 @@ import androidx.core.content.res.ResourcesCompat;
 import androidx.core.graphics.drawable.IconCompat;
 import androidx.core.os.LocaleListCompat;
 import androidx.core.text.HtmlCompat;
-import androidx.core.widget.TextViewCompat;
 
 import org.vovka.birthdaycountdown.utils.AppDateUtils;
 import org.vovka.birthdaycountdown.utils.DeviceTools;
@@ -222,7 +214,7 @@ public class ContactsEvents {
     /**
      * Подтип события
      */
-    static final int Position_eventSubType = 21;
+    public static final int Position_eventSubType = 21;
     /**
      * ID контакта из адресной книги
      */
@@ -646,7 +638,7 @@ public class ContactsEvents {
     Matcher preferences_second_name_completions_female;
     int preferences_jubilee_algorithm;
     private int preferences_sad_photo;
-    FormatName preferences_name_format;
+    public FormatName preferences_name_format;
     int preferences_date_format;
     @Nullable
     Matcher preferences_death_labels;
@@ -751,7 +743,7 @@ public class ContactsEvents {
     String preferences_list_custom_caption;
     String preferences_list_custom_todayevent_caption;
     int preferences_list_style;
-    int preferences_list_photostyle;
+    public int preferences_list_photostyle;
     int preferences_list_filling;
     int preferences_list_margin;
     int preferences_list_top_padding;
@@ -943,6 +935,11 @@ public class ContactsEvents {
         int themePopup; //Тема всплывающего меню
         int themeDialog; //Тема диалогов
         int themeEditText; //Тема для EditText (если 0, то используется тема по-умолчанию)
+
+        @StyleRes
+        public int getThemeDialog() {
+            return themeDialog;
+        }
     }
 
     static final int themeEditText_default = R.style.EditText_Default;
@@ -1627,7 +1624,7 @@ public class ContactsEvents {
 
             } else if (prefAction == 7) { // Запуск приложения
 
-                Intent intentAction = ContactsEvents.getInstance().getMainActivityIntent(context);
+                Intent intentAction = getInstance().getMainActivityIntent(context);
                 intentAction.setAction(Constants.ACTION_LAUNCH);
                 intentAction.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 return intentAction;
@@ -1644,7 +1641,7 @@ public class ContactsEvents {
             }
 
             if (singleEventArray.length < Position_attrAmount) {
-                if (eventInfo.startsWith(ContactsEvents.getInstance().getEventEmojiForType(Constants.EventType_Fact) + " ")) {
+                if (eventInfo.startsWith(getInstance().getEventEmojiForType(Constants.EventType_Fact) + " ")) {
                     Intent intentShare = new Intent(Intent.ACTION_SEND);
                     intentShare.setType(ClipDescription.MIMETYPE_TEXT_PLAIN);
                     intentShare.putExtra(Intent.EXTRA_TEXT, eventInfo);
@@ -1731,7 +1728,7 @@ public class ContactsEvents {
 
     }
 
-    Context getContext() {
+    public Context getContext() {
         return context;
     }
 
@@ -4466,7 +4463,7 @@ public class ContactsEvents {
             SharedPreferences preferences = context.getSharedPreferences(Constants.LocalEventsFilename, Context.MODE_PRIVATE);
             Map<String, ?> prefs = preferences.getAll();
 
-            String currentEventId = eventDataToFind.get(ContactsEvents.Position_eventID);
+            String currentEventId = eventDataToFind.get(Position_eventID);
 
             for (String eventId : prefs.keySet()) {
                 if (eventId.equalsIgnoreCase(currentEventId)) continue; // исключаем само себя
@@ -4480,53 +4477,53 @@ public class ContactsEvents {
                     String[] singleEventArray = eventString.split(Constants.STRING_EOT, -1);
 
                     // Убедимся, что массив достаточно длинный для безопасного доступа
-                    if (singleEventArray.length < ContactsEvents.Position_attrAmount) continue;
+                    if (singleEventArray.length < Position_attrAmount) continue;
 
                     boolean matches = true;
 
                     if (fieldsToCompare.contains(getSimilarFields.PERSON_FULL_NAME))
-                        if (!Objects.equals(eventDataToFind.get(ContactsEvents.Position_personFullName),
-                                singleEventArray[ContactsEvents.Position_personFullName])) {
+                        if (!Objects.equals(eventDataToFind.get(Position_personFullName),
+                                singleEventArray[Position_personFullName])) {
                             matches = false;
                         }
 
                     if (matches && fieldsToCompare.contains(getSimilarFields.TITLE)) {
-                        if (!Objects.equals(eventDataToFind.get(ContactsEvents.Position_title),
-                                singleEventArray[ContactsEvents.Position_title])) {
+                        if (!Objects.equals(eventDataToFind.get(Position_title),
+                                singleEventArray[Position_title])) {
                             matches = false;
                         }
                     }
 
                     if (matches && fieldsToCompare.contains(getSimilarFields.ORGANIZATION)) {
-                        if (!Objects.equals(eventDataToFind.get(ContactsEvents.Position_organization),
-                                singleEventArray[ContactsEvents.Position_organization])) {
+                        if (!Objects.equals(eventDataToFind.get(Position_organization),
+                                singleEventArray[Position_organization])) {
                             matches = false;
                         }
                     }
 
                     if (matches && fieldsToCompare.contains(getSimilarFields.PHOTO)) {
-                        if (!Objects.equals(eventDataToFind.get(ContactsEvents.Position_photo),
-                                singleEventArray[ContactsEvents.Position_photo])) {
+                        if (!Objects.equals(eventDataToFind.get(Position_photo),
+                                singleEventArray[Position_photo])) {
                             matches = false;
                         }
                     }
 
                     if (matches && fieldsToCompare.contains(getSimilarFields.EVENT_TYPE)) {
-                        if (!Objects.equals(eventDataToFind.get(ContactsEvents.Position_eventType),
-                                singleEventArray[ContactsEvents.Position_eventType])) {
+                        if (!Objects.equals(eventDataToFind.get(Position_eventType),
+                                singleEventArray[Position_eventType])) {
                             matches = false;
                         }
                     }
 
                     if (matches && fieldsToCompare.contains(getSimilarFields.EVENT_SUBTYPE)) {
-                        if (!Objects.equals(eventDataToFind.get(ContactsEvents.Position_eventSubType),
-                                singleEventArray[ContactsEvents.Position_eventSubType])) {
+                        if (!Objects.equals(eventDataToFind.get(Position_eventSubType),
+                                singleEventArray[Position_eventSubType])) {
                             matches = false;
                         }
                     }
 
                     if (matches) {
-                        result.add(singleEventArray[ContactsEvents.Position_eventID]);
+                        result.add(singleEventArray[Position_eventID]);
                     }
 
                 } catch (Exception ignored) { /* Игнорируем повреждённые записи */ }
@@ -4682,66 +4679,6 @@ public class ContactsEvents {
             return;
         }
         editor.apply();
-    }
-
-    /**
-     * Открывает файл по переданному {@link Uri} в подходящем внешнем приложении:
-     * сначала пытается запустить редактирование ({@link Intent#ACTION_EDIT}) с выдачей прав
-     * на чтение и запись, затем просмотр ({@link Intent#ACTION_VIEW}), а при отсутствии приложений
-     * выводит информационное сообщение.
-     *
-     * @param uri URI открываемого файла
-     */
-    void launchIntentOnFile(@NonNull Uri uri) {
-        try {
-            String mime = context.getContentResolver().getType(uri);
-
-            Intent intentEdit = new Intent();
-            intentEdit.setAction(Intent.ACTION_EDIT);
-            intentEdit.setDataAndType(uri, mime);
-
-            Intent intentView = new Intent();
-            intentView.setAction(Intent.ACTION_VIEW);
-            intentView.setDataAndType(uri, mime);
-
-            PackageManager packageManager = context.getPackageManager();
-            List<ResolveInfo> appToEdit = packageManager.queryIntentActivities(intentEdit, PackageManager.MATCH_DEFAULT_ONLY);
-            List<ResolveInfo> appsToView = packageManager.queryIntentActivities(intentView, PackageManager.MATCH_DEFAULT_ONLY);
-
-            if (!appToEdit.isEmpty()) {
-                //https://stackoverflow.com/questions/24604346/issue-opening-document-using-flag-grant-write-uri-permission-intent-android
-                final int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION;
-                intentEdit.addFlags(flags);
-                intentEdit.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    for (ResolveInfo resolveInfo : context.getPackageManager().queryIntentActivities(intentEdit, PackageManager.MATCH_ALL)) {
-                        String packageName = resolveInfo.activityInfo.packageName;
-                        context.grantUriPermission(packageName, uri, flags);
-                    }
-                }
-
-                try {
-                    context.startActivity(intentEdit);
-                } catch (ActivityNotFoundException e) { /**/ }
-            } else if (!appsToView.isEmpty()) {
-                try {
-                    final int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION;
-                    intentView.addFlags(flags);
-                    intentEdit.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    context.startActivity(intentView);
-                } catch (ActivityNotFoundException e) { /**/ }
-            } else {
-                //https://www.codeproject.com/Tips/1097808/Custom-App-Chooser-in-Android
-                ToastExpander.showInfoMsg(context, context.getText(R.string.msg_file_no_app_for_file).toString());
-            }
-
-        } catch (SecurityException se) {
-            ToastExpander.showInfoMsg(context, context.getText(R.string.msg_file_access_write_error).toString());
-        } catch (Exception e) {
-            Log.e(TAG, e.getMessage(), e);
-            ToastExpander.showDebugMsg(context, StringUtils.getMethodName(3) + ": " + e);
-        }
     }
 
 
@@ -5303,7 +5240,7 @@ public class ContactsEvents {
                         }
 
                         if (!TextUtils.isEmpty(photo)) {
-                            eventData.put(ContactsEvents.Position_photo, photo);
+                            eventData.put(Position_photo, photo);
                         }
 
                         if (!eventData.isEmpty()) {
@@ -6324,7 +6261,7 @@ public class ContactsEvents {
      * @param roundingFactor   Параметры скругления углов
      * @return Фото
      */
-    Bitmap getEventPhoto(@NonNull String event, boolean showPhotos, boolean suggestSquared, boolean addFavoritesSign, int roundingFactor) {
+    public Bitmap getEventPhoto(@NonNull String event, boolean showPhotos, boolean suggestSquared, boolean addFavoritesSign, int roundingFactor) {
         return getEventPhotoInternal(event, showPhotos, suggestSquared, addFavoritesSign, roundingFactor).bitmap;
     }
 
@@ -6479,7 +6416,7 @@ public class ContactsEvents {
             String iconValue = singleEventArray[Position_eventIcon];
             if (iconValue != null && iconValue.startsWith(Constants.ICON_PREFIX_FILE)) {
                 String path = iconValue.substring(Constants.ICON_PREFIX_FILE.length());
-                Bitmap bm = decodeSampledIconFile(path, 256);
+                Bitmap bm = ImageUtils.decodeSampledIconFile(path, 256);
                 if (bm != null) return new BitmapLoadResult(bm, PhotoType.ICON, false);
             }
         }
@@ -7422,7 +7359,7 @@ public class ContactsEvents {
                 }
             }
 
-            SimpleDateFormat sdfOut = ContactsEvents.getInstance().getSdfOut();
+            SimpleDateFormat sdfOut = getInstance().getSdfOut();
             String weekDay = getResources().getStringArray(R.array.weekDays)[c1.get(Calendar.DAY_OF_WEEK) - 1];
             if (currentLanguage.equals(getResources().getString(R.string.pref_Language_be)) && eventDistance.substring(eventDistance.length() - 1).matches("[аоуіэыяеёю]")) {
                 weekDay = weekDay.replace("у ", "ў ");
@@ -7721,7 +7658,7 @@ public class ContactsEvents {
                     return;
                 }
 
-                ContactsEvents.getInstance().initLanguage(context);
+                initLanguage(context);
                 int[] ids;
 
                 // Дебаунс: серия вызовов при старте/сохранении настроек должна
@@ -10743,103 +10680,6 @@ public class ContactsEvents {
     }
 
     /**
-     * Показывает диалог со списком названий годовщин свадьбы (от 1 до 100 лет),
-     * выделяя жирным шрифтом и прокручивая список к переданному возрасту.
-     *
-     * @param context контекст отображения диалога
-     * @param age     строковое представление возраста для подсветки (может быть {@code null})
-     */
-    void showAnniversaryList(Context context, String age) {
-
-        int selectedAge = -1;
-        int selectedPosition = -1;
-
-        try {
-
-            class HolidayAdapter extends ArrayAdapter<String> {
-
-                final int selectedPosition;
-
-                public HolidayAdapter(Context context, int resource, String[] objects, int selectedPosition) {
-                    super(context, resource, objects);
-                    this.selectedPosition = selectedPosition;
-                }
-
-                @NonNull
-                @Override
-                public View getView(int position, View convertView, @NonNull ViewGroup parent) {
-                    View view = super.getView(position, convertView, parent);
-                    TextView textView = view.findViewById(android.R.id.text1);
-
-                    String item = getItem(position);
-                    if (position == this.selectedPosition) {
-                        SpannableString spannableString = new SpannableString(item);
-                        spannableString.setSpan(new StyleSpan(Typeface.BOLD), 0, spannableString.length(), 0);
-                        textView.setText(spannableString);
-                    } else {
-                        textView.setText(item);
-                    }
-
-                    return view;
-                }
-            }
-
-            List<String> items = new ArrayList<>();
-            if (age != null) {
-                try {
-                    selectedAge = Integer.parseInt(age);
-                } catch (NumberFormatException ignored) { /**/ }
-            }
-
-            for (int i = 1; i <= 100; i++) {
-                @Nullable String anCaption = StringUtils.getWeddingName(i, context, resources);
-                if (StringUtils.hasContent(anCaption)) {
-                    String holiday = i + ": " + anCaption;
-                    if (i == selectedAge) {
-                        selectedPosition = items.size();
-                    }
-                    items.add(holiday);
-                } else if (selectedAge > -1 && i == selectedAge) {
-                    selectedPosition = items.size();
-                    String holiday = i + ": " + " ???";
-                    items.add(holiday);
-                }
-            }
-            if (age != null && selectedPosition == -1) {
-                selectedPosition = items.size();
-                String holiday = age + ": " + " ???";
-                items.add(holiday);
-            }
-
-            HolidayAdapter adapter = new HolidayAdapter(context, R.layout.dialog_list_item, items.toArray(new String[0]), selectedPosition);
-            AlertDialog.Builder builder = new AlertDialog.Builder(new ContextThemeWrapper(context, preferences_theme.themeDialog))
-                    .setTitle(R.string.pref_CustomEvents_Anniversary_List_summary)
-                    .setIcon(R.drawable.ic_event_wedding)
-                    .setAdapter(adapter, null)
-                    .setPositiveButton(R.string.button_ok, (dialog, which) -> dialog.cancel())
-                    .setCancelable(true);
-            AlertDialog alertToShow = builder.create();
-
-            int finalSelectedPosition = selectedPosition;
-            alertToShow.setOnShowListener(arg0 -> {
-                try (TypedArray ta = context.getTheme().obtainStyledAttributes(R.styleable.Theme)) {
-                    alertToShow.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ta.getColor(R.styleable.Theme_dialogButtonColor, 0));
-                }
-                if (finalSelectedPosition > -1) {
-                    alertToShow.getListView().smoothScrollToPosition(finalSelectedPosition + 4);
-                }
-            });
-
-            alertToShow.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            alertToShow.show();
-
-        } catch (Exception e) {
-            Log.e(TAG, e.getMessage(), e);
-            ToastExpander.showDebugMsg(context, StringUtils.getMethodName(3) + ": " + e);
-        }
-    }
-
-    /**
      * Фильтрует переданный список событий по типам событий (из настроек виджета или основного списка),
      * признаку скрытых событий и выбранным источникам из конфигурации виджета.
      *
@@ -11358,32 +11198,6 @@ public class ContactsEvents {
             Log.e(TAG, e.getMessage(), e);
             ToastExpander.showDebugMsg(context, StringUtils.getMethodName(3) + ": " + e);
         }
-
-    }
-
-    /**
-     * Возвращает название магазина или приложения, из которого был установлен пакет,
-     * при необходимости форматируя его по строковому ресурсу {@code decorString}.
-     *
-     * @param decorString идентификатор строкового ресурса с подстановкой имени установщика
-     *                    или {@code 0} для возврата имени без форматирования
-     * @return отформатированное название установщика или пустая строка, если источник не определён
-     */
-    @NonNull
-    String getInstallerInfo(@StringRes int decorString) {
-
-        //https://stackoverflow.com/questions/5841161/get-application-name-from-package-name
-        final PackageManager packageManager = context.getPackageManager();
-        String installer = null;
-        try {
-            installer = packageManager.getInstallerPackageName(context.getPackageName());
-        } catch (IllegalArgumentException ignored) { /**/ }
-        if (installer == null) return "";
-        try {
-            installer = (String) packageManager.getApplicationLabel(packageManager.getApplicationInfo(installer, PackageManager.GET_META_DATA));
-        } catch (PackageManager.NameNotFoundException ignored) { /**/ }
-
-        return decorString != 0 ? context.getString(decorString, installer) : installer;
 
     }
 
@@ -12794,7 +12608,7 @@ public class ContactsEvents {
                 }
 
 
-                if (!DeviceTools.checkNoContactsAccess(ContactsEvents.this.context)) {
+                if (!DeviceTools.checkNoContactsAccess(context)) {
                     final Set<String> preferences_accounts = getPreferences_Accounts();
                     AuthenticatorDescription[] descriptions = AccountManager.get(context).getAuthenticatorTypes();
 
@@ -12857,9 +12671,9 @@ public class ContactsEvents {
                 }
 
                 //Календари
-                if (!DeviceTools.checkNoCalendarAccess(ContactsEvents.this.context)) {
+                if (!DeviceTools.checkNoCalendarAccess(context)) {
                     if (map_calendars.isEmpty())
-                        AppDateUtils.fillCalendarList(ContactsEvents.this.context, ContactsEvents.this.map_calendars, ContactsEvents.this.map_calendars_colors);
+                        AppDateUtils.fillCalendarList(context, map_calendars, map_calendars_colors);
                     List<String> allCalendars = new ArrayList<>();
                     allCalendars.addAll(preferences_MultiType_calendars);
                     allCalendars.addAll(preferences_BirthDay_calendars);
@@ -13447,7 +13261,7 @@ public class ContactsEvents {
         // 3. Редкий случай: пользователь выбрал свой файл
         else if (value.startsWith(Constants.ICON_PREFIX_FILE)) {
             String path = value.substring(Constants.ICON_PREFIX_FILE.length());
-            Bitmap bm = decodeSampledIconFile(path, targetSizePx);
+            Bitmap bm = ImageUtils.decodeSampledIconFile(path, targetSizePx);
 
             if (bm != null) {
                 return bm;
@@ -13485,32 +13299,6 @@ public class ContactsEvents {
             }
         }
         return fallbackResId != 0 ? ContextCompat.getDrawable(context, fallbackResId) : null;
-    }
-
-    /**
-     * Декодирование файла-иконки с уменьшением (чтобы не грузить 4K-картинку в иконку 48dp)
-     */
-    @Nullable
-    Bitmap decodeSampledIconFile(@NonNull String path, int targetSizePx) {
-        try {
-            // 1. Читаем только размеры
-            BitmapFactory.Options opts = new BitmapFactory.Options();
-            opts.inJustDecodeBounds = true;
-            BitmapFactory.decodeFile(path, opts);
-            if (opts.outWidth <= 0 || opts.outHeight <= 0) return null;
-            // 2. Вычисляем inSampleSize
-            opts.inSampleSize = ImageUtils.calculateInSampleSize(opts.outWidth, opts.outHeight, targetSizePx, targetSizePx);
-            opts.inJustDecodeBounds = false;
-            // 3. Явно указываем конфигурацию с поддержкой прозрачности
-            opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
-            // 4. Сохраняем premultiplied alpha (стандартное поведение для корректного смешивания)
-            opts.inPremultiplied = true;
-
-            return BitmapFactory.decodeFile(path, opts);
-        } catch (Exception e) {
-            Log.e(TAG, "decodeSampledIconFile: " + path, e);
-            return null;
-        }
     }
 
     /**
@@ -13740,78 +13528,6 @@ public class ContactsEvents {
      */
     boolean hasWidgetTemplates(@NonNull String widgetType) {
         return !getWidgetTemplates(widgetType).isEmpty();
-    }
-
-    /** Показывает диалог с информацией о событии
-     * @param singleEventArray Массив данных о событии
-     */
-    void showEventDetails(@NonNull String[] singleEventArray, Activity activity) {
-        try (TypedArray ta = activity.getTheme().obtainStyledAttributes(R.styleable.Theme)) {
-
-            final String eventInfo = StringUtils.getEventDataAsString(singleEventArray, getResources());
-            final String eventAsString = TextUtils.join(Constants.STRING_EOT, singleEventArray);
-            final String eventSubType = singleEventArray[ContactsEvents.Position_eventSubType];
-            int roundingFactor;
-            if (eventSubType.equals(Constants.EventType_Calendar) || eventSubType.equals(Constants.EventType_File)) {
-                roundingFactor = 1;
-            } else {
-                roundingFactor = preferences_list_photostyle;
-            }
-
-            TextView customTitle = new TextView(activity);
-            customTitle.setText(StringUtils.getFullName(singleEventArray, preferences_name_format));
-            customTitle.setTextIsSelectable(true);
-            customTitle.setSingleLine(false);
-            customTitle.setEllipsize(null);
-            customTitle.setMaxLines(2);
-
-            TypedValue tv = new TypedValue();
-            activity.getTheme().resolveAttribute(android.R.attr.textAppearanceLarge, tv, true);
-            TextViewCompat.setTextAppearance(customTitle, tv.resourceId);
-
-            int iconSizePx = (int) (48 * getResources().getDisplayMetrics().density);
-            Drawable icon = new BitmapDrawable(resources, ContactsEvents.getInstance().getEventPhoto(eventAsString, true, false, false, roundingFactor));
-            icon.setBounds(0, 0, iconSizePx, iconSizePx);
-            customTitle.setCompoundDrawablesRelative(icon, null, null, null);
-            customTitle.setCompoundDrawablePadding((int) (16 * getResources().getDisplayMetrics().density));
-
-            int paddingPx = (int) (24 * getResources().getDisplayMetrics().density);
-            customTitle.setPadding(paddingPx, paddingPx, paddingPx, 0);
-
-            AlertDialog.Builder builder = new AlertDialog.Builder(activity)
-                    .setCustomTitle(customTitle)
-                    .setMessage(eventInfo)
-                    .setPositiveButton(R.string.button_ok, (dialog, which) -> dialog.dismiss());
-            AlertDialog alertToShow = builder.create();
-            int buttonColor = ta.getColor(R.styleable.Theme_dialogTextColor, 0);
-
-            //Этот блок для того, чтобы границы выделения текста были с прозрачным фоном
-            Window window = alertToShow.getWindow();
-            Context themeContext = new ContextThemeWrapper(activity, ContactsEvents.getInstance().preferences_theme.themeDialog);
-            int textColor = ImageUtils.resolveThemeColor(themeContext, android.R.attr.textColor);
-            if (window != null) {
-                int dialogBgColor = ImageUtils.resolveThemeColor(themeContext, android.R.attr.background);
-                if (dialogBgColor != 0) {
-                    window.setBackgroundDrawable(new ColorDrawable(dialogBgColor));
-                }
-            }
-
-            alertToShow.setOnShowListener(arg0 -> {
-                customTitle.setTextColor(textColor);
-                TextView messageView = alertToShow.findViewById(android.R.id.message);
-                if (messageView != null) {
-                    messageView.setTextColor(textColor);
-                    messageView.setTextIsSelectable(true);
-                }
-                alertToShow.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(buttonColor);
-            });
-            alertToShow.requestWindowFeature(Window.FEATURE_NO_TITLE);
-            alertToShow.show();
-
-        } catch (Exception e) {
-            Log.e(TAG, e.getMessage(), e);
-            ToastExpander.showDebugMsg(activity, StringUtils.getMethodName(3) + ": " + e);
-        }
     }
 
     /**

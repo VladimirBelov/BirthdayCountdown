@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 10.12.2026, 22:51
+ *  * Created by Vladimir Belov on 17.12.2026, 18:19
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 10.12.2026, 21:57
+ *  * Last modified 17.12.2026, 14:13
  *
  */
 
@@ -1640,7 +1640,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity implements Sha
 
             } else if (getString(R.string.pref_CustomEvents_Anniversary_List_key).equals(key)) { //Список всех годовщин свадеб
 
-                eventsData.showAnniversaryList(this, null);
+                UiTools.showAnniversaryList(this, null, eventsData.preferences_theme.themeDialog);
                 return true;
 
             } else if (getString(R.string.pref_CustomEvents_Birthday_Calendars_key).equals(key)) { //Календари (Дни рождения)
@@ -3598,7 +3598,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity implements Sha
                         String[] fileDetails = filesFullData.get(position).split(Constants.REGEX_BAR);
                         Uri uri = Uri.parse(fileDetails[1]);
                         if (uri != null) {
-                            eventsData.launchIntentOnFile(uri);
+                            DeviceTools.launchIntentOnFile(this, uri);
                         }
                         return true;
                     });

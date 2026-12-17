@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 08.12.2026, 02:14
+ *  * Created by Vladimir Belov on 17.12.2026, 18:19
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 08.12.2026, 00:38
+ *  * Last modified 17.12.2026, 17:58
  *
  */
 package org.vovka.birthdaycountdown;
@@ -18,6 +18,7 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -48,6 +49,7 @@ import androidx.core.text.HtmlCompat;
 import org.vovka.birthdaycountdown.utils.DeviceTools;
 import org.vovka.birthdaycountdown.utils.ImageUtils;
 import org.vovka.birthdaycountdown.utils.StringUtils;
+import org.vovka.birthdaycountdown.utils.UiTools;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -102,8 +104,19 @@ public class WidgetMenuActivity extends Activity {
 
             this.setTheme(eventsData.preferences_theme.themeMain);
             ta = this.getTheme().obtainStyledAttributes(R.styleable.Theme);
-            this.setTheme(eventsData.preferences_theme.themeDialog);
-            setContentView(R.layout.widget_menu);
+            // Возвращаем поведение плавающего окна без глобального android:background
+            this.getTheme().applyStyle(R.style.FloatingActivity, true);
+            requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+            Context dialogThemeContext = new ContextThemeWrapper(this, eventsData.preferences_theme.themeDialog);
+            ViewGroup root = findViewById(android.R.id.content);
+            View menuView = LayoutInflater.from(dialogThemeContext).inflate(R.layout.widget_menu, root, false);
+            setContentView(menuView);
+
+            int dialogBg = ImageUtils.resolveThemeColor(dialogThemeContext, android.R.attr.background);
+            if (dialogBg != 0) {
+                getWindow().setBackgroundDrawable(new ColorDrawable(dialogBg));
+            }
 
             WindowManager.LayoutParams layoutParams = getWindow().getAttributes();
             DisplayMetrics displayMetrics = new DisplayMetrics();
@@ -295,7 +308,7 @@ public class WidgetMenuActivity extends Activity {
                 menuActions.add(Constants.ContextMenu_NextFact);
             }
 
-            adapter = new IconArrayAdapter(this, menuItems, menuIcons);
+            adapter = new IconArrayAdapter(dialogThemeContext, menuItems, menuIcons);
             ListView menuListView = findViewById(R.id.menuListView);
             menuListView.setAdapter(adapter);
             menuListView.setOnItemClickListener((parent, view, position, id) -> onMenuItemClick(position, appWidgetId));
@@ -402,7 +415,7 @@ public class WidgetMenuActivity extends Activity {
                 case Constants.ContextMenu_HideEvent:
                     if (eventKey == null && eventKeyWithRawId == null) break;
 
-                    AlertDialog.Builder builder = new AlertDialog.Builder(new ContextThemeWrapper(this, ContactsEvents.getInstance().preferences_theme.themeDialog));
+                    AlertDialog.Builder builder = new AlertDialog.Builder(new ContextThemeWrapper(this, eventsData.preferences_theme.getThemeDialog()));
                     builder.setTitle(getString(R.string.msg_title_confirmation));
                     builder.setIcon(android.R.drawable.ic_menu_help);
                     builder.setMessage(getString(R.string.msg_event_hide_confirmation));
@@ -505,7 +518,7 @@ public class WidgetMenuActivity extends Activity {
                     return;
 
                 case Constants.ContextMenu_EventInfo:
-                    eventsData.showEventDetails(singleEventArray, this);
+                    UiTools.showEventDetails(eventsData, singleEventArray, this);
                     return;
             }
 

@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 16.11.2026, 08:50
+ *  * Created by Vladimir Belov on 17.12.2026, 18:19
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 15.11.2026, 23:23
+ *  * Last modified 17.12.2026, 13:59
  *
  */
 
@@ -11,6 +11,7 @@ package org.vovka.birthdaycountdown.utils;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.AlarmManager;
+import android.content.ActivityNotFoundException;
 import android.content.ContentResolver;
 import android.content.ContentUris;
 import android.content.Context;
@@ -38,11 +39,14 @@ import android.util.Log;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.content.ContextCompat;
 
 import org.vovka.birthdaycountdown.Constants;
+import org.vovka.birthdaycountdown.R;
+import org.vovka.birthdaycountdown.ToastExpander;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -320,6 +324,94 @@ public class DeviceTools {
             return mode == 0 || mode == 1;
         }
         return true; // До Android 10 жестовой навигации в системном понимании не было
+    }
+
+    /**
+     * Открывает файл по переданному {@link Uri} в подходящем внешнем приложении:
+     * сначала пытается запустить редактирование ({@link Intent#ACTION_EDIT}) с выдачей прав
+     * на чтение и запись, затем просмотр ({@link Intent#ACTION_VIEW}), а при отсутствии приложений
+     * выводит информационное сообщение.
+     *
+     * @param context Контекст
+     * @param uri     URI открываемого файла
+     */
+    public static void launchIntentOnFile(Context context, @NonNull Uri uri) {
+        try {
+            String mime = context.getContentResolver().getType(uri);
+
+            Intent intentEdit = new Intent();
+            intentEdit.setAction(Intent.ACTION_EDIT);
+            intentEdit.setDataAndType(uri, mime);
+
+            Intent intentView = new Intent();
+            intentView.setAction(Intent.ACTION_VIEW);
+            intentView.setDataAndType(uri, mime);
+
+            PackageManager packageManager = context.getPackageManager();
+            List<ResolveInfo> appToEdit = packageManager.queryIntentActivities(intentEdit, PackageManager.MATCH_DEFAULT_ONLY);
+            List<ResolveInfo> appsToView = packageManager.queryIntentActivities(intentView, PackageManager.MATCH_DEFAULT_ONLY);
+
+            if (!appToEdit.isEmpty()) {
+                //https://stackoverflow.com/questions/24604346/issue-opening-document-using-flag-grant-write-uri-permission-intent-android
+                final int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION;
+                intentEdit.addFlags(flags);
+                intentEdit.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    for (ResolveInfo resolveInfo : context.getPackageManager().queryIntentActivities(intentEdit, PackageManager.MATCH_ALL)) {
+                        String packageName = resolveInfo.activityInfo.packageName;
+                        context.grantUriPermission(packageName, uri, flags);
+                    }
+                }
+
+                try {
+                    context.startActivity(intentEdit);
+                } catch (ActivityNotFoundException e) { /**/ }
+            } else if (!appsToView.isEmpty()) {
+                try {
+                    final int flags = Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION;
+                    intentView.addFlags(flags);
+                    intentEdit.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    context.startActivity(intentView);
+                } catch (ActivityNotFoundException e) { /**/ }
+            } else {
+                //https://www.codeproject.com/Tips/1097808/Custom-App-Chooser-in-Android
+                ToastExpander.showInfoMsg(context, context.getText(R.string.msg_file_no_app_for_file).toString());
+            }
+
+        } catch (SecurityException se) {
+            ToastExpander.showInfoMsg(context, context.getText(R.string.msg_file_access_write_error).toString());
+        } catch (Exception e) {
+            Log.e(TAG, e.getMessage(), e);
+            ToastExpander.showDebugMsg(context, StringUtils.getMethodName(3) + ": " + e);
+        }
+    }
+
+    /**
+     * Возвращает название магазина или приложения, из которого был установлен пакет,
+     * при необходимости форматируя его по строковому ресурсу {@code decorString}.
+     *
+     * @param context Контекст
+     * @param decorString идентификатор строкового ресурса с подстановкой имени установщика
+     *                    или {@code 0} для возврата имени без форматирования
+     * @return отформатированное название установщика или пустая строка, если источник не определён
+     */
+    @NonNull
+    public static String getInstallerInfo(Context context, @StringRes int decorString) {
+
+        //https://stackoverflow.com/questions/5841161/get-application-name-from-package-name
+        final PackageManager packageManager = context.getPackageManager();
+        String installer = null;
+        try {
+            installer = packageManager.getInstallerPackageName(context.getPackageName());
+        } catch (IllegalArgumentException ignored) { /**/ }
+        if (installer == null) return "";
+        try {
+            installer = (String) packageManager.getApplicationLabel(packageManager.getApplicationInfo(installer, PackageManager.GET_META_DATA));
+        } catch (PackageManager.NameNotFoundException ignored) { /**/ }
+
+        return decorString != 0 ? context.getString(decorString, installer) : installer;
+
     }
 
     public enum MIUIAutoStartState {

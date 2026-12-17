@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 16.12.2026, 14:51
+ *  * Created by Vladimir Belov on 17.12.2026, 18:19
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 16.12.2026, 13:32
+ *  * Last modified 17.12.2026, 13:59
  *
  */
 
@@ -210,7 +210,7 @@ public class AboutActivity extends AppCompatActivity {
                     BuildConfig.VERSION_NAME,
                     Integer.toString(BuildConfig.VERSION_CODE),
                     buildDateStr
-                    ).concat(eventsData.getInstallerInfo(R.string.changelog_installer)), HtmlCompat.FROM_HTML_MODE_LEGACY)); //
+                    ).concat(DeviceTools.getInstallerInfo(this, R.string.changelog_installer)), HtmlCompat.FROM_HTML_MODE_LEGACY)); //
             txtInfo.setMovementMethod(LinkMovementMethod.getInstance());
             txtInfo.setOnClickListener(v -> setDebug());
 
@@ -433,7 +433,7 @@ public class AboutActivity extends AppCompatActivity {
             String contentDescription = "";
             Drawable storeDrawable = null;
             String storeLink = "";
-            String installerInfo = eventsData.getInstallerInfo(0);
+            String installerInfo = DeviceTools.getInstallerInfo(this, 0);
             switch (installerInfo) {
                 case Constants.STORE_NAME_HUAWEI:
                     contentDescription = getString(R.string.hint_Rate_OtherAppStore, installerInfo);

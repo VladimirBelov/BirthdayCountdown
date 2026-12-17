@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 01.12.2026, 16:17
+ *  * Created by Vladimir Belov on 17.12.2026, 18:19
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 30.11.2026, 23:53
+ *  * Last modified 17.12.2026, 13:35
  *
  */
 
@@ -683,5 +683,31 @@ public class ImageUtils {
                     : tv.data;
         }
         return 0;
+    }
+
+    /**
+     * Декодирование файла-иконки с уменьшением (чтобы не грузить 4K-картинку в иконку 48dp)
+     */
+    @Nullable
+    public static Bitmap decodeSampledIconFile(@NonNull String path, int targetSizePx) {
+        try {
+            // 1. Читаем только размеры
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, opts);
+            if (opts.outWidth <= 0 || opts.outHeight <= 0) return null;
+            // 2. Вычисляем inSampleSize
+            opts.inSampleSize = calculateInSampleSize(opts.outWidth, opts.outHeight, targetSizePx, targetSizePx);
+            opts.inJustDecodeBounds = false;
+            // 3. Явно указываем конфигурацию с поддержкой прозрачности
+            opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            // 4. Сохраняем premultiplied alpha (стандартное поведение для корректного смешивания)
+            opts.inPremultiplied = true;
+
+            return BitmapFactory.decodeFile(path, opts);
+        } catch (Exception e) {
+            Log.e(TAG, "decodeSampledIconFile: " + path, e);
+            return null;
+        }
     }
 }
