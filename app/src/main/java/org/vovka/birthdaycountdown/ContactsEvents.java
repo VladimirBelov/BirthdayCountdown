@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 16.12.2026, 14:51
+ *  * Created by Vladimir Belov on 17.12.2026, 13:21
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 16.12.2026, 13:08
+ *  * Last modified 17.12.2026, 13:18
  *
  */
 
@@ -1314,7 +1314,10 @@ public class ContactsEvents {
         }
 
         /**
-         * Инициализирует данные начала годов в китайском календаре
+         * Заполняет карту {@link #chineseZodiacNewYearsDates} датами начала года
+         * по китайскому календарю из строкового ресурса {@code R.string.chinese_years_info}.
+         *
+         * @param resources локализованные ресурсы приложения
          */
         private static void initChineseZodiacNewYears(@NonNull Resources resources) {
             try {
@@ -1438,6 +1441,14 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Заполняет переданные списки отображаемыми названиями типов событий (с эмодзи),
+     * их основными идентификаторами и идентификаторами подтипов, включая пользовательские типы 1–5 [0.1.2].
+     *
+     * @param eventTypesValues список отображаемых названий типов событий с эмодзи [0.1.2]
+     * @param eventTypesIds    список основных идентификаторов типов событий [0.1.2]
+     * @param eventSubTypesIds список идентификаторов подтипов событий [0.1.2]
+     */
     void initEventTypes(@NonNull List<String> eventTypesValues, @NonNull List<Integer> eventTypesIds, @NonNull List<Integer> eventSubTypesIds) {
         eventTypesValues.add(getEventEmojiForType(Constants.EventType_BirthDay) + " " + getResources().getString(R.string.event_type_birthday));
         eventTypesIds.add(Constants.Type_BirthDay);
@@ -1552,6 +1563,11 @@ public class ContactsEvents {
         currentLocale = targetLang;
     }
 
+    /**
+     * Инициализирует зависящие от языка массивы и карты строк (сокращённые дни недели,
+     * знаки зодиака, годы китайского календаря) и пересоздаёт форматтеры дат
+     * под {@link #currentLocale} [0.1.2].
+     */
     private void initLocaleStrings() {
 
         weekDaysShort = resources.getStringArray(R.array.weekDaysShort);
@@ -2254,6 +2270,14 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Определяет глубину поиска событий из настроек с учётом миграции
+     * со старого ключа {@code pref_List_SearchDepth_pre186_key} [0.1.2].
+     *
+     * @param preferences экземпляр {@link SharedPreferences} [0.1.2]
+     * @return {@link SearchDepth#AllEvents}, если выбран поиск по всем событиям,
+     *         иначе {@link SearchDepth#ListEvents} [0.1.2]
+     */
     @NonNull
     private SearchDepth getSearchDepthFromPrefs(@NonNull SharedPreferences preferences) {
         SearchDepth result = SearchDepth.ListEvents;
@@ -2661,6 +2685,12 @@ public class ContactsEvents {
 
     private final AtomicBoolean pendingRefresh = new AtomicBoolean(false);
 
+    /**
+     * Асинхронно загружает все события в однопоточном пуле {@link #eventsExecutor},
+     * пропуская повторный запрос, если обновление уже стоит в очереди [0.1.2].
+     *
+     * @param callback необязательный коллбэк, вызываемый на главном потоке после завершения загрузки [0.1.2]
+     */
     public void getEventsAsync(@Nullable EventsLoadCallback callback) {
         if (pendingRefresh.getAndSet(true)) {
             // уже стоит в очереди — просто добавим колбэк в список, если нужно
@@ -2729,6 +2759,12 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Считывает события контактов из адресной книги, группируя повторяющиеся даты
+     * через {@link #getContactEventFromCursor}, и добавляет их в {@link #eventListUpdated}.
+     *
+     * @return количество ошибок чтения отдельных записей курсора
+     */
     private int getContactsEvents() {
         int countErrors = 0;
         TreeMap<Integer, String> eventData = new TreeMap<>();
@@ -2801,6 +2837,10 @@ public class ContactsEvents {
         return countErrors;
     }
 
+    /**
+     * Загружает имена, альтернативные имена (ФИО), идентификаторы контактов и привязки
+     * {@code RAW_CONTACT_ID} к аккаунтам из {@link ContactsContract.RawContacts#CONTENT_URI}.
+     */
     private void getContactsNames() {
         try (ColumnIndexCache cache = new ColumnIndexCache()) {
             final String[] projectionAllContacts = {
@@ -2895,6 +2935,9 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Загружает заметки контактов в {@link #map_notes}, заменяя переносы строк пробелами.
+     */
     private void getContactsNotes() {
         //https://stackoverflow.com/a/6301244/4928833
         try (ColumnIndexCache cache = new ColumnIndexCache()) {
@@ -2925,6 +2968,10 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Загружает веб-ссылки контактов в {@link #map_events_weblinks}, объединяя несколько ссылок
+     * одного контакта через {@link Constants#STRING_2TILDA}.
+     */
     private void getContactsWeblinks() {
         try (ColumnIndexCache cache = new ColumnIndexCache()) {
             final String[] projectionURL = {ContactsContract.Data.CONTACT_ID, ContactsContract.CommonDataKinds.Website.URL};
@@ -2962,6 +3009,9 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Загружает псевдонимы (ники) контактов в {@link #map_contacts_aliases}.
+     */
     private void getContactsNicknames() {
         try (ColumnIndexCache cache = new ColumnIndexCache()) {
             final String[] projectionNick = {Constants.ColumnNames_CONTACT_ID, ContactsContract.CommonDataKinds.Nickname.NAME};
@@ -2995,6 +3045,10 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Загружает названия организаций и должности контактов в {@link #map_organizations}
+     * и {@link #map_contacts_titles}.
+     */
     private void getContactsOrganizations() {
         try (ColumnIndexCache cache = new ColumnIndexCache()) {
             final String[] projectionOrgTitle = {
@@ -3035,6 +3089,15 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Подсчитывает количество событий контактов в адресной книге с необязательной фильтрацией
+     * по типу и имени аккаунта.
+     *
+     * @param accountType тип аккаунта (строка {@code "null"} для проверки {@code IS NULL},
+     *                    либо {@code null} — без фильтра)
+     * @param accountName имя аккаунта ({@code null} — без фильтра)
+     * @return количество найденных записей событий
+     */
     int getContactsEventsCount(String accountType, String accountName) {
 
         int count = 0;
@@ -3075,6 +3138,13 @@ public class ContactsEvents {
         return count;
     }
 
+    /**
+     * Подсчитывает количество экземпляров событий в указанном календаре на ближайший год
+     * от начала текущих суток.
+     *
+     * @param calID идентификатор календаря
+     * @return количество найденных событий
+     */
     int getCalendarEventsCount(String calID) {
 
         int count = 0;
@@ -3118,6 +3188,15 @@ public class ContactsEvents {
         return count;
     }
 
+    /**
+     * Подсчитывает количество событий указанного типа в файле (поддерживаются форматы
+     * iCal, vCard, Birthdays Plus и построчный формат BirthdayPro / DarkBirthday).
+     *
+     * @param file           путь или URI файла
+     * @param eventType      тип событий (включая {@link Constants#Type_MultiEvent} и {@link Constants#EventType_Fact})
+     * @param needEventLabel нужно ли распознавать тип события по метке для однотипных источников
+     * @return количество распознанных событий
+     */
     int getFileEventsCount(String file, @NonNull String eventType, boolean needEventLabel) {
 
         int count = 0;
@@ -3322,6 +3401,18 @@ public class ContactsEvents {
         return count;
     }
 
+    /**
+     * Обрабатывает текущую запись курсора событий контакта: определяет тип события,
+     * накапливает даты в {@code eventData} и при переходе к новому ключу сохраняет
+     * готовое событие в {@code dataList}.
+     *
+     * @param cursor   курсор выборки событий контактов
+     * @param eventData буфер полей текущего накапливаемого события
+     * @param dataList список сформированных строк событий
+     * @param cache    кэш индексов колонок курсора
+     * @param eventKey ключ предыдущего обработанного события
+     * @return актуальный ключ события для следующей итерации
+     */
     @NonNull
     private String getContactEventFromCursor(
             @NonNull Cursor cursor,
@@ -4328,6 +4419,12 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Загружает локальное событие по его идентификатору из {@link Constants#LocalEventsFilename}.
+     *
+     * @param eventId идентификатор локального события
+     * @return карта полей события или {@code null}, если запись не найдена или повреждена
+     */
     @Nullable
     TreeMap<Integer, String> getLocalEvent(String eventId) {
         try {
@@ -4452,11 +4549,23 @@ public class ContactsEvents {
         EVENT_SUBTYPE
     }
 
+    /**
+     * Возвращает общее количество сохранённых локальных событий.
+     *
+     * @return число записей в хранилище локальных событий
+     */
     int getLocalEventsCount() {
         SharedPreferences preferences = context.getSharedPreferences(Constants.LocalEventsFilename, Context.MODE_PRIVATE);
         return preferences.getAll().size();
     }
 
+    /**
+     * Сериализует карту полей события в единую строку, объединяя значения
+     * разделителем {@link Constants#STRING_EOT}.
+     *
+     * @param eventData карта полей события (индекс атрибута — значение)
+     * @return сериализованная строка события
+     */
     @NonNull
     String getEventData(@NonNull TreeMap<Integer, String> eventData) {
         StringBuilder dataRow = new StringBuilder();
@@ -4476,6 +4585,13 @@ public class ContactsEvents {
         return dataRow.toString();
     }
 
+    /**
+     * Разбирает сериализованную строку события по разделителю {@link Constants#STRING_EOT}
+     * в карту полей по их числовым индексам.
+     *
+     * @param eventString сериализованная строка события
+     * @return карта полей события
+     */
     @NonNull
     TreeMap<Integer, String> getEventData(String eventString) {
         TreeMap<Integer, String> eventData = new TreeMap<>();
@@ -4494,6 +4610,12 @@ public class ContactsEvents {
         return eventData;
     }
 
+    /**
+     * Инициализирует подсистему уведомлений и фоновых обновлений: при наличии разрешения
+     * {@link Manifest.permission#POST_NOTIFICATIONS} настраивает каналы уведомлений (Android 8+),
+     * удаляет устаревшие каналы, включает {@link DeviceBootReceiver} и планирует расписание
+     * для обеих очередей, а также обновляет расписание виджетов.
+     */
     void initNotifications() {
         //https://stackoverflow.com/questions/51343550/how-to-give-notifications-on-android-on-specific-time-in-android-oreo/51645875#51645875
 
@@ -4522,6 +4644,12 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Возвращает время последней отправки уведомлений для указанной очереди.
+     *
+     * @param i номер очереди уведомлений ({@code 1} или {@code 2})
+     * @return метка времени в миллисекундах или {@code 0}, если значение отсутствует или номер неверен
+     */
     public long getLastNotifyForQueue(int i) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         try {
@@ -4537,6 +4665,12 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Сохраняет время последней отправки уведомлений для указанной очереди.
+     *
+     * @param i              номер очереди уведомлений ({@code 1} или {@code 2})
+     * @param lastNotifyDate метка времени в миллисекундах
+     */
     public void setLastNotifyForQueue(int i, long lastNotifyDate) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         SharedPreferences.Editor editor = preferences.edit();
@@ -4550,6 +4684,14 @@ public class ContactsEvents {
         editor.apply();
     }
 
+    /**
+     * Открывает файл по переданному {@link Uri} в подходящем внешнем приложении:
+     * сначала пытается запустить редактирование ({@link Intent#ACTION_EDIT}) с выдачей прав
+     * на чтение и запись, затем просмотр ({@link Intent#ACTION_VIEW}), а при отсутствии приложений
+     * выводит информационное сообщение.
+     *
+     * @param uri URI открываемого файла
+     */
     void launchIntentOnFile(@NonNull Uri uri) {
         try {
             String mime = context.getContentResolver().getType(uri);
@@ -6429,6 +6571,16 @@ public class ContactsEvents {
         return new BitmapLoadResult(bm, bm != null ? PhotoType.SILHUETE : null, addMourningTape);
     }
 
+    /**
+     * Возвращает карту запрошенных полей контакта по его идентификатору, сначала проверяя
+     * внутренний кэш {@link #map_contacts_data} и дозапрашивая недостающие колонки
+     * из {@link ContactsContract.Contacts.Data#CONTENT_DIRECTORY}.
+     *
+     * @param contactId   идентификатор контакта
+     * @param columnNames массив имён запрашиваемых колонок
+     * @return карта соответствия «имя колонки — значение»
+     * @throws SecurityException при отсутствии разрешения на чтение контактов
+     */
     @NonNull
     HashMap<String, String> getContactDataMulti(@NonNull Long contactId, @NonNull String[] columnNames) throws SecurityException {
 
@@ -6491,6 +6643,12 @@ public class ContactsEvents {
         return resultMap;
     }
 
+    /**
+     * Возвращает первый найденный номер телефона контакта из адресной книги.
+     *
+     * @param contactId идентификатор контакта
+     * @return строка с номером телефона или пустая строка, если номер не найден
+     */
     @NonNull
     String getContactPhone(@NonNull Long contactId) {
 
@@ -6528,6 +6686,11 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Пересчитывает даты, расстояния в днях, возраст и ключи сортировки для всех событий
+     * в рабочей копии списка, добавляет производные события ({@code 5K+} и счётчики дней),
+     * сортирует результат и атомарно обновляет ссылку {@link #eventList}.
+     */
     synchronized void computeDates() {
         long statCurrentModuleStart = System.currentTimeMillis();
         try {
@@ -7172,6 +7335,11 @@ public class ContactsEvents {
         return agePrefix;
     }
 
+    /**
+     * Увеличивает счётчик статистики событий по типу источника в {@link #statEventSources}.
+     *
+     * @param sourceType префикс или тип источника события
+     */
     private void increaseStatForEventSources(@NonNull String sourceType) {
         synchronized (statEventSources) {
             if (!statEventSources.containsKey(sourceType)) {
@@ -7183,6 +7351,12 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Увеличивает счётчик статистики событий по хэшу конкретного источника
+     * в {@link #statEventSourcesIds}.
+     *
+     * @param sourceId хэш-идентификатор источника события
+     */
     private void increaseStatForEventSourcesIds(@NonNull String sourceId) {
         synchronized (statEventSourcesIds) {
             if (!statEventSourcesIds.containsKey(sourceId)) {
@@ -7194,6 +7368,11 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Увеличивает счётчик статистики событий по типу события в {@link #statEventTypes}.
+     *
+     * @param eventType идентификатор типа события
+     */
     private void increaseStatForEventTypes(@NonNull String eventType) {
         if (!statEventTypes.containsKey(eventType)) {
             statEventTypes.put(eventType, 1);
@@ -7265,6 +7444,14 @@ public class ContactsEvents {
         return eventDistance.toString();
     }
 
+    /**
+     * Отбирает недавно прошедшие события (ежегодные из конца основного списка и дополнительные
+     * из {@link #eventListPrev}) согласно настройке {@link #preferences_list_prev_events},
+     * фильтрует их по видимости и источникам, корректирует возраст и подписи расстояний.
+     *
+     * @param dataList отсортированный список текущих событий
+     * @return список прошедших событий, готовых к отображению
+     */
     List<String> getPreviousEvents(@NonNull List<String> dataList) {
 
         List<String> result = new ArrayList<>();
@@ -7463,6 +7650,14 @@ public class ContactsEvents {
         return result;
     }
 
+    /**
+     * Проверяет, должно ли событие отображаться в основном списке с учётом выбранных типов
+     * событий ({@link #preferences_list_event_types}) и режима фильтрации
+     * ({@link #preferences_list_events_scope}).
+     *
+     * @param singleEventArray массив полей события
+     * @return {@code true}, если событие проходит текущие фильтры списка
+     */
     private boolean isEventVisibleInList(@NonNull String[] singleEventArray) {
         boolean result = false;
         try {
@@ -7498,6 +7693,13 @@ public class ContactsEvents {
         return result;
     }
 
+    /**
+     * Ставит в очередь {@link #widgetUpdateExecutor} отложенное обновление указанного виджета
+     * или всех активных виджетов приложения, отменяя предыдущую незавершённую задачу.
+     *
+     * @param widgetID идентификатор конкретного виджета или {@code 0} для обновления всех виджетов
+     * @param log      необязательный буфер отладочного журнала
+     */
     void updateWidgets(int widgetID, StringBuilder log) {
 
         final int seq = updateSeq.incrementAndGet();
@@ -7596,6 +7798,15 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Создаёт, обновляет (при смене мелодии) или удаляет канал уведомлений на Android 8.0+
+     * для указанной очереди и сохраняет новый идентификатор канала в настройках.
+     *
+     * @param log          буфер отладочного журнала
+     * @param queueNumber  номер очереди уведомлений ({@code 1} или {@code 2})
+     * @param prefDays     набор дней оповещения для этой очереди
+     * @param prefRingtone URI мелодии уведомления или пустая строка для беззвучного канала
+     */
     void initNotificationChannel(@NonNull StringBuilder log, int queueNumber, @NonNull Set<String> prefDays, @NonNull String prefRingtone) {
         try {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
@@ -7743,6 +7954,12 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Включает или отключает {@link DeviceBootReceiver} в зависимости от того,
+     * настроены ли дни уведомлений и разрешены ли уведомления в системе.
+     *
+     * @param log буфер отладочного журнала
+     */
     void initBootReceiver(@NonNull StringBuilder log) {
 
         try {
@@ -7794,6 +8011,12 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Настраивает периодическое и полуночное обновление виджетов через {@link AlarmManager}
+     * при {@link #preferences_widgets_update_period}{@code > 0}, либо отменяет оба будильника.
+     *
+     * @param log буфер отладочного журнала
+     */
     void initWidgetUpdate(@NonNull StringBuilder log) {
 
         try {
@@ -7850,6 +8073,17 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Планирует ежедневный запуск {@link AlarmReceiver} для указанной очереди уведомлений
+     * в заданное время (перенося срабатывание на следующий день, если время сегодня уже прошло)
+     * либо отменяет будильник, если уведомления не требуются.
+     *
+     * @param log             буфер отладочного журнала
+     * @param queueNumber     номер очереди уведомлений ({@code 1} или {@code 2})
+     * @param prefDays        набор дней оповещения для очереди
+     * @param prefAlarmHour   час срабатывания уведомления (0–23)
+     * @param prefAlarmMinute минута срабатывания уведомления (0–59)
+     */
     void initNotificationSchedule(@NonNull StringBuilder log, int queueNumber, @NonNull Set<String> prefDays, int prefAlarmHour, int prefAlarmMinute) {
 
         try {
@@ -7924,6 +8158,14 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Запускает формирование и показ уведомлений через {@link #showNotificationsForParams}
+     * с набором настроек указанной очереди.
+     *
+     * @param queueNumber          номер очереди уведомлений ({@code 1} или {@code 2})
+     * @param forceNoEventsMessage показывать ли сообщение об отсутствии событий, если список пуст
+     * @param channelId            идентификатор канала уведомлений
+     */
     void showNotifications(int queueNumber, boolean forceNoEventsMessage, String channelId) {
 
         if (queueNumber == 1) {
@@ -7962,11 +8204,56 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Формирует и отображает уведомления о предстоящих событиях и случайных фактах
+     * по заданным параметрам фильтрации и оформления [0.1.2].
+     * <p>
+     * Отбирает события не дальше чем на 14 дней вперёд (не более 50 записей),
+     * исключая скрытые и беззвучные [0.1.2]. В зависимости от {@code prefType} формирует
+     * одно сводное уведомление с {@link NotificationCompat.BigTextStyle} и/или
+     * отдельные уведомления по каждому событию (с фото и кнопками действий) [0.1.2].
+     * На Android ниже 8.0 звук задаётся напрямую на билдере; на Android 8.0+
+     * устанавливается таймаут автоскрытия (23 ч 50 мин) [0.1.2].
+     *
+     * @param forceNoEventsMessage показывать ли уведомление об отсутствии ближайших событий,
+     *                             если списки событий и фактов пусты [0.1.2]
+     * @param channelId            идентификатор канала уведомлений [0.1.2]
+     * @param prefDays             набор значений (в виде строк), задающих, за сколько дней
+     *                             до события нужно отправлять уведомление [0.1.2]
+     * @param prefEventSources     фильтр по источникам событий; если пуст, учитываются все источники [0.1.2]
+     * @param prefEventTypes       набор отображаемых типов событий [0.1.2]
+     * @param prefType             режим группировки уведомлений:
+     *                             <ul>
+     *                                 <li>{@code 0} — одно общее уведомление;</li>
+     *                                 <li>{@code 1} — каждое событие в отдельном уведомлении;</li>
+     *                                 <li>{@code 2} — отдельные, если событий {@code < 3}, иначе одно общее;</li>
+     *                                 <li>{@code 3} — отдельные, если событий {@code < 4}, иначе одно общее;</li>
+     *                                 <li>{@code 4} — за сегодня отдельные, остальные в одном общем.</li>
+     *                             </ul> [0.1.2]
+     * @param prefPriority         приоритет уведомления: при {@code > 1} закрепляет сводное уведомление
+     *                             ({@code ongoing = true}, {@link NotificationCompat#PRIORITY_MAX}),
+     *                             при {@code > 2} — также закрепляет отдельные уведомления;
+     *                             при {@code <= 2} в отдельных уведомлениях доступна кнопка закрепления [0.1.2]
+     * @param prefRingtone         URI мелодии уведомления (используется на Android ниже 8.0) [0.1.2]
+     * @param prefOnClickAction    действие при нажатии на отдельное уведомление:
+     *                             {@code 1..4} — открыть контакт/календарь/ссылку через {@link #getViewActionIntent},
+     *                             {@code 6} — пустой {@link Intent} (закрытие),
+     *                             {@code 7} — запуск основного экрана приложения [0.1.2]
+     * @param prefQuickActions     набор быстрых действий (звонок, без звука, скрыть, напомнить,
+     *                             поделиться, закрепить, закрыть) [0.1.2]
+     * @param prefEventDetails     набор идентификаторов полей, включаемых в описание события [0.1.2]
+     * @param prefSmallIconStyle   стиль малой иконки и её цвета:
+     *                             {@code 1} — {@code ic_icon_notify} тёмно-зелёного цвета,
+     *                             {@code 2} — {@code ic_icon_notify} цвета темы,
+     *                             иначе — иконка типа события (для сводного — самая частая) цвета темы [0.1.2]
+     * @param randomFactsCount     количество случайных фактов для добавления ({@code 0} — не добавлять) [0.1.2]
+     *
+     * @see <a href="https://startandroid.ru/ru/uroki/vse-uroki-spiskom/511-urok-186-notifications-rasshirennye-uvedomlenija.html">StartAndroid: Урок 186. Notifications. Расширенные уведомления</a> [0.1.1]
+     */
     void showNotificationsForParams(boolean forceNoEventsMessage, String channelId, Set<String> prefDays, Set<String> prefEventSources,
                                     Set<String> prefEventTypes, int prefType, int prefPriority,
                                     String prefRingtone, int prefOnClickAction, Set<String> prefQuickActions, Set<String> prefEventDetails,
                                     int prefSmallIconStyle, int randomFactsCount) {
-        //https://startandroid.ru/ru/uroki/vse-uroki-spiskom/511-urok-186-notifications-rasshirennye-uvedomlenija.html
 
         if (DeviceTools.checkNoNotificationAccess(context)) return;
 
@@ -8405,6 +8692,14 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Выбирает случайные уникальные факты из {@link #eventListFacts} с учётом необязательного
+     * фильтра по источникам событий.
+     *
+     * @param randomFactsCount максимальное количество фактов в выборке
+     * @param eventSources     набор хэшей разрешённых источников (если пуст — используются все)
+     * @return список текстов выбранных фактов
+     */
     @NonNull
     List<String> getNextRandomFacts(int randomFactsCount, @NonNull Set<String> eventSources) {
         List<String> listSelectedFacts = new ArrayList<>();
@@ -8440,6 +8735,15 @@ public class ContactsEvents {
         return listSelectedFacts;
     }
 
+    /**
+     * Формирует строку описания события для уведомления из выбранных пользователем полей
+     * (эмодзи, иконка источника, избранное, знак зодиака, дата, имя, возраст, название свадьбы
+     * или события, должность и организация).
+     *
+     * @param event         обёртка уведомляемого события
+     * @param prefEventInfo набор идентификаторов отображаемых полей
+     * @return отформатированная строка описания события
+     */
     @NonNull
     private String composeNotifyEventDetails(NotifyEvent event, Set<String> prefEventInfo) {
 
@@ -8523,6 +8827,13 @@ public class ContactsEvents {
         return eventDetails.toString();
     }
 
+    /**
+     * Собирает строку уникальных символов-иконок источников для всех дат события
+     * (календарь, файл, локальное событие, встроенный справочник или контакт).
+     *
+     * @param singleEventArray массив полей события
+     * @return объединённая строка иконок источников
+     */
     @NonNull
     String getEventSourceIcon(String[] singleEventArray) {
 
@@ -8567,6 +8878,13 @@ public class ContactsEvents {
         return TextUtils.join("", new HashSet<>(icons));
     }
 
+    /**
+     * Строит основной ключ события вида {@code <contactID|eventID>##<eventSubType>}
+     * (приоритет отдаётся идентификатору контакта).
+     *
+     * @param singleEventArray массив полей события
+     * @return ключ события или пустая строка, если не хватает идентификатора или подтипа
+     */
     String getEventKey(@NonNull String[] singleEventArray) {
         String eventSubType = singleEventArray[Position_eventSubType];
         if (!StringUtils.hasContent(eventSubType)) {
@@ -8586,6 +8904,13 @@ public class ContactsEvents {
         return "";
     }
 
+    /**
+     * Строит дополнительный ключ события на основе {@code rawContactID}
+     * вида {@code <rawContactID>##<eventSubType>}.
+     *
+     * @param singleEventArray массив полей события
+     * @return ключ события или пустая строка, если отсутствует {@code rawContactID} или подтип
+     */
     String getEventKeyWithRawId(@NonNull String[] singleEventArray) {
         String eventSubType = singleEventArray[Position_eventSubType];
         if (!StringUtils.hasContent(eventSubType)) {
@@ -8687,6 +9012,15 @@ public class ContactsEvents {
         return getEventData(data);
     }
 
+    /**
+     * Определяет тип хранилища события по хэшу его источника с кэшированием результата
+     * в {@link #map_sourceStorage}.
+     *
+     * @param sourceHash хэш источника события
+     * @return константа типа хранилища ({@link Constants#STRING_STORAGE_CONTACTS},
+     *         {@link Constants#EVENT_PREFIX_LOCAL_EVENT}, {@link Constants#STRING_STORAGE_CALENDAR},
+     *         {@link Constants#STRING_STORAGE_FILE} или {@link Constants#STRING_STORAGE_EMBEDDED})
+     */
     @NonNull
     private String getStorageBySourceHash(@NonNull String sourceHash) {
         String cached = map_sourceStorage.get(sourceHash);
@@ -8766,6 +9100,16 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Планирует повторный показ уведомления через {@link AlarmManager} спустя заданное число часов
+     * или в указанные дату и время и выводит информационное сообщение пользователю.
+     *
+     * @param notifyData    сериализованные данные события для уведомления
+     * @param notifyDetails массив идентификаторов отображаемых полей (если {@code null} — берутся основные)
+     * @param notifyActions массив быстрых действий (если {@code null} — берутся основные)
+     * @param snoozeHours   задержка в часах (используется, если {@code > 0})
+     * @param wakeDateTime  точные дата и время повторного показа (если {@code snoozeHours <= 0})
+     */
     void snoozeNotification(@NonNull String notifyData, String[] notifyDetails, String[] notifyActions, int snoozeHours, Date wakeDateTime) {
 
         try {
@@ -8816,6 +9160,17 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Формирует и отображает одиночное уведомление по одному событию (в том числе при повторном
+     * срабатывании или закреплении) с фото, кнопками быстрых действий и настройкой звука
+     * на Android ниже 8.0.
+     *
+     * @param dataNotify сериализованная строка события
+     * @param actions    массив разрешённых быстрых действий
+     * @param details    массив идентификаторов отображаемых полей события
+     * @param channelId  идентификатор канала уведомлений
+     * @param setOnGoing {@code true}, чтобы закрепить уведомление без звука и автозакрытия
+     */
     @SuppressLint("MissingPermission")
     void showNotification(String dataNotify, String[] actions, String[] details, String channelId, boolean setOnGoing) {
 
@@ -8991,10 +9346,19 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Проверяет, пуст ли текущий загруженный список событий.
+     *
+     * @return {@code true}, если список событий не содержит записей
+     */
     boolean isEmptyEventList() {
         return getEventList().isEmpty();
     }
 
+    /**
+     * Очищает списки скрытых событий в памяти ({@link #preferences_hiddenEvents}
+     * и {@link #preferences_hiddenEventsRawIds}).
+     */
     void clearHiddenEvents() {
 
         try {
@@ -9011,10 +9375,22 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Возвращает количество скрытых событий по основным ключам в {@link #preferences_hiddenEvents}.
+     *
+     * @return число скрытых событий
+     */
     int getHiddenEventsCount() {
         return preferences_hiddenEvents.size();
     }
 
+    /**
+     * Проверяет, скрыто ли событие по основному ключу или по ключу с {@code rawContactID}.
+     *
+     * @param key          основной ключ события
+     * @param keyWithRawId дополнительный ключ события с {@code rawContactID} (может быть {@code null} или пустым)
+     * @return {@code true}, если событие находится в списке скрытых
+     */
     boolean checkIsHiddenEvent(@NonNull String key, String keyWithRawId) {
 
         try {
@@ -9029,6 +9405,13 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Добавляет событие в список скрытых и сохраняет обновлённые наборы ключей в {@link SharedPreferences}.
+     *
+     * @param key          основной ключ события
+     * @param keyWithRawId дополнительный ключ события с {@code rawContactID} (может быть {@code null} или пустым)
+     * @return {@code true}, если хотя бы один непустой ключ был передан и сохранён
+     */
     boolean setHiddenEvent(@NonNull String key, String keyWithRawId) {
 
         try {
@@ -9060,6 +9443,15 @@ public class ContactsEvents {
         return false;
     }
 
+    /**
+     * Удаляет событие из списка скрытых и сохраняет изменения в {@link SharedPreferences}.
+     * Если активен фильтр скрытых событий и список опустел, переключает режим отображения
+     * на {@link Constants#pref_Events_Scope_NotHidden}.
+     *
+     * @param key          основной ключ события
+     * @param keyWithRawId дополнительный ключ события с {@code rawContactID} (может быть {@code null} или пустым)
+     * @return {@code true}, если событие было скрыто и обработано
+     */
     boolean unsetHiddenEvent(@NonNull String key, String keyWithRawId) {
 
         try {
@@ -9097,6 +9489,10 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Очищает списки беззвучных событий в памяти ({@link #preferences_silentEvents}
+     * и {@link #preferences_silentEventsRawIds}).
+     */
     void clearSilencedEvents() {
 
         try {
@@ -9113,10 +9509,23 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Возвращает количество беззвучных событий по основным ключам в {@link #preferences_silentEvents}.
+     *
+     * @return число беззвучных событий
+     */
     int getSilencedEventsCount() {
         return preferences_silentEvents.size();
     }
 
+    /**
+     * Проверяет, отключены ли уведомления для события по основному ключу
+     * или по ключу с {@code rawContactID}.
+     *
+     * @param key          основной ключ события
+     * @param keyWithRawId дополнительный ключ события с {@code rawContactID} (может быть {@code null} или пустым)
+     * @return {@code true}, если событие находится в списке беззвучных
+     */
     boolean checkIsSilencedEvent(@NonNull String key, String keyWithRawId) {
 
         try {
@@ -9131,6 +9540,14 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Добавляет событие в список беззвучных и сохраняет обновлённые наборы ключей
+     * в {@link SharedPreferences}.
+     *
+     * @param key          основной ключ события
+     * @param keyWithRawId дополнительный ключ события с {@code rawContactID} (может быть {@code null} или пустым)
+     * @return {@code true}, если хотя бы один непустой ключ был передан и сохранён
+     */
     boolean setSilencedEvent(@NonNull String key, String keyWithRawId) {
 
         try {
@@ -9162,6 +9579,15 @@ public class ContactsEvents {
         return false;
     }
 
+    /**
+     * Удаляет событие из списка беззвучных и сохраняет изменения в {@link SharedPreferences}.
+     * Если активен фильтр беззвучных событий и список опустел, переключает режим отображения
+     * на {@link Constants#pref_Events_Scope_NotHidden}.
+     *
+     * @param key          основной ключ события
+     * @param keyWithRawId дополнительный ключ события с {@code rawContactID} (может быть {@code null} или пустым)
+     * @return {@code true}, если событие было беззвучным и обработано
+     */
     boolean unsetSilencedEvent(@NonNull String key, String keyWithRawId) {
 
         try {
@@ -9199,6 +9625,16 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Проверяет, относится ли событие к избранным по префиксу основного ключа,
+     * по префиксу ключа с {@code rawContactID} или по признаку избранного контакта.
+     * При необходимости предварительно заполняет кэш префиксов через {@link #cacheFavoriteEventsIds}.
+     *
+     * @param key                    основной ключ события
+     * @param keyWithRawId           дополнительный ключ события с {@code rawContactID}
+     * @param isFavoriteContactEvent признак избранного контакта ({@code "1"}, если избранный)
+     * @return {@code true}, если событие считается избранным
+     */
     boolean checkIsFavoriteEvent(@NonNull String key, String keyWithRawId, String isFavoriteContactEvent) {
 
         try {
@@ -9220,6 +9656,14 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Добавляет событие в список избранных, синхронно сохраняет изменения в {@link SharedPreferences},
+     * увеличивает {@link #statFavoriteEventsCount} и сбрасывает кэш префиксов избранных событий.
+     *
+     * @param key          основной ключ события
+     * @param keyWithRawId дополнительный ключ события с {@code rawContactID}
+     * @return {@code true}, если добавлен хотя бы один новый ключ и сохранение прошло успешно
+     */
     boolean setFavoriteEvent(@NonNull String key, String keyWithRawId) {
 
         try {
@@ -9258,6 +9702,16 @@ public class ContactsEvents {
         return false;
     }
 
+    /**
+     * Удаляет из списка избранных все записи с префиксом переданных ключей, сохраняет изменения
+     * в {@link SharedPreferences} и обновляет кэш префиксов. Если активен фильтр избранных событий
+     * и счётчик {@link #statFavoriteEventsCount} обнулился, переключает режим отображения
+     * на {@link Constants#pref_Events_Scope_NotHidden}.
+     *
+     * @param key          основной ключ события
+     * @param keyWithRawId дополнительный ключ события с {@code rawContactID}
+     * @return {@code true}, если была удалена хотя бы одна запись
+     */
     boolean unsetFavoriteEvent(@NonNull String key, String keyWithRawId) {
 
         try {
@@ -9325,10 +9779,18 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Возвращает количество избранных событий по основным ключам в {@link #preferences_favoriteEvents}.
+     *
+     * @return число избранных событий
+     */
     int getFavoritesEventsCount() {
         return preferences_favoriteEvents.size();
     }
 
+    /**
+     * Очищает списки избранных событий и кэш их префиксов в памяти.
+     */
     void clearFavoriteEvents() {
 
         try {
@@ -9345,20 +9807,42 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Возвращает количество событий, помеченных как события без года,
+     * в {@link #preferences_eventsWithoutYear}.
+     *
+     * @return число событий без года
+     */
     int getEventsWithoutYearCount() {
         return preferences_eventsWithoutYear.size();
     }
 
+    /**
+     * Очищает список событий без года в памяти и сохраняет пустой набор в {@link SharedPreferences}.
+     */
     void clearEventsWithoutYear() {
         preferences_eventsWithoutYear.clear();
         SharedPreferences.Editor editor = PreferenceManager.getDefaultSharedPreferences(context).edit();
         editor.putStringSet(context.getString(R.string.pref_EventsWithoutYear_key), preferences_eventsWithoutYear).apply();
     }
 
+    /**
+     * Проверяет, помечено ли событие как событие без года по его ключу.
+     *
+     * @param key ключ события
+     * @return {@code true}, если ключ непустой и присутствует в {@link #preferences_eventsWithoutYear}
+     */
     boolean checkIsEventWithoutYear(@NonNull String key) {
         return !key.isEmpty() && preferences_eventsWithoutYear.contains(key);
     }
 
+    /**
+     * Помечает событие как событие без года и сохраняет обновлённый набор ключей
+     * в {@link SharedPreferences}.
+     *
+     * @param key ключ события
+     * @return {@code true}, если ключ был успешно добавлен
+     */
     boolean setEventWithoutYear(@NonNull String key) {
 
         try {
@@ -9378,6 +9862,13 @@ public class ContactsEvents {
         return false;
     }
 
+    /**
+     * Снимает с события пометку «без года» и сохраняет обновлённый набор ключей
+     * в {@link SharedPreferences}.
+     *
+     * @param key ключ события
+     * @return {@code true}, если ключ присутствовал в списке и был удалён
+     */
     boolean unsetEventWithoutYear(@NonNull String key) {
 
         try {
@@ -9397,6 +9888,11 @@ public class ContactsEvents {
         return false;
     }
 
+    /**
+     * Заполняет кэши префиксов избранных событий ({@link #preferences_favoriteEvents_ids}
+     * и {@link #preferences_favoriteEventsRawIds_ids}) частями ключей до {@link Constants#STRING_2HASH}.
+     * При пустых списках добавляет заглушку {@code "_"}, чтобы кэш не пересобирался повторно.
+     */
     private void cacheFavoriteEventsIds() {
         try {
 
@@ -9455,6 +9951,15 @@ public class ContactsEvents {
         return null;
     }
 
+    /**
+     * Создаёт, обновляет или удаляет жёсткую привязку события к контакту по {@code contactID}
+     * и/или {@code rawContactID} и сохраняет изменения в {@link SharedPreferences}.
+     *
+     * @param ID          идентификатор связываемого события
+     * @param IDtoLink    идентификатор контакта (или {@code null} для удаления привязки)
+     * @param rawIDtoLink идентификатор {@code RawContact} (или {@code null} для удаления привязки)
+     * @return {@code true}, если изменилась хотя бы одна привязка
+     */
     boolean setMergedID(@NonNull String ID, String IDtoLink, String rawIDtoLink) {
 
         try {
@@ -9525,6 +10030,11 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Возвращает количество настроенных счётчиков дней в {@link #preferences_xDaysEvents}.
+     *
+     * @return число записей счётчиков дней
+     */
     int getXDaysEventsCount() {
 
         try {
@@ -9538,10 +10048,23 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Проверяет, настроен ли счётчик дней для указанного ключа события.
+     *
+     * @param eventId ключ события
+     * @return {@code true}, если для события заданы периоды счётчика дней
+     */
     boolean isXDaysEvent(@NonNull String eventId) {
         return preferences_xDaysEvents.containsKey(eventId);
     }
 
+    /**
+     * Возвращает параметры счётчика дней для события (список периодов и лимит повторений),
+     * дополняя результат пустыми строками минимум до двух элементов.
+     *
+     * @param eventId ключ события
+     * @return список строковых параметров счётчика дней
+     */
     @NonNull
     List<String> getXDaysEvent(@NonNull String eventId) {
 
@@ -9563,6 +10086,15 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Добавляет, обновляет или удаляет настройку счётчика дней для указанного ключа события
+     * и сохраняет изменения в {@link SharedPreferences}. Если активен фильтр счётчиков дней
+     * и список опустел, переключает режим отображения на {@link Constants#pref_Events_Scope_NotHidden}.
+     *
+     * @param eventKey ключ события
+     * @param eventRow строка параметров счётчика дней (или {@code null} для удаления записи)
+     * @return {@code true}, если запись была добавлена, обновлена или удалена
+     */
     boolean setXDaysEvent(@NonNull String eventKey, String eventRow) {
         try {
 
@@ -9681,6 +10213,11 @@ public class ContactsEvents {
         return result;
     }
 
+    /**
+     * Удаляет из списков беззвучных событий ({@link #preferences_silentEvents}
+     * и {@link #preferences_silentEventsRawIds}) пустые записи и ссылки на отсутствующие
+     * контакты или события календаря, выводя сообщение о количестве удалённых элементов.
+     */
     void clearDeadLinksSilencedEvents() {
 
         try {
@@ -9733,6 +10270,11 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Удаляет из списков скрытых событий ({@link #preferences_hiddenEvents}
+     * и {@link #preferences_hiddenEventsRawIds}) пустые записи и ссылки на отсутствующие
+     * контакты или события календаря, выводя сообщение о количестве удалённых элементов.
+     */
     void clearDeadLinksHiddenEvents() {
         try {
 
@@ -9782,6 +10324,11 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Удаляет из {@link #preferences_xDaysEvents} пустые ключи и счётчики дней для событий,
+     * отсутствующих в {@link #map_eventsBySubtypeAndPersonID_offset}, сохраняет изменения
+     * в {@link SharedPreferences} и уведомляет пользователя о результате.
+     */
     void clearDeadLinksXDaysEvents() {
 
         try {
@@ -9828,6 +10375,12 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Сохраняет строку конфигурации виджета по его идентификатору в {@link SharedPreferences}.
+     *
+     * @param id    идентификатор экземпляра виджета
+     * @param value сериализованная строка параметров виджета
+     */
     void setWidgetPreference(int id, @NonNull String value) {
 
         if (context == null) return;
@@ -9845,6 +10398,16 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Загружает список параметров виджета указанного типа из {@link SharedPreferences},
+     * дополняя недостающие элементы значениями по умолчанию и применяя совместимость
+     * со старыми версиями (до 1.83). Если ключ ещё не сохранён, запоминает {@code widgetID}
+     * в {@link #pinnedWidgetId}.
+     *
+     * @param widgetID   идентификатор экземпляра виджета
+     * @param widgetType тип виджета (например, {@link Constants#WIDGET_TYPE_LIST} или {@code null})
+     * @return список строковых значений конфигурации виджета
+     */
     @NonNull
     List<String> getWidgetPreference(int widgetID, String widgetType) {
 
@@ -9900,10 +10463,22 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Проверяет наличие ключа в {@link SharedPreferences} по умолчанию.
+     *
+     * @param name имя ключа настройки
+     * @return {@code true}, если ключ присутствует в настройках
+     */
     boolean hasPreferences(String name) {
         return PreferenceManager.getDefaultSharedPreferences(context).getAll().containsKey(name);
     }
 
+    /**
+     * Удаляет сохранённую конфигурацию виджета по его идентификатору из {@link SharedPreferences}
+     * и выводит информационное сообщение.
+     *
+     * @param id идентификатор экземпляра виджета
+     */
     void removeWidgetPreference(int id) {
 
         try {
@@ -9921,15 +10496,33 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Возвращает набор выбранных аккаунтов контактов из {@link #preferences_Accounts}.
+     *
+     * @return набор строковых идентификаторов аккаунтов
+     */
     Set<String> getPreferences_Accounts() {
         return preferences_Accounts;
     }
 
+    /**
+     * Заменяет содержимое {@link #preferences_Accounts} переданным набором аккаунтов контактов.
+     *
+     * @param preferences_Accounts новый набор строковых идентификаторов аккаунтов
+     */
     void setPreferences_Accounts(Set<String> preferences_Accounts) {
         this.preferences_Accounts.clear();
         this.preferences_Accounts.addAll(preferences_Accounts);
     }
 
+    /**
+     * Возвращает набор идентификаторов выбранных календарей для указанного типа событий.
+     *
+     * @param eventType тип событий ({@link Constants#EventType_BirthDay},
+     *                  {@link Constants#EventType_Other}, {@link Constants#EventType_Holiday}
+     *                  или {@link Constants#Type_MultiEvent})
+     * @return набор идентификаторов календарей или пустой набор для неизвестного типа
+     */
     Set<String> getPreferences_Calendars(@NonNull String eventType) {
 
         switch (eventType) {
@@ -9947,6 +10540,14 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Устанавливает набор идентификаторов выбранных календарей для указанного типа событий.
+     *
+     * @param eventType             тип событий ({@link Constants#EventType_BirthDay},
+     *                              {@link Constants#EventType_Other}, {@link Constants#EventType_Holiday}
+     *                              или {@link Constants#Type_MultiEvent})
+     * @param preferences_Calendars новый набор идентификаторов календарей
+     */
     void setPreferences_Calendars(@NonNull String eventType, Set<String> preferences_Calendars) {
 
         switch (eventType) {
@@ -9966,6 +10567,14 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Устанавливает набор выбранных локальных файлов для указанного типа событий.
+     *
+     * @param eventType         тип событий ({@link Constants#EventType_BirthDay},
+     *                          {@link Constants#EventType_Other}, {@link Constants#EventType_Holiday},
+     *                          {@link Constants#EventType_Fact} или {@link Constants#Type_MultiEvent})
+     * @param preferences_Files новый набор строк с путями и URI файлов
+     */
     void setPreferences_Files(String eventType, Set<String> preferences_Files) {
 
         switch (eventType) {
@@ -9988,6 +10597,13 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Задаёт час и минуту срабатывания уведомлений для указанной очереди.
+     *
+     * @param queueNumber номер очереди уведомлений ({@code 1} или {@code 2})
+     * @param alarmHour   час срабатывания (0–23)
+     * @param alarmMinute минута срабатывания (0–59)
+     */
     void setPreferences_AlarmTime(int queueNumber, int alarmHour, int alarmMinute) {
         if (queueNumber == 1) {
             this.preferences_notifications_alarm_hour = alarmHour;
@@ -9998,18 +10614,39 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Возвращает номер выбранного набора иконок силуэтов.
+     *
+     * @return числовой идентификатор набора иконок
+     */
     int getPreferences_IconPackNumber() {
         return preferences_IconPackNumber;
     }
 
+    /**
+     * Задаёт номер набора иконок силуэтов.
+     *
+     * @param packNumber числовой идентификатор набора иконок
+     */
     void setPreferences_IconPackNumber(int packNumber) {
         preferences_IconPackNumber = packNumber;
     }
 
+    /**
+     * Задаёт идентификатор выбранной иконки приложения.
+     *
+     * @param iconName имя варианта иконки (например, {@code "Spring"}, {@code "Winter"})
+     */
     void setPreferences_Icon(String iconName) {
         preferences_Icon = iconName;
     }
 
+    /**
+     * Возвращает {@link Bitmap} круглой иконки приложения для текущего значения
+     * {@link #preferences_Icon}, либо весеннюю иконку по умолчанию.
+     *
+     * @return изображение выбранной иконки приложения
+     */
     Bitmap getPreferences_Icon() {
         Bitmap defaultIcon = ImageUtils.getBitmap(context, R.mipmap.ic_launcher_spring_round);
         try {
@@ -10036,6 +10673,13 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Возвращает анимированный {@link Drawable} стартовой иконки приложения (API 24+)
+     * в соответствии с текущим значением {@link #preferences_Icon}.
+     *
+     * @param ctx контекст для загрузки векторной анимации
+     * @return объект {@link Drawable} анимации или {@code null} на API ниже 24 либо при ошибке загрузки
+     */
     @Nullable
     Drawable getPreferences_IconAnimated(@NonNull Context ctx) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null;
@@ -10070,10 +10714,25 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Задаёт номер выбранной цветовой темы приложения в {@link #preferences_theme}.
+     *
+     * @param themeNumber числовой идентификатор темы из настроек
+     */
     void setPreferences_ThemeNumber(int themeNumber) {
         preferences_theme.prefNumber = themeNumber;
     }
 
+    /**
+     * Устанавливает коэффициенты увеличения шрифтов и фотографий для элементов основного списка событий.
+     *
+     * @param intDistance увеличение счётчика дней до события
+     * @param intName     увеличение имени или заголовка события
+     * @param intDetails  увеличение описания и деталей события
+     * @param intDate     увеличение даты события
+     * @param intAge      увеличение возраста
+     * @param intPhoto    увеличение размера фотографии
+     */
     void setPreferences_List_FontMagnify(int intDistance, int intName, int intDetails, int intDate, int intAge, int intPhoto) {
         preferences_list_magnify_distance = intDistance;
         preferences_list_magnify_name = intName;
@@ -10083,6 +10742,13 @@ public class ContactsEvents {
         preferences_list_magnify_photo = intPhoto;
     }
 
+    /**
+     * Показывает диалог со списком названий годовщин свадьбы (от 1 до 100 лет),
+     * выделяя жирным шрифтом и прокручивая список к переданному возрасту.
+     *
+     * @param context контекст отображения диалога
+     * @param age     строковое представление возраста для подсветки (может быть {@code null})
+     */
     void showAnniversaryList(Context context, String age) {
 
         int selectedAge = -1;
@@ -10173,6 +10839,14 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Фильтрует переданный список событий по типам событий (из настроек виджета или основного списка),
+     * признаку скрытых событий и выбранным источникам из конфигурации виджета.
+     *
+     * @param events     исходный список сериализованных событий
+     * @param widgetPref список строковых параметров конфигурации виджета
+     * @return отфильтрованный список событий
+     */
     synchronized List<String> getFilteredEventList(List<String> events, List<String> widgetPref) {
 
         List<String> resultList = new ArrayList<>();
@@ -10234,6 +10908,12 @@ public class ContactsEvents {
         return resultList;
     }
 
+    /**
+     * Заполняет отсутствующие ключи в карте полей события пустыми строками
+     * для всех индексов от {@code 0} до {@link #Position_attrAmount}{@code - 1}.
+     *
+     * @param eventData карта полей события (если {@code null}, вызов игнорируется)
+     */
     void fillEmptyEventData(TreeMap<Integer, String> eventData) {
 
         try {
@@ -10252,6 +10932,13 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Формирует HTML-сводку текущих параметров фильтрации, разрешений и выбранных источников
+     * событий (аккаунтов, календарей, файлов, области отображения) для экрана пустого списка,
+     * адаптируя теги списка под версии Android ниже 7.0 (API 24).
+     *
+     * @return отформатированная строка с описанием активных параметров или пустая строка при ошибке
+     */
     String getCurrentParams() {
 
         try {
@@ -10402,6 +11089,15 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Безопасно считывает строковое значение из {@link SharedPreferences}, возвращая
+     * {@code defValue} при отсутствии ключа или несовпадении типа.
+     *
+     * @param preferences экземпляр {@link SharedPreferences}
+     * @param key         ключ настройки
+     * @param defValue    значение по умолчанию
+     * @return сохранённая строка или {@code defValue}
+     */
     @NonNull
     String getPreferenceString(@NonNull SharedPreferences preferences, @NonNull String key, @NonNull String defValue) {
         try {
@@ -10411,6 +11107,12 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Асинхронно сохраняет строковое значение в {@link SharedPreferences} по умолчанию.
+     *
+     * @param key   ключ настройки
+     * @param value сохраняемое значение
+     */
     void setPreferenceString(@NonNull String key, String value) {
         if (context == null) return;
 
@@ -10427,6 +11129,15 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Безопасно считывает целочисленное значение из {@link SharedPreferences}, при несовпадении
+     * типа пытаясь разобрать его как строку.
+     *
+     * @param preferences экземпляр {@link SharedPreferences}
+     * @param key         ключ настройки
+     * @param defValue    значение по умолчанию
+     * @return считанное целое число или {@code defValue}
+     */
     int getPreferenceInt(@NonNull SharedPreferences preferences, @NonNull String key, int defValue) {
         try {
             return preferences.getInt(key, defValue);
@@ -10439,6 +11150,15 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Безопасно считывает целочисленное значение из {@link SharedPreferences}, принимая
+     * значение по умолчанию в виде строки (при ошибке разбора используется {@code 0}).
+     *
+     * @param preferences экземпляр {@link SharedPreferences}
+     * @param key         ключ настройки
+     * @param defValue    строковое представление значения по умолчанию
+     * @return считанное целое число или разобранное {@code defValue}
+     */
     int getPreferenceInt(@NonNull SharedPreferences preferences, @NonNull String key, String defValue) {
         int defValueInt = 0;
         try {
@@ -10455,6 +11175,15 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Безопасно считывает набор строк из {@link SharedPreferences}, возвращая его изменяемую
+     * копию ({@link HashSet}) для корректного последующего редактирования и сохранения.
+     *
+     * @param preferences экземпляр {@link SharedPreferences}
+     * @param key         ключ настройки
+     * @param defValue    набор значений по умолчанию
+     * @return копия сохранённого набора строк или копия {@code defValue}
+     */
     @NonNull
     Set<String> getPreferenceStringSet(@NonNull SharedPreferences preferences, @NonNull String key, @NonNull Set<String> defValue) {
         try {
@@ -10464,6 +11193,15 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Считывает набор строк из {@link SharedPreferences} и преобразует каждый элемент
+     * в пару «ключ — значение» по первому вхождению разделителя {@code divider}.
+     *
+     * @param preferences экземпляр {@link SharedPreferences}
+     * @param key         ключ настройки
+     * @param divider     разделитель между ключом и значением внутри элемента набора
+     * @return карта разобранных пар (пустая, если ключ отсутствует или возникла ошибка)
+     */
     @NonNull
     HashMap<String, String> getPreferenceStringSetAsMap(@NonNull SharedPreferences preferences, @NonNull String key, @SuppressWarnings("SameParameterValue") @NonNull String divider) {
         HashMap<String, String> result = new HashMap<>();
@@ -10482,6 +11220,15 @@ public class ContactsEvents {
         return result;
     }
 
+    /**
+     * Безопасно считывает логическое значение из {@link SharedPreferences}, возвращая
+     * {@code defValue} при отсутствии ключа или несовпадении типа.
+     *
+     * @param preferences экземпляр {@link SharedPreferences}
+     * @param key         ключ настройки
+     * @param defValue    значение по умолчанию
+     * @return сохранённое логическое значение или {@code defValue}
+     */
     boolean getPreferenceBoolean(@NonNull SharedPreferences preferences, @NonNull String key, boolean defValue) {
         try {
             return preferences.getBoolean(key, defValue);
@@ -10490,6 +11237,11 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Переключает иконку приложения: сначала включает выбранный компонент {@code Main*}
+     * (или компонент по умолчанию), затем отключает остальные {@code Main*} и устаревшие
+     * {@code activity-alias}, после чего на Android 7.1+ (API 25+) пересоздаёт динамические ярлыки.
+     */
     void setAppIcon() {
         try {
             PackageManager pm = context.getPackageManager();
@@ -10561,6 +11313,10 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Отключает отображение отладочных сообщений ({@link #preferences_debug_on})
+     * и сохраняет новое значение в {@link SharedPreferences}.
+     */
     void disableDebugMsg() {
 
         try {
@@ -10581,6 +11337,10 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Отключает отображение информационных сообщений ({@link #preferences_info_on})
+     * и сохраняет новое значение в {@link SharedPreferences}.
+     */
     void disableInfoMsg() {
 
         try {
@@ -10601,6 +11361,14 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Возвращает название магазина или приложения, из которого был установлен пакет,
+     * при необходимости форматируя его по строковому ресурсу {@code decorString}.
+     *
+     * @param decorString идентификатор строкового ресурса с подстановкой имени установщика
+     *                    или {@code 0} для возврата имени без форматирования
+     * @return отформатированное название установщика или пустая строка, если источник не определён
+     */
     @NonNull
     String getInstallerInfo(@StringRes int decorString) {
 
@@ -10619,6 +11387,16 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Добавляет пользовательскую метку распознавания к указанному типу события
+     * в {@link SharedPreferences} (а для пользовательских типов 1–5 с индексом {@code > 6}
+     * дополнительно сохраняет заголовок {@code eventTitle}, если он передан).
+     *
+     * @param eventTypeId индекс типа события (0–11)
+     * @param eventLabel  добавляемая метка события
+     * @param eventTitle  заголовок пользовательского события (может быть {@code null})
+     * @return информационное сообщение о добавлении или установке метки, либо пустая строка
+     */
     @NonNull
     String addLabelToEventType(int eventTypeId, @NonNull String eventLabel, String eventTitle) {
 
@@ -10698,6 +11476,15 @@ public class ContactsEvents {
 
     }
 
+    /**
+     * Определяет, считается ли указанный возраст юбилейным согласно выбранному алгоритму
+     * {@link #preferences_jubilee_algorithm} (каждые 10 лет, каждые 5 лет или гибкий режим
+     * для дней рождений и годовщин свадьбы).
+     *
+     * @param age          возраст или число лет
+     * @param eventSubType подтип события
+     * @return {@code true}, если дата является юбилейной
+     */
     boolean isJubilee(int age, @NonNull String eventSubType) {
         try {
             if (age <= 0) return false;
@@ -10728,6 +11515,10 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Загружает список недавно использованных цветов из {@link SharedPreferences}
+     * в {@link #preferences_RecentColors}.
+     */
     void getRecentColors() {
 
         try {
@@ -10745,6 +11536,13 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Добавляет цвет в список недавно использованных {@link #preferences_RecentColors}
+     * (если его там ещё нет), ограничивая размер значением {@code R.integer.pref_Colors_Recent_max},
+     * и сохраняет список в {@link SharedPreferences}.
+     *
+     * @param newValue целочисленное значение цвета (ARGB)
+     */
     void setRecentColor(int newValue) {
 
         try {
@@ -10766,11 +11564,12 @@ public class ContactsEvents {
     }
 
     /**
-     * Получение массива типов событий для даты
+     * Собирает список типов дня ({@link DayType}) для указанной даты из заданных источников,
+     * проверяя как точную дату ({@code yyyy-MM-dd}), так и ежегодный ключ без года.
      *
-     * @param day       Дата в формате yyyy-MM-dd
-     * @param fromPacks Список источников, откуда брать события
-     * @return Список типов событий
+     * @param day       дата в формате {@code yyyy-MM-dd}
+     * @param fromPacks список хэшей источников событий
+     * @return список найденных типов дня
      */
     @NonNull
     private List<DayType> getDayTypesInternal(@NonNull String day, @NonNull List<String> fromPacks) {
@@ -10795,6 +11594,14 @@ public class ContactsEvents {
         return types;
     }
 
+    /**
+     * Потокобезопасная обёртка над {@link #getDayTypesInternal} для получения типов дня
+     * по дате и списку источников.
+     *
+     * @param day       дата в формате {@code yyyy-MM-dd}
+     * @param fromPacks список хэшей источников событий
+     * @return список найденных типов дня
+     */
     @NonNull
     List<DayType> getDayTypes(@NonNull String day, @NonNull List<String> fromPacks) {
         synchronized (preferences_DaysTypes) {
@@ -10849,6 +11656,15 @@ public class ContactsEvents {
         return dayEvents;
     }
 
+    /**
+     * Потокобезопасная обёртка над {@link #getDayEventsInternal} для получения списка событий дня
+     * с ключами и цветовыми метками источников.
+     *
+     * @param day       дата в формате {@code yyyy-MM-dd}
+     * @param fromPacks список хэшей источников событий
+     * @param colors    карта цветов по хэшам источников (может быть {@code null})
+     * @return список событий дня
+     */
     @NonNull
     List<DayEvent> getDayEvents(@NonNull String day, @NonNull List<String> fromPacks, HashMap<String, Integer> colors) {
         synchronized (preferences_DaysInfo) {
@@ -10864,6 +11680,10 @@ public class ContactsEvents {
         return result;
     }
 
+    /**
+     * Потокобезопасно очищает карты типов дней ({@link #preferences_DaysTypes})
+     * и информации о событиях дней ({@link #preferences_DaysInfo}) для календарного виджета.
+     */
     void clearDaysTypesAndInfo() {
         synchronized (preferences_DaysTypes) {
             preferences_DaysTypes.clear();
@@ -10938,6 +11758,15 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Потокобезопасная обёртка над {@link #fillDaysTypesFromHolidaysInternal} для загрузки
+     * праздников из встроенных справочников в структуры календарного виджета.
+     *
+     * @param packsHashes       список хэшей источников для загрузки
+     * @param packPrefix        префикс массива событий в ресурсах
+     * @param eventSourcePrefix префикс типа события для формирования хэша
+     * @param eventPrefix       префикс, добавляемый перед названием события
+     */
     @SuppressWarnings("SameParameterValue")
     void fillDaysTypesFromHolidays(@NonNull List<String> packsHashes, @NonNull String packPrefix, @NonNull String eventSourcePrefix, String eventPrefix) {
         synchronized (preferences_DaysTypes) {
@@ -10991,6 +11820,12 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Потокобезопасная обёртка над {@link #fillDaysTypesFromFilesInternal} для загрузки
+     * событий из файлов праздников в структуры календарного виджета.
+     *
+     * @param fileHashes список хэшей файловых источников
+     */
     void fillDaysTypesFromFiles(@NonNull List<String> fileHashes) {
         synchronized (preferences_DaysTypes) {
             fillDaysTypesFromFilesInternal(fileHashes);
@@ -11154,6 +11989,11 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Заполняет типы дней и подписи событий для {@link WidgetCalendar} из текущего списка событий:
+     * обрабатывает избранные события (на несколько лет вперёд и назад для ежегодных)
+     * и локальные праздники.
+     */
     private void fillDayTypesForCalendarWidgetInternal() {
         try {
             final List<String> eventListCopy = new ArrayList<>(getEventList());
@@ -11336,6 +12176,15 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Считывает события выбранных праздничных календарей за указанный период через
+     * {@link CalendarContract.Instances#CONTENT_URI} и добавляет их в {@link #preferences_DaysTypes}
+     * и {@link #preferences_DaysInfo} с учётом многодневных событий и {@code ALL_DAY}.
+     *
+     * @param calendarHashes список хэшей календарей для загрузки
+     * @param startPeriod    начало периода выборки
+     * @param endPeriod      конец периода выборки
+     */
     private void fillDaysTypesFromCalendarsInternal(List<String> calendarHashes, @NonNull Calendar startPeriod, @NonNull Calendar endPeriod) {
         try {
             if (DeviceTools.checkNoCalendarAccess(context)) return;
@@ -11442,6 +12291,14 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Потокобезопасная обёртка над {@link #fillDaysTypesFromCalendarsInternal} для загрузки
+     * событий праздничных календарей за указанный период в структуры календарного виджета.
+     *
+     * @param calendarHashes список хэшей календарей для загрузки
+     * @param startPeriod    начало периода выборки
+     * @param endPeriod      конец периода выборки
+     */
     void fillDaysTypesFromCalendars(List<String> calendarHashes, @NonNull Calendar startPeriod, @NonNull Calendar endPeriod) {
         synchronized (preferences_DaysTypes) {
             fillDaysTypesFromCalendarsInternal(calendarHashes, startPeriod, endPeriod);
@@ -12332,6 +13189,13 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Возвращает выравнивание по умолчанию (по левому краю или по центру) для элемента
+     * нижней строки виджета по его строковому идентификатору из настроек.
+     *
+     * @param info строковое значение настройки отображения элемента
+     * @return константа выравнивания ({@link Constants#Align_Left} или {@link Constants#Align_Center})
+     */
     int getDefaultAligningForEventInfo(@NonNull String info) {
         if (info.equals(resources.getString(R.string.pref_Widgets_BottomInfo_LastFirstSecond))) { //Фамилия Имя Отчество
             return Constants.Align_Left;
@@ -12396,6 +13260,12 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Возвращает список недавно показанных фактов, сохранённых в {@link SharedPreferences}
+     * под ключом {@code R.string.pref_Facts_Recent_key}.
+     *
+     * @return список текстов недавних фактов
+     */
     ArrayList<String> getRecentFacts() {
         ArrayList<String> factsList = new ArrayList<>();
 
@@ -12415,6 +13285,10 @@ public class ContactsEvents {
         return factsList;
     }
 
+    /**
+     * Завершает работу пулов потоков {@link #widgetUpdateExecutor} (с ожиданием до 60 секунд
+     * и принудительной остановкой при таймауте) и {@link #eventsExecutor}.
+     */
     public void shutdown() {
         if (widgetUpdateExecutor != null) {
             widgetUpdateExecutor.shutdown(); // Завершает плавно
@@ -12480,7 +13354,14 @@ public class ContactsEvents {
         return list;
     }
 
-    // Методы для получения иконки и эмодзи по типу события
+    /**
+     * Возвращает строковое описание иконки для указанного типа события (пользовательское
+     * значение из {@link #preferences_event_icons} или ресурс по умолчанию с префиксом
+     * {@link Constants#ICON_PREFIX_RES}).
+     *
+     * @param eventType идентификатор типа события
+     * @return строка иконки в формате {@code "res:..."} или {@code "file:..."}
+     */
     @NonNull
     String getEventIconForType(@NonNull String eventType) {
         String icon = preferences_event_icons.get(eventType);
@@ -12488,8 +13369,14 @@ public class ContactsEvents {
         return Constants.ICON_PREFIX_RES + context.getResources().getResourceEntryName(getDefaultIconForType(eventType));
     }
 
+    /**
+     * Сохраняет или удаляет (если передана пустая строка или {@code null}) пользовательскую
+     * иконку для указанного типа события в {@link #preferences_event_icons}.
+     *
+     * @param eventType идентификатор типа события
+     * @param iconValue строка иконки с префиксом {@code "res:"} или {@code "file:"}, либо {@code null}
+     */
     void setEventIcon(@NonNull String eventType, String iconValue) {
-        // iconValue — уже с префиксом "res:..." или "file:..."
         if (iconValue == null || iconValue.isEmpty()) {
             preferences_event_icons.remove(eventType);
         } else {
@@ -12626,6 +13513,13 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Возвращает эмодзи для указанного типа события: пользовательское значение из
+     * {@link #preferences_event_emojis} или значение по умолчанию из {@link #getDefaultEmojiForType}.
+     *
+     * @param eventType идентификатор типа события
+     * @return строка с эмодзи типа события
+     */
     @NonNull
     public String getEventEmojiForType(@NonNull String eventType) {
         String emoji = preferences_event_emojis.get(eventType);
@@ -12634,10 +13528,22 @@ public class ContactsEvents {
         return getDefaultEmojiForType(eventType);
     }
 
+    /**
+     * Сохраняет пользовательское эмодзи для указанного типа события в {@link #preferences_event_emojis}.
+     *
+     * @param eventType идентификатор типа события
+     * @param emoji     строка с эмодзи
+     */
     void setEventEmoji(@NonNull String eventType, @NonNull String emoji) {
         preferences_event_emojis.put(eventType, emoji);
     }
 
+    /**
+     * Возвращает идентификатор drawable-ресурса иконки по умолчанию для указанного типа события.
+     *
+     * @param eventType идентификатор типа события
+     * @return идентификатор ресурса иконки
+     */
     @DrawableRes
     int getDefaultIconForType(@NonNull String eventType) {
         switch (eventType) {
@@ -12662,6 +13568,12 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Возвращает эмодзи по умолчанию из строковых ресурсов для указанного типа события.
+     *
+     * @param eventType идентификатор типа события
+     * @return строка с эмодзи по умолчанию
+     */
     @NonNull
     String getDefaultEmojiForType(@NonNull String eventType) {
         switch (eventType) {
@@ -12902,6 +13814,13 @@ public class ContactsEvents {
         }
     }
 
+    /**
+     * Определяет текущий активный компонент запуска {@code Main*} (с учётом состояния
+     * по умолчанию для {@code R.string.pref_Icon_default}), возвращая компонент иконки
+     * по умолчанию, если ни один вариант явно не включён.
+     *
+     * @return {@link ComponentName} активного наследника {@code MainActivity}
+     */
     @NonNull
     ComponentName getActiveMainComponent() {
         PackageManager pm = context.getPackageManager();
@@ -12921,6 +13840,13 @@ public class ContactsEvents {
         return new ComponentName(pkg, "org.vovka.birthdaycountdown.Main" + defaultIconID);
     }
 
+    /**
+     * Формирует {@link Intent} для запуска активного компонента {@code Main*},
+     * предварительно инициализируя контекст и локализованные ресурсы при их отсутствии.
+     *
+     * @param ctx контекст вызова
+     * @return {@link Intent} с установленным активным компонентом запуска
+     */
     @NonNull
     Intent getMainActivityIntent(@NonNull Context ctx) {
         if (this.context == null || this.resources == null) {
