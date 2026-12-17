@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 30.06.2026, 00:18
+ *  * Created by Vladimir Belov on 17.12.2026, 23:33
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 29.06.2026, 23:47
+ *  * Last modified 17.12.2026, 18:38
  *
  */
 
@@ -46,7 +46,7 @@ public class WidgetUpdateDailyReceiver extends BroadcastReceiver {
 
             ContactsEvents eventsData = ContactsEvents.getInstance();
             eventsData.initLanguage(context);
-
+            eventsData.cleanupExpiredNotifications();
             eventsData.getEvents();
 
             //Посылаем сообщения на обновление виджетов

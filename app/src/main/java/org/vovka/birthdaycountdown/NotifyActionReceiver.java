@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 30.06.2026, 00:18
+ *  * Created by Vladimir Belov on 17.12.2026, 23:33
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 29.06.2026, 23:47
+ *  * Last modified 17.12.2026, 21:02
  *
  */
 
@@ -155,7 +155,7 @@ public class NotifyActionReceiver extends BroadcastReceiver {
                 NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
                 notificationManager.cancel(notificationID);
 
-                if (!singleEventArray[ContactsEvents.Position_contactID].isEmpty()) {
+                if (singleEventArray.length > ContactsEvents.Position_contactID && !singleEventArray[ContactsEvents.Position_contactID].isEmpty()) {
                     String phone = eventsData.getContactPhone(Long.parseLong(singleEventArray[ContactsEvents.Position_contactID]));
                     if (!phone.isEmpty()) {
                         //https://stackoverflow.com/questions/4275678/how-to-make-a-phone-call-using-intent-in-android

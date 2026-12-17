@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 30.06.2026, 00:18
+ *  * Created by Vladimir Belov on 17.12.2026, 23:33
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 29.06.2026, 23:47
+ *  * Last modified 17.12.2026, 23:19
  *
  */
 
@@ -14,8 +14,6 @@ import android.content.Intent;
 import android.util.Log;
 
 import org.vovka.birthdaycountdown.utils.StringUtils;
-
-import java.util.Objects;
 
 /**
  * Класс {@code DeviceBootReceiver} является {@link BroadcastReceiver}, который прослушивает широковещательное сообщение
@@ -55,12 +53,14 @@ public class DeviceBootReceiver extends BroadcastReceiver {
 
         ContactsEvents eventsData = ContactsEvents.getInstance();
         try {
-            if (Objects.equals(intent.getAction(), Intent.ACTION_BOOT_COMPLETED)) { // on device boot complete, reset the alarm
+            final String action = intent.getAction();
+            if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {
 
                 StringBuilder log = new StringBuilder();
 
                 eventsData.setToday();
                 eventsData.initLanguage(context);
+                eventsData.cleanupExpiredNotifications();
 
                 if (!eventsData.preferences_notifications_days.isEmpty()) {
                     eventsData.initNotificationSchedule(log,

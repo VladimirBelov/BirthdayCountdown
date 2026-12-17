@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 17.12.2026, 18:19
+ *  * Created by Vladimir Belov on 17.12.2026, 23:33
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 17.12.2026, 16:51
+ *  * Last modified 17.12.2026, 23:11
  *
  */
 
@@ -130,6 +130,8 @@ import java.util.regex.Pattern;
  */
 public class ContactsEvents {
 
+    /** Сутки без 10 мин */
+    static final long NOTIFICATION_TIMEOUT_MS = 85_800_000L;
     /**
      * Сортировка события в общем списке
      * Устанавливается в {@link ContactsEvents#getSortKey}
@@ -8096,6 +8098,58 @@ public class ContactsEvents {
     }
 
     /**
+     * Возвращает детерминированный идентификатор сводного уведомления для указанной очереди,
+     * чтобы повторный показ обновлял существующую карточку вместо создания дубликата.
+     *
+     * @param queueNumber номер очереди уведомлений ({@code 1} или {@code 2})
+     * @return идентификатор уведомления ({@code defaultNotificationID + queueNumber})
+     */
+    private int getSummaryNotificationId(int queueNumber) {
+        return Constants.defaultNotificationID + queueNumber; // 1 или 2
+    }
+
+    /**
+     * Возвращает детерминированный идентификатор отдельного уведомления со случайными фактами
+     * для указанной очереди (диапазон смещений {@code +11..+12}, не пересекается со сводным
+     * уведомлением и карточками событий).
+     *
+     * @param queueNumber номер очереди уведомлений ({@code 1} или {@code 2})
+     * @return идентификатор уведомления с фактами
+     */
+    private int getFactsNotificationId(int queueNumber) {
+        return Constants.defaultNotificationID + 10 + queueNumber; // 11 или 12
+    }
+
+    /**
+     * Возвращает детерминированный идентификатор уведомления для конкретного события в рамках
+     * очереди (диапазон смещений {@code +100..+9099}). При пустом {@code eventKey} использует
+     * резервную строку {@code fallback}.
+     *
+     * @param queueNumber номер очереди уведомлений ({@code 1} или {@code 2})
+     * @param eventKey    основной ключ события (вида {@code <contactID|eventID>##<eventSubType>})
+     * @param fallback    резервная строка для расчёта хэша, если {@code eventKey} пуст
+     * @return идентификатор уведомления события
+     */
+    private int getEventNotificationId(int queueNumber, @NonNull String eventKey, @NonNull String fallback) {
+        String basis = queueNumber + "|" + (!eventKey.isEmpty() ? eventKey : fallback);
+        int offset = (basis.hashCode() & 0x7fffffff) % 9000;
+        return Constants.defaultNotificationID + 100 + offset; // 100..9099, не пересекается со сводным и фактами
+    }
+
+    /**
+     * Вычисляет уникальный {@code requestCode} для {@link PendingIntent} нажатия или кнопки
+     * быстрого действия в уведомлении, чтобы слоты разных карточек не перезаписывали друг друга.
+     *
+     * @param notificationId идентификатор родительского уведомления
+     * @param actionSlot     номер слота действия ({@code 0} — нажатие по уведомлению,
+     *                       {@code 1..7} — кнопки быстрых действий)
+     * @return код запроса для {@link PendingIntent}
+     */
+    private int getActionRequestCode(int notificationId, int actionSlot) {
+        return notificationId * 10 + actionSlot;
+    }
+
+    /**
      * Запускает формирование и показ уведомлений через {@link #showNotificationsForParams}
      * с набором настроек указанной очереди.
      *
@@ -8107,6 +8161,7 @@ public class ContactsEvents {
 
         if (queueNumber == 1) {
             showNotificationsForParams(
+                    1,
                     forceNoEventsMessage,
                     channelId,
                     preferences_notifications_days,
@@ -8123,6 +8178,7 @@ public class ContactsEvents {
             );
         } else if (queueNumber == 2) {
             showNotificationsForParams(
+                    2,
                     forceNoEventsMessage,
                     channelId,
                     preferences_notifications2_days,
@@ -8187,10 +8243,20 @@ public class ContactsEvents {
      *
      * @see <a href="https://startandroid.ru/ru/uroki/vse-uroki-spiskom/511-urok-186-notifications-rasshirennye-uvedomlenija.html">StartAndroid: Урок 186. Notifications. Расширенные уведомления</a> [0.1.1]
      */
-    void showNotificationsForParams(boolean forceNoEventsMessage, String channelId, Set<String> prefDays, Set<String> prefEventSources,
-                                    Set<String> prefEventTypes, int prefType, int prefPriority,
-                                    String prefRingtone, int prefOnClickAction, Set<String> prefQuickActions, Set<String> prefEventDetails,
-                                    int prefSmallIconStyle, int randomFactsCount) {
+    void showNotificationsForParams(int queueNumber,
+                                    boolean forceNoEventsMessage,
+                                    String channelId,
+                                    Set<String> prefDays,
+                                    Set<String> prefEventSources,
+                                    Set<String> prefEventTypes,
+                                    int prefType,
+                                    int prefPriority,
+                                    String prefRingtone,
+                                    int prefOnClickAction,
+                                    Set<String> prefQuickActions,
+                                    Set<String> prefEventDetails,
+                                    int prefSmallIconStyle,
+                                    int randomFactsCount) {
 
         if (DeviceTools.checkNoNotificationAccess(context)) return;
 
@@ -8253,7 +8319,8 @@ public class ContactsEvents {
             if (listNotify.isEmpty() && !forceNoEventsMessage && listFacts.isEmpty()) return;
 
             NotificationManagerCompat notificationManager = NotificationManagerCompat.from(context);
-            //notificationManager.cancelAll();
+            cleanupExpiredNotifications();
+            final int actionPendingFlags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntentImmutable;
 
             if (listNotify.isEmpty() || //Тестовое уведомление
                     prefType == 0 || //Одно общее уведомление
@@ -8320,7 +8387,7 @@ public class ContactsEvents {
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                     PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-                    int notificationID = Constants.defaultNotificationID + generator.nextInt(100);
+                    int notificationID = getSummaryNotificationId(queueNumber);
                     final String notificationDetails = textBig.toString().concat("\n").concat(textSmall);
                     NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId)
                             .setContentText(textSmall)
@@ -8363,7 +8430,7 @@ public class ContactsEvents {
                     }
 
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                        builder.setTimeoutAfter(85800000); //Сутки без 10 мин
+                        builder.setTimeoutAfter(NOTIFICATION_TIMEOUT_MS);
                     }
 
                     if (prefPriority > 1 && !listNotify.isEmpty()) {
@@ -8376,7 +8443,7 @@ public class ContactsEvents {
                         intentClose.setAction(Constants.ACTION_CLOSE);
                         intentClose.putExtra(Constants.EXTRA_NOTIFICATION_ID, notificationID);
                         intentClose.putExtra(Constants.EXTRA_NOTIFICATION_DATA, notificationDetails);
-                        PendingIntent pendingClose = PendingIntent.getBroadcast(context, Constants.defaultNotificationID + generator.nextInt(100), intentClose, PendingIntentImmutable);
+                        PendingIntent pendingClose = PendingIntent.getBroadcast(context, getActionRequestCode(notificationID, 1), intentClose, actionPendingFlags);
                         NotificationCompat.Action actionClose = new NotificationCompat.Action(0, resources.getString(R.string.button_close), pendingClose);
                         builder.addAction(actionClose);
                     }
@@ -8387,7 +8454,7 @@ public class ContactsEvents {
                         intentShare.putExtra(Constants.EXTRA_NOTIFICATION_ID, notificationID);
 
                         intentShare.putExtra(Constants.EXTRA_NOTIFICATION_DATA, notificationDetails);
-                        PendingIntent pendingShare = PendingIntent.getBroadcast(context, Constants.defaultNotificationID + generator.nextInt(100), intentShare, PendingIntentImmutable);
+                        PendingIntent pendingShare = PendingIntent.getBroadcast(context, getActionRequestCode(notificationID, 2), intentShare, actionPendingFlags);
                         NotificationCompat.Action actionShare = new NotificationCompat.Action(0, resources.getString(R.string.button_share), pendingShare);
                         builder.addAction(actionShare);
                     }
@@ -8420,7 +8487,8 @@ public class ContactsEvents {
 
                     if (prefType != 4 || event.eventDate.equals(currentDay)) {
 
-                        int notificationID = Constants.defaultNotificationID + generator.nextInt(100);
+                        final String eventKey = getEventKey(event.singleEventArray);
+                        int notificationID = getEventNotificationId(queueNumber, eventKey, event.eventInfo);
                         final String[] eventDistance = event.singleEventArray[Position_eventDistanceText].split(Constants.REGEX_BAR, -1);
                         final String eventDetails = composeNotifyEventDetails(event, prefEventDetails);
                         final String eventTitle = event.singleEventArray[Position_eventDistance].equals("0") ? eventDistance[0] : eventDistance[0] + " " + eventDistance[1];
@@ -8453,7 +8521,7 @@ public class ContactsEvents {
                         }
 
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                            builder.setTimeoutAfter(85800000); //Сутки без 10 мин
+                            builder.setTimeoutAfter(NOTIFICATION_TIMEOUT_MS);
                         }
 
                         Intent intent = null;
@@ -8478,7 +8546,7 @@ public class ContactsEvents {
 
                         if (intent != null) {
                             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                            PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntentImmutable);
+                            PendingIntent pendingIntent = PendingIntent.getActivity(context, getActionRequestCode(notificationID, 0), intent, actionPendingFlags);
                             builder.setContentIntent(pendingIntent);
                         }
 
@@ -8493,19 +8561,18 @@ public class ContactsEvents {
                             intentDial.setAction(Constants.ACTION_DIAL);
                             intentDial.putExtra(Constants.EXTRA_NOTIFICATION_ID, notificationID);
                             intentDial.putExtra(Constants.EXTRA_NOTIFICATION_DATA, eventAsString);
-                            PendingIntent pendingDial = PendingIntent.getBroadcast(context, Constants.defaultNotificationID + generator.nextInt(100), intentDial, PendingIntentImmutable);
+                            PendingIntent pendingDial = PendingIntent.getBroadcast(context, getActionRequestCode(notificationID, 1), intentDial, actionPendingFlags);
                             NotificationCompat.Action actionDial = new NotificationCompat.Action(0, resources.getString(R.string.button_dial), pendingDial);
                             builder.addAction(actionDial);
 
                         }
 
-                        final String eventKey = getEventKey(event.singleEventArray);
                         if (!eventKey.isEmpty() && prefQuickActions.contains(context.getString(R.string.pref_Notifications_QuickActions_Silent))) {
                             Intent intentSilent = new Intent(context, NotifyActionReceiver.class);
                             intentSilent.setAction(Constants.ACTION_SILENT);
                             intentSilent.putExtra(Constants.EXTRA_NOTIFICATION_ID, notificationID);
                             intentSilent.putExtra(Constants.EXTRA_NOTIFICATION_DATA, eventAsString);
-                            PendingIntent pendingSilent = PendingIntent.getBroadcast(context, Constants.defaultNotificationID + generator.nextInt(100), intentSilent, PendingIntentImmutable);
+                            PendingIntent pendingSilent = PendingIntent.getBroadcast(context, getActionRequestCode(notificationID, 2), intentSilent, actionPendingFlags);
                             NotificationCompat.Action actionSilent = new NotificationCompat.Action(0, resources.getString(R.string.button_silent), pendingSilent);
                             builder.addAction(actionSilent);
                         }
@@ -8515,7 +8582,7 @@ public class ContactsEvents {
                             intentHide.setAction(Constants.ACTION_HIDE);
                             intentHide.putExtra(Constants.EXTRA_NOTIFICATION_ID, notificationID);
                             intentHide.putExtra(Constants.EXTRA_NOTIFICATION_DATA, eventAsString);
-                            PendingIntent pendingHide = PendingIntent.getBroadcast(context, Constants.defaultNotificationID + generator.nextInt(100), intentHide, PendingIntentImmutable);
+                            PendingIntent pendingHide = PendingIntent.getBroadcast(context, getActionRequestCode(notificationID, 3), intentHide, actionPendingFlags);
                             NotificationCompat.Action actionHide = new NotificationCompat.Action(0, resources.getString(R.string.button_hide), pendingHide);
                             builder.addAction(actionHide);
                         }
@@ -8527,7 +8594,7 @@ public class ContactsEvents {
                             intentSnooze.putExtra(Constants.EXTRA_NOTIFICATION_DATA, eventAsString);
                             intentSnooze.putExtra(Constants.EXTRA_NOTIFICATION_DETAILS, prefEventDetails.toArray(new String[0]));
                             intentSnooze.putExtra(Constants.EXTRA_NOTIFICATION_ACTIONS, prefQuickActions.toArray(new String[0]));
-                            PendingIntent pendingSnooze = PendingIntent.getBroadcast(context, Constants.defaultNotificationID + generator.nextInt(100), intentSnooze, PendingIntentImmutable);
+                            PendingIntent pendingSnooze = PendingIntent.getBroadcast(context, getActionRequestCode(notificationID, 4), intentSnooze, actionPendingFlags);
                             NotificationCompat.Action actionSnooze = new NotificationCompat.Action(0, resources.getString(R.string.button_snooze), pendingSnooze);
                             builder.addAction(actionSnooze);
                         }
@@ -8537,7 +8604,7 @@ public class ContactsEvents {
                             intentShare.setAction(Constants.ACTION_SHARE);
                             intentShare.putExtra(Constants.EXTRA_NOTIFICATION_ID, notificationID);
                             intentShare.putExtra(Constants.EXTRA_NOTIFICATION_DATA, eventTitle.concat("\n").concat(eventDetails));
-                            PendingIntent pendingShare = PendingIntent.getBroadcast(context, Constants.defaultNotificationID + generator.nextInt(100), intentShare, PendingIntentImmutable);
+                            PendingIntent pendingShare = PendingIntent.getBroadcast(context, getActionRequestCode(notificationID, 5), intentShare, actionPendingFlags);
                             NotificationCompat.Action actionShare = new NotificationCompat.Action(0, resources.getString(R.string.button_share), pendingShare);
                             builder.addAction(actionShare);
                         }
@@ -8549,7 +8616,7 @@ public class ContactsEvents {
                             intentAttach.putExtra(Constants.EXTRA_NOTIFICATION_DATA, eventAsString);
                             intentAttach.putExtra(Constants.EXTRA_NOTIFICATION_DETAILS, prefEventDetails.toArray(new String[0]));
                             intentAttach.putExtra(Constants.EXTRA_NOTIFICATION_ACTIONS, prefQuickActions.toArray(new String[0]));
-                            PendingIntent pendingAttach = PendingIntent.getBroadcast(context, Constants.defaultNotificationID + generator.nextInt(100), intentAttach, PendingIntentImmutable);
+                            PendingIntent pendingAttach = PendingIntent.getBroadcast(context, getActionRequestCode(notificationID, 6), intentAttach, actionPendingFlags);
                             NotificationCompat.Action actionAttach = new NotificationCompat.Action(0, resources.getString(R.string.button_attach), pendingAttach);
                             builder.addAction(actionAttach);
                         }
@@ -8559,7 +8626,7 @@ public class ContactsEvents {
                             intentClose.setAction(Constants.ACTION_CLOSE);
                             intentClose.putExtra(Constants.EXTRA_NOTIFICATION_ID, notificationID);
                             intentClose.putExtra(Constants.EXTRA_NOTIFICATION_DATA, eventAsString);
-                            PendingIntent pendingClose = PendingIntent.getBroadcast(context, Constants.defaultNotificationID + generator.nextInt(100), intentClose, PendingIntentImmutable);
+                            PendingIntent pendingClose = PendingIntent.getBroadcast(context, getActionRequestCode(notificationID, 7), intentClose, actionPendingFlags);
                             NotificationCompat.Action actionClose = new NotificationCompat.Action(0, resources.getString(R.string.button_close), pendingClose);
                             builder.addAction(actionClose);
                         }
@@ -8588,7 +8655,7 @@ public class ContactsEvents {
 
                 //Только факты
                 if (prefType != 4 && !listFacts.isEmpty()) {
-                    int notificationID = Constants.defaultNotificationID + generator.nextInt(100);
+                    int notificationID = getFactsNotificationId(queueNumber);
                     final String factsDetails = StringUtils.getFactsAsString(listFacts, ContactsEvents.this);
                     ArrayList<String> eventsList = new ArrayList<>(Arrays.asList(factsDetails.split("\n")));
 
@@ -8596,7 +8663,7 @@ public class ContactsEvents {
                     Intent intent = new Intent(context, EventsPopupActivity.class);
                     intent.putStringArrayListExtra(Constants.EXTRA_LIST, eventsList);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    PendingIntent pendingIntent = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                    PendingIntent pendingIntent = PendingIntent.getActivity(context, getActionRequestCode(notificationID, 0), intent, actionPendingFlags);
 
                     NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId)
                             .setColor(getThemeBackColor())
@@ -8615,6 +8682,10 @@ public class ContactsEvents {
                     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
                         if (prefRingtone != null)
                             builder.setSound(Uri.parse(prefRingtone));
+                    }
+
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        builder.setTimeoutAfter(NOTIFICATION_TIMEOUT_MS);
                     }
 
                     notificationManager.notify(notificationID, builder.build());
@@ -9122,10 +9193,19 @@ public class ContactsEvents {
             } catch (Exception e) { /**/ }
             if (eventDate == null) return;
 
-            final String eventDetails = composeNotifyEventDetails(new NotifyEvent(dataNotify, singleEventArray, eventDate), new HashSet<>(Arrays.asList(details)));
+            Set<String> prefEventDetails = details != null
+                    ? new HashSet<>(Arrays.asList(details))
+                    : new HashSet<>(preferences_notifications_details);
+            Set<String> prefQuickActions = actions != null
+                    ? new HashSet<>(Arrays.asList(actions))
+                    : new HashSet<>(preferences_notifications_quick_actions);
+            String[] detailsToPass = prefEventDetails.toArray(new String[0]);
+            String[] actionsToPass = prefQuickActions.toArray(new String[0]);
+
+            final String eventDetails = composeNotifyEventDetails(new NotifyEvent(dataNotify, singleEventArray, eventDate), prefEventDetails);
+
             int notificationID = Constants.defaultNotificationID + generator.nextInt(100);
             final String[] eventDistance = singleEventArray[Position_eventDistanceText].split(Constants.REGEX_BAR, -1);
-            Set<String> prefEventDetails = preferences_notifications_details;
             final String eventTitle = singleEventArray[Position_eventDistance].equals("0") ? eventDistance[0] : eventDistance[0] + " " + eventDistance[1];
 
             NotificationCompat.Builder builder = new NotificationCompat.Builder(context, channelId)
@@ -9148,7 +9228,7 @@ public class ContactsEvents {
             builder.setSmallIcon(eventIcon);
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                builder.setTimeoutAfter(85800000); //Сутки без 10 мин
+                builder.setTimeoutAfter(setOnGoing ? 0L : NOTIFICATION_TIMEOUT_MS);
             }
 
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
@@ -9167,7 +9247,6 @@ public class ContactsEvents {
             }
             builder.setLargeIcon(getEventPhoto(dataNotify, true, true, true, roundingFactor));
 
-            Set<String> prefQuickActions = actions == null ? new HashSet<>() : new HashSet<>(Arrays.asList(actions));
             Intent intent = null;
 
             if (preferences_notifications_on_click_action == 7) { //Основной список событий
@@ -9226,8 +9305,8 @@ public class ContactsEvents {
                 intentSnooze.setAction(Constants.ACTION_SNOOZE);
                 intentSnooze.putExtra(Constants.EXTRA_NOTIFICATION_ID, notificationID);
                 intentSnooze.putExtra(Constants.EXTRA_NOTIFICATION_DATA, dataNotify);
-                intentSnooze.putExtra(Constants.EXTRA_NOTIFICATION_DETAILS, prefEventDetails.toArray(new String[0]));
-                intentSnooze.putExtra(Constants.EXTRA_NOTIFICATION_ACTIONS, prefQuickActions.toArray(new String[0]));
+                intentSnooze.putExtra(Constants.EXTRA_NOTIFICATION_DETAILS, detailsToPass);
+                intentSnooze.putExtra(Constants.EXTRA_NOTIFICATION_ACTIONS, actionsToPass);
                 PendingIntent pendingSnooze = PendingIntent.getBroadcast(context, Constants.defaultNotificationID + generator.nextInt(100), intentSnooze, PendingIntentImmutable);
                 NotificationCompat.Action actionSnooze = new NotificationCompat.Action(0, context.getString(R.string.button_snooze), pendingSnooze);
                 builder.addAction(actionSnooze);
@@ -9248,15 +9327,15 @@ public class ContactsEvents {
                 intentAttach.setAction(Constants.ACTION_ATTACH);
                 intentAttach.putExtra(Constants.EXTRA_NOTIFICATION_ID, notificationID);
                 intentAttach.putExtra(Constants.EXTRA_NOTIFICATION_DATA, dataNotify);
-                intentAttach.putExtra(Constants.EXTRA_NOTIFICATION_DETAILS, prefEventDetails.toArray(new String[0]));
-                intentAttach.putExtra(Constants.EXTRA_NOTIFICATION_ACTIONS, prefQuickActions.toArray(new String[0]));
+                intentAttach.putExtra(Constants.EXTRA_NOTIFICATION_DETAILS, detailsToPass);
+                intentAttach.putExtra(Constants.EXTRA_NOTIFICATION_ACTIONS, actionsToPass);
                 PendingIntent pendingAttach = PendingIntent.getBroadcast(context, Constants.defaultNotificationID + generator.nextInt(100), intentAttach, PendingIntentImmutable);
                 NotificationCompat.Action actionAttach = new NotificationCompat.Action(0, context.getString(R.string.button_attach), pendingAttach);
                 builder.addAction(actionAttach);
             }
 
             if (setOnGoing) {
-                if (actions != null && Arrays.asList(actions).contains(context.getString(R.string.pref_Notifications_QuickActions_Close))) {
+                if (prefQuickActions.contains(context.getString(R.string.pref_Notifications_QuickActions_Close))) {
                     Intent intentClose = new Intent(context, NotifyActionReceiver.class);
                     intentClose.setAction(Constants.ACTION_CLOSE);
                     intentClose.putExtra(Constants.EXTRA_NOTIFICATION_ID, notificationID);
@@ -11481,8 +11560,10 @@ public class ContactsEvents {
      */
     @NonNull
     List<DayEvent> getDayEvents(@NonNull String day, @NonNull List<String> fromPacks, HashMap<String, Integer> colors) {
-        synchronized (preferences_DaysInfo) {
-            return getDayEventsInternal(day, fromPacks, colors);
+        synchronized (preferences_DaysTypes) {
+            synchronized (preferences_DaysInfo) {
+                return getDayEventsInternal(day, fromPacks, colors);
+            }
         }
     }
 
@@ -11500,10 +11581,10 @@ public class ContactsEvents {
      */
     void clearDaysTypesAndInfo() {
         synchronized (preferences_DaysTypes) {
-            preferences_DaysTypes.clear();
-        }
-        synchronized (preferences_DaysInfo) {
-            preferences_DaysInfo.clear();
+            synchronized (preferences_DaysInfo) {
+                preferences_DaysTypes.clear();
+                preferences_DaysInfo.clear();
+            }
         }
     }
 
@@ -12126,27 +12207,23 @@ public class ContactsEvents {
      */
     void clearDayInfoByHash(@NonNull String hash) {
         try {
+            synchronized (preferences_DaysTypes) {
+                synchronized (preferences_DaysInfo) {
+                    Iterator<Map.Entry<String, String>> infoIt = preferences_DaysInfo.entrySet().iterator();
+                    while (infoIt.hasNext()) {
+                        if (infoIt.next().getKey().startsWith(hash)) {
+                            infoIt.remove();
+                        }
+                    }
 
-            Map<String, String> updatedInfoMap = new HashMap<>();
-            for (String key : preferences_DaysInfo.keySet()) {
-                if (!key.startsWith(hash)) updatedInfoMap.put(key, preferences_DaysInfo.get(key));
+                    Iterator<Map.Entry<String, DayType.Type>> typesIt = preferences_DaysTypes.entrySet().iterator();
+                    while (typesIt.hasNext()) {
+                        if (typesIt.next().getKey().startsWith(hash)) {
+                            typesIt.remove();
+                        }
+                    }
+                }
             }
-            if (updatedInfoMap.size() != preferences_DaysInfo.size()) {
-                preferences_DaysInfo.clear();
-                preferences_DaysInfo.putAll(updatedInfoMap);
-            }
-            updatedInfoMap.clear();
-
-            Map<String, DayType.Type> updatedTypesMap = new HashMap<>();
-            for (String key : preferences_DaysTypes.keySet()) {
-                if (!key.startsWith(hash)) updatedTypesMap.put(key, preferences_DaysTypes.get(key));
-            }
-            if (updatedTypesMap.size() != preferences_DaysTypes.size()) {
-                preferences_DaysTypes.clear();
-                preferences_DaysTypes.putAll(updatedTypesMap);
-            }
-            updatedTypesMap.clear();
-
         } catch (Exception e) {
             Log.e(TAG, e.getMessage(), e);
             ToastExpander.showDebugMsg(getContext(), StringUtils.getMethodName(3) + ": " + e);
@@ -13573,4 +13650,31 @@ public class ContactsEvents {
         return intent;
     }
 
+    /**
+     * Удаляет активные незакреплённые уведомления старше {@link #NOTIFICATION_TIMEOUT_MS}.
+     */
+    void cleanupExpiredNotifications() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || context == null) return;
+        try {
+            NotificationManager nm = context.getSystemService(NotificationManager.class);
+            if (nm == null) return;
+
+            long now = System.currentTimeMillis();
+            for (android.service.notification.StatusBarNotification sbn : nm.getActiveNotifications()) {
+                android.app.Notification notification = sbn.getNotification();
+                if (notification == null) continue;
+
+                // Не трогаем закреплённые уведомления (ACTION_ATTACH и prefPriority > 1 / > 2)
+                boolean isOngoing = (notification.flags & android.app.Notification.FLAG_ONGOING_EVENT) != 0;
+                if (isOngoing) continue;
+
+                if (now - sbn.getPostTime() >= NOTIFICATION_TIMEOUT_MS) {
+                    nm.cancel(sbn.getTag(), sbn.getId());
+                }
+            }
+        } catch (Exception e) {
+            Log.e(TAG, e.getMessage(), e);
+            ToastExpander.showDebugMsg(context, StringUtils.getMethodName(3) + ": " + e);
+        }
+    }
 }

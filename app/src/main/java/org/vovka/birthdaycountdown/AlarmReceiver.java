@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 30.06.2026, 00:18
+ *  * Created by Vladimir Belov on 17.12.2026, 23:33
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 29.06.2026, 23:47
+ *  * Last modified 17.12.2026, 20:46
  *
  */
 
@@ -40,6 +40,7 @@ public class AlarmReceiver extends BroadcastReceiver {
             ContactsEvents eventsData = ContactsEvents.getInstance();
             eventsData.setToday();
             eventsData.initLanguage(context);
+            eventsData.cleanupExpiredNotifications();
 
             boolean isNeedNotify = !eventsData.preferences_notifications_days.isEmpty();
             boolean isNeedNotify2 = eventsData.isFeatureEnabled(Constants.FEATURE_NOTIFY_Q2) && !eventsData.preferences_notifications2_days.isEmpty();
@@ -51,7 +52,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 
                     if (isNeedNotify && intent.getIntExtra(Constants.EXTRA_QUEUE, 0) == 1) {
                         long lastNotify = eventsData.getLastNotifyForQueue(1);
-                        if (lastNotify == 0 || today - lastNotify > Constants.TIME_NOTIFY_COOLDOWN) {
+                        if (lastNotify == 0 || Math.abs(today - lastNotify) > Constants.TIME_NOTIFY_COOLDOWN) {
                             eventsData.showNotifications(1, false, Integer.toString(eventsData.preferences_notifications_channel_id));
 
                             eventsData.setLastNotifyForQueue(1, today);
@@ -69,7 +70,7 @@ public class AlarmReceiver extends BroadcastReceiver {
 
                     if (isNeedNotify2 && intent.getIntExtra(Constants.EXTRA_QUEUE, 0) == 2) {
                         long lastNotify = eventsData.getLastNotifyForQueue(2);
-                        if (lastNotify == 0 || today - lastNotify > Constants.TIME_NOTIFY_COOLDOWN) {
+                        if (lastNotify == 0 || Math.abs(today - lastNotify) > Constants.TIME_NOTIFY_COOLDOWN) {
                             eventsData.showNotifications(2, false, Integer.toString(eventsData.preferences_notifications2_channel_id));
 
                             eventsData.setLastNotifyForQueue(2, today);
