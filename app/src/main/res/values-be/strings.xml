@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
+  ~  * Created by Vladimir Belov on 21.12.2026, 21:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 09.12.2026, 14:05
+  ~  * Last modified 21.12.2026, 20:53
   ~  */
   -->
 
@@ -1085,7 +1085,9 @@
         <item>Вылучыце дзень тыдня</item>
         <item>Сетка дзён</item>
         <item>Каляровыя пазнакі падзей</item>
-        <item>🌗 Фазы Месяца</item>
+        <item>Фазы Месяца</item>
+        <item>Без водступаў у ячэйцы дня</item>
+        <item>Сціснуты шрыфт</item>
     </string-array>
 
     <string-array name="pref_widget_month_onclick_holidays_entries">

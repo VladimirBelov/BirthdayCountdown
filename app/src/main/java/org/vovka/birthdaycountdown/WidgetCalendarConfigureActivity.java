@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 09.12.2026, 14:54
+ *  * Created by Vladimir Belov on 21.12.2026, 21:13
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 09.12.2026, 10:41
+ *  * Last modified 21.12.2026, 20:41
  *
  */
 package org.vovka.birthdaycountdown;
@@ -83,6 +83,9 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
     private final ContactsEvents eventsData = ContactsEvents.getInstance();
     private List <String > widgetPref;
     private final List<String> prefElements = new ArrayList<>();
+    private final List<String> elementsIDs = new ArrayList<>();
+    private final List<String> elementsValues = new ArrayList<>();
+    private @Nullable Boolean lastAdvSettingsState = null;
     private final List <String > eventSourcesIds = new ArrayList < >();
     private final List <String > eventSourcesTitles = new ArrayList < >();
     private List <String > eventSourcesSelected = new ArrayList < >();
@@ -251,16 +254,18 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
             spinnerStartingMonthPosition = findViewById(R.id.spinnerStartingMonthPosition);
 
             //Элементы календаря
-            final List<String> elementsValues = Arrays.asList(getResources().getStringArray(R.array.widget_config_elements_entries));
-            final List<String> elementsIDs = Arrays.asList(getResources().getStringArray(R.array.widget_config_elements_values));
-
             spinnerElements = findViewById(R.id.spinnerElements);
-            spinnerElements.setItems(elementsValues);
             spinnerElements.setZeroSelectedTitle(getString(R.string.widget_config_month_sources_empty));
-
-            //Слушатель изменений выбора
             spinnerElements.setOnItemSelectedListener(selectedItems -> {
+                // Оставляем скрытые сейчас ID, чтобы они не затёрлись при переключении режима
+                List<String> preservedHiddenIds = new ArrayList<>();
+                for (String id : prefElements) {
+                    if (!elementsIDs.contains(id) && !id.equals(Constants.migration192)) {
+                        preservedHiddenIds.add(id);
+                    }
+                }
                 prefElements.clear();
+                prefElements.addAll(preservedHiddenIds);
                 for (String selectedItem : selectedItems) {
                     int index = elementsValues.indexOf(selectedItem);
                     if (index != -1) {
@@ -377,6 +382,8 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
                 } catch (ActivityNotFoundException e) { /**/ }
             });
 
+            setupElementsSpinner();
+
             // ===== ЗАПОЛНЕНИЕ UI ИЗ СОХРАНЁННЫХ НАСТРОЕК ВИДЖЕТА =====
             populateUIFromWidgetPref();
 
@@ -436,26 +443,19 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
 
             //Элементы календаря
             try {
-                List<String> elementsIDs = Arrays.asList(getResources().getStringArray(R.array.widget_config_elements_values));
-                List<String> elementsValues = Arrays.asList(getResources().getStringArray(R.array.widget_config_elements_entries));
                 prefElements.clear();
-                List<String> selectedElements = new ArrayList<>();
-                if (widgetPref.size() > 4) prefElements.addAll(Arrays.asList(widgetPref.get(4).split(Constants.REGEX_PLUS, -1)));
-                for (String item : prefElements) {
-                    if (elementsIDs.contains(item)) selectedElements.add(elementsValues.get(elementsIDs.indexOf(item)));
+                if (widgetPref.size() > 4 && !widgetPref.get(4).isEmpty()) {
+                    prefElements.addAll(Arrays.asList(widgetPref.get(4).split(Constants.REGEX_PLUS, -1)));
                 }
                 // Настройки сохранены (widgetPref не дефолтный), но маркера новой версии нет
                 boolean isOldWidget = widgetPref.size() > 4 && !prefElements.contains(Constants.migration192);
                 if (isOldWidget) {
                     String highlightDayKey = getString(R.string.widget_config_elements_highlight_day);
-                    // Если в старом виджете этой строки еще не было в UI —
-                    // принудительно взводим чекбокс в конфигураторе
-                    if (!selectedElements.contains(highlightDayKey)) {
-                        selectedElements.add(elementsValues.get(elementsIDs.indexOf(highlightDayKey)));
+                    if (!prefElements.contains(highlightDayKey)) {
+                        prefElements.add(highlightDayKey);
                     }
                 }
-
-                spinnerElements.setSelection(selectedElements);
+                applyElementsSelectionToSpinner();
             } catch (Exception e) {/**/}
 
             //Источники событий
@@ -716,12 +716,11 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
             int prefStartingMonthPosition = spinnerStartingMonthPosition.getSelectedItemPosition();
             if (prefStartingMonthPosition == Spinner.INVALID_POSITION) prefStartingMonthPosition = 0;
 
-            List<String> elementsIDs = Arrays.asList(getResources().getStringArray(R.array.widget_config_elements_values));
-            List<String> elementsValues = Arrays.asList(getResources().getStringArray(R.array.widget_config_elements_entries));
             final StringBuilder selectedElements = new StringBuilder();
-            for(final String item: spinnerElements.getSelectedStrings()) {
+            for (final String item : prefElements) {
+                if (item.isEmpty() || item.equals(Constants.migration192)) continue;
                 if (selectedElements.length() > 0) selectedElements.append("+");
-                selectedElements.append(elementsIDs.get(elementsValues.indexOf(item)));
+                selectedElements.append(item);
             }
             if (includeMigration) {
                 if (selectedElements.length() > 0) selectedElements.append("+");
@@ -831,6 +830,7 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
         setResult(Activity.RESULT_CANCELED);
         finish();
     }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -838,19 +838,23 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
         if (!localeAtCreate.equals(eventsData.currentLocale)) {
             recreate();
         } else {
+            setupElementsSpinner();
             updateVisibility();
         }
     }
+
     @Override
     protected void onSaveInstanceState(@NonNull final Bundle outState) {
         outState.putInt(AppWidgetManager.EXTRA_APPWIDGET_ID, this.widgetId);
         super.onSaveInstanceState(outState);
     }
+
     @Override
     protected void onRestoreInstanceState(@NonNull final Bundle savedInstanceState) {
         super.onRestoreInstanceState(savedInstanceState);
         this.widgetId = savedInstanceState.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID);
     }
+
     @Override
     public boolean onCreateOptionsMenu(final Menu menu) {
         getMenuInflater().inflate(R.menu.menu_widget_config, menu);
@@ -859,10 +863,11 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
         if (itemHelp != null) {
             itemHelp.setVisible(eventsData.isContextHelpAvailable());
         }
-// Обновляем видимость кнопки "Загрузить шаблон"
+        // Обновляем видимость кнопки "Загрузить шаблон"
         updateLoadTemplateVisibility(menu);
         return super.onCreateOptionsMenu(menu);
     }
+
     @Override
     public boolean onOptionsItemSelected(@NonNull final MenuItem item) {
         final int itemId = item.getItemId();
@@ -1375,6 +1380,11 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
                 findViewById(R.id.button_cancel).setVisibility(View.GONE);
             }
 
+            if (valueFontMagnify == null || checkFontMagnifyManual == null
+                    || seekFontMagnify == null || blockFontMagnifyManual == null) {
+                return;
+            }
+
             TransitionManager.beginDelayedTransition(findViewById(R.id.layout_main));
             int currentPaintFlags = valueFontMagnify.getPaintFlags();
             if (checkFontMagnifyManual.isChecked()) {
@@ -1393,64 +1403,111 @@ public class WidgetCalendarConfigureActivity extends AppCompatActivity {
             boolean isAdvSettings = eventsData.isFeatureEnabled(Constants.FEATURE_WIDGETS_MORE_SETTINGS);
             int advSettingsVisibility = isAdvSettings ? View.VISIBLE : View.GONE;
 
-            if (isAdvSettings) {
-                // Реакция на нажатие
-                findViewById(R.id.dividerOnClick).setVisibility(advSettingsVisibility);
-                findViewById(R.id.captionOnClick).setVisibility(advSettingsVisibility);
-                findViewById(R.id.blockOnClickCommon).setVisibility(advSettingsVisibility);
-                findViewById(R.id.blockOnClickHolidays).setVisibility(advSettingsVisibility);
+            // Реакция на нажатие
+            findViewById(R.id.dividerOnClick).setVisibility(advSettingsVisibility);
+            findViewById(R.id.captionOnClick).setVisibility(advSettingsVisibility);
+            findViewById(R.id.blockOnClickCommon).setVisibility(advSettingsVisibility);
+            findViewById(R.id.blockOnClickHolidays).setVisibility(advSettingsVisibility);
 
-                // Цвет фона
-                findViewById(R.id.dividerColorWidgetBackground).setVisibility(advSettingsVisibility);
-                findViewById(R.id.colorWidgetBackground).setVisibility(advSettingsVisibility);
+            // Цвет фона
+            findViewById(R.id.dividerColorWidgetBackground).setVisibility(advSettingsVisibility);
+            findViewById(R.id.colorWidgetBackground).setVisibility(advSettingsVisibility);
 
-                // Цвет дней
-                findViewById(R.id.dividerColorCommon).setVisibility(advSettingsVisibility);
-                findViewById(R.id.colorCommon).setVisibility(advSettingsVisibility);
-                findViewById(R.id.dividerColorToday).setVisibility(advSettingsVisibility);
-                findViewById(R.id.colorToday).setVisibility(advSettingsVisibility);
+            // Цвет дней
+            findViewById(R.id.dividerColorCommon).setVisibility(advSettingsVisibility);
+            findViewById(R.id.colorCommon).setVisibility(advSettingsVisibility);
+            findViewById(R.id.dividerColorToday).setVisibility(advSettingsVisibility);
+            findViewById(R.id.colorToday).setVisibility(advSettingsVisibility);
 
-                // Бордюр виджета
-                boolean showBorder = prefElements.contains(getString(R.string.widget_config_elements_border));
-                findViewById(R.id.dividerColorWidgetBorder).setVisibility(showBorder ? View.VISIBLE : View.GONE);
-                findViewById(R.id.colorWidgetBorder).setVisibility(showBorder ? View.VISIBLE : View.GONE);
+            // Бордюр виджета
+            int borderVisibility = isAdvSettings && prefElements.contains(getString(R.string.widget_config_elements_border))
+                    ? View.VISIBLE : View.GONE;
+            findViewById(R.id.dividerColorWidgetBorder).setVisibility(borderVisibility);
+            findViewById(R.id.colorWidgetBorder).setVisibility(borderVisibility);
 
-                // Заголовок месяца (Month title) - влияет на цвет заголовка, фон заголовка и стрелки
-                boolean showMonthTitle = prefElements.contains(getString(R.string.widget_config_elements_month));
-                findViewById(R.id.dividerColorHeader).setVisibility(showMonthTitle ? View.VISIBLE : View.GONE);
-                findViewById(R.id.colorMonthTitle).setVisibility(showMonthTitle ? View.VISIBLE : View.GONE);
-                findViewById(R.id.dividerColorHeaderBack).setVisibility(showMonthTitle ? View.VISIBLE : View.GONE);
-                findViewById(R.id.colorHeaderBack).setVisibility(showMonthTitle ? View.VISIBLE : View.GONE);
-                findViewById(R.id.dividerColorArrows).setVisibility(showMonthTitle ? View.VISIBLE : View.GONE);
-                findViewById(R.id.colorArrows).setVisibility(showMonthTitle ? View.VISIBLE : View.GONE);
+            // Заголовок месяца (Month title) - влияет на цвет заголовка, фон заголовка и стрелки
+            int monthTitleVisibility = isAdvSettings && prefElements.contains(getString(R.string.widget_config_elements_month))
+                    ? View.VISIBLE : View.GONE;
+            findViewById(R.id.dividerColorHeader).setVisibility(monthTitleVisibility);
+            findViewById(R.id.colorMonthTitle).setVisibility(monthTitleVisibility);
+            findViewById(R.id.dividerColorHeaderBack).setVisibility(monthTitleVisibility);
+            findViewById(R.id.colorHeaderBack).setVisibility(monthTitleVisibility);
+            findViewById(R.id.dividerColorArrows).setVisibility(monthTitleVisibility);
+            findViewById(R.id.colorArrows).setVisibility(monthTitleVisibility);
 
-                // Дни недели (Weekdays labels)
-                boolean showWeekdays = prefElements.contains(getString(R.string.widget_config_elements_weeks));
-                findViewById(R.id.dividerColorWeeks).setVisibility(showWeekdays ? View.VISIBLE : View.GONE);
-                findViewById(R.id.colorWeeks).setVisibility(showWeekdays ? View.VISIBLE : View.GONE);
+            // Дни недели (Weekdays labels)
+            int weekdaysVisibility = isAdvSettings && prefElements.contains(getString(R.string.widget_config_elements_weeks))
+                    ? View.VISIBLE : View.GONE;
+            findViewById(R.id.dividerColorWeeks).setVisibility(weekdaysVisibility);
+            findViewById(R.id.colorWeeks).setVisibility(weekdaysVisibility);
 
-                // Сетка
-                boolean showGrid = prefElements.contains(getString(R.string.widget_config_elements_grid));
-                findViewById(R.id.dividerColorGrid).setVisibility(showGrid ? View.VISIBLE : View.GONE);
-                findViewById(R.id.colorGrid).setVisibility(showGrid ? View.VISIBLE : View.GONE);
+            // Сетка
+            int gridVisibility = isAdvSettings && prefElements.contains(getString(R.string.widget_config_elements_grid))
+                    ? View.VISIBLE : View.GONE;
+            findViewById(R.id.dividerColorGrid).setVisibility(gridVisibility);
+            findViewById(R.id.colorGrid).setVisibility(gridVisibility);
 
-                // Фазы луны
-                findViewById(R.id.dividerMoon).setVisibility(showMoonPhases ? View.VISIBLE : View.GONE);
-                findViewById(R.id.colorMoon).setVisibility(showMoonPhases ? View.VISIBLE : View.GONE);
+            // Фазы луны (цвет)
+            int moonColorVisibility = isAdvSettings && showMoonPhases ? View.VISIBLE : View.GONE;
+            findViewById(R.id.dividerMoon).setVisibility(moonColorVisibility);
+            findViewById(R.id.colorMoon).setVisibility(moonColorVisibility);
 
-                // Цветные метки событий
-                boolean showColorDots = prefElements.contains(getString(R.string.widget_config_elements_dots));
-                findViewById(R.id.dividerColorDots).setVisibility(showColorDots ? View.VISIBLE : View.GONE);
-                findViewById(R.id.blockColorDots).setVisibility(showColorDots ? View.VISIBLE : View.GONE);
-                findViewById(R.id.hintColorDots).setVisibility(showColorDots ? View.VISIBLE : View.GONE);
-
-            }
+            // Цветные метки событий
+            int colorDotsVisibility = isAdvSettings && prefElements.contains(getString(R.string.widget_config_elements_dots))
+                    ? View.VISIBLE : View.GONE;
+            findViewById(R.id.dividerColorDots).setVisibility(colorDotsVisibility);
+            findViewById(R.id.blockColorDots).setVisibility(colorDotsVisibility);
+            findViewById(R.id.hintColorDots).setVisibility(colorDotsVisibility);
 
             //Подсказки
             findViewById(R.id.hints).setVisibility(isAdvSettings ? View.GONE : View.VISIBLE);
+
         } catch (final Exception e) {
             Log.e(TAG, e.getMessage(), e);
             ToastExpander.showDebugMsg(this, StringUtils.getMethodName(3) + ": " + e);
         }
     }
+
+    private boolean isAdvancedElement(@NonNull String elementId) {
+        return elementId.equals(getString(R.string.widget_config_elements_margins))
+                || elementId.equals(getString(R.string.widget_config_elements_dots))
+                || elementId.equals(getString(R.string.widget_config_elements_no_padding))
+                || elementId.equals(getString(R.string.widget_config_elements_condensed_font));
+    }
+
+    private void setupElementsSpinner() {
+        boolean isAdvSettings = eventsData.isFeatureEnabled(Constants.FEATURE_WIDGETS_MORE_SETTINGS);
+        if (lastAdvSettingsState != null && lastAdvSettingsState == isAdvSettings) {
+            return;
+        }
+        lastAdvSettingsState = isAdvSettings;
+
+        String[] allIds = getResources().getStringArray(R.array.widget_config_elements_values);
+        String[] allValues = getResources().getStringArray(R.array.widget_config_elements_entries);
+
+        elementsIDs.clear();
+        elementsValues.clear();
+        int count = Math.min(allIds.length, allValues.length);
+        for (int i = 0; i < count; i++) {
+            if (isAdvSettings || !isAdvancedElement(allIds[i])) {
+                elementsIDs.add(allIds[i]);
+                elementsValues.add(allValues[i]);
+            }
+        }
+
+        spinnerElements.setItems(new ArrayList<>(elementsValues));
+        applyElementsSelectionToSpinner();
+    }
+
+    private void applyElementsSelectionToSpinner() {
+        List<String> selectedElements = new ArrayList<>();
+        for (String item : prefElements) {
+            int index = elementsIDs.indexOf(item);
+            if (index != -1) {
+                selectedElements.add(elementsValues.get(index));
+            }
+        }
+        spinnerElements.setSelection(selectedElements);
+    }
+
 }

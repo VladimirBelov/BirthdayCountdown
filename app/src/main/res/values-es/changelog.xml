@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
+  ~  * Created by Vladimir Belov on 21.12.2026, 21:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 09.12.2026, 14:37
+  ~  * Last modified 21.12.2026, 20:57
   ~  */
   -->
 
@@ -15,6 +15,7 @@
         <item>La lista de eventos del día en el calendario ahora es interactiva: puede tocar un evento para realizar una acción</item>
         <item>🤖 Optimización para Android 17 (se reescribieron los widgets de lista)</item>
         <item>🌗 Añadida la visualización de las fases lunares al widget de calendario</item>
+        <item>Corrección de errores</item>
 
         <item>#1.9.3</item>
         <item>⚪ Añadido tema blanco</item>

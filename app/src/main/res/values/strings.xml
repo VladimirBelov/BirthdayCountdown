@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
+  ~  * Created by Vladimir Belov on 21.12.2026, 21:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 09.12.2026, 14:05
+  ~  * Last modified 21.12.2026, 17:42
   ~  */
   -->
 
@@ -1085,7 +1085,9 @@ Long click on item to select color"</string>
         <item>Highlight day of week</item>
         <item>Day grid</item>
         <item>Colored events markers</item>
-        <item>🌗 Moon phases</item>
+        <item>Moon phases</item>
+        <item>No padding inside day cell</item>
+        <item>Condensed font</item>
     </string-array>
 
     <string-array name="pref_widget_month_onclick_holidays_entries">
@@ -2752,6 +2754,8 @@ Long click on item to select color"</string>
     <string name="widget_config_elements_grid" translatable="false">9</string>
     <string name="widget_config_elements_dots" translatable="false">10</string>
     <string name="widget_config_elements_moon_phases" translatable="false">11</string>
+    <string name="widget_config_elements_no_padding" translatable="false">12</string>
+    <string name="widget_config_elements_condensed_font" translatable="false">13</string>
     <string-array name="widget_config_elements_values" translatable="false">
         <item>@string/widget_config_elements_month</item>
         <item>@string/widget_config_elements_year</item>
@@ -2764,6 +2768,8 @@ Long click on item to select color"</string>
         <item>@string/widget_config_elements_grid</item>
         <item>@string/widget_config_elements_dots</item>
         <item>@string/widget_config_elements_moon_phases</item>
+        <item>@string/widget_config_elements_no_padding</item>
+        <item>@string/widget_config_elements_condensed_font</item>
     </string-array>
 
     <string name="previous_month_arrow" translatable="false">˄</string>

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 09.12.2026, 14:54
+  ~  * Created by Vladimir Belov on 21.12.2026, 21:13
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 09.12.2026, 14:08
+  ~  * Last modified 21.12.2026, 20:53
   ~  */
   -->
 
@@ -1085,7 +1085,9 @@ Cliquez longuement sur l'élément pour sélectionner la couleur"</string>
         <item>Mettre en évidence le jour de la semaine</item>
         <item>Grille des jours</item>
         <item>"Étiquettes d'événements colorées"</item>
-        <item>🌗 Phases de la Lune</item>
+        <item>Phases de la Lune</item>
+        <item>Sans marge interne dans la case</item>
+        <item>Police condensée</item>
     </string-array>
 
     <string-array name="pref_widget_month_onclick_holidays_entries">

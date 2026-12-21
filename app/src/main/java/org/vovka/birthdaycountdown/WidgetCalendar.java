@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 16.12.2026, 12:31
+ *  * Created by Vladimir Belov on 21.12.2026, 21:13
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 16.12.2026, 12:23
+ *  * Last modified 21.12.2026, 16:46
  *
  */
 
@@ -89,6 +89,8 @@ public class WidgetCalendar extends AppWidgetProvider {
     private boolean enableGrid;
     private boolean enableColorDots;
     private boolean enableMoonPhases;
+    private boolean disableInternalPadding;
+    private boolean enableCondensedFont;
     private boolean highlightDayOfWeek;
     private boolean weekdaysFromSunday;
     private float fontMagnify_Month;
@@ -370,6 +372,8 @@ public class WidgetCalendar extends AppWidgetProvider {
             highlightDayOfWeek = prefElements.contains(res.getString(R.string.widget_config_elements_highlight_weekday));
             final boolean drawBorder = prefElements.contains(res.getString(R.string.widget_config_elements_border));
             enableMoonPhases = prefElements.contains(res.getString(R.string.widget_config_elements_moon_phases));
+            disableInternalPadding = prefElements.contains(res.getString(R.string.widget_config_elements_no_padding));
+            enableCondensedFont = prefElements.contains(res.getString(R.string.widget_config_elements_condensed_font));
 
             boolean isPre192Config = !prefElements.contains(Constants.migration192);
             if (isPre192Config) {
@@ -910,8 +914,21 @@ public class WidgetCalendar extends AppWidgetProvider {
             boolean isToday = inYear && inMonth && (cal.get(Calendar.DAY_OF_YEAR) == today);
             @ColorInt Integer color;
 
+            if (disableInternalPadding) {
+                if (enableCondensedFont) {
+                    cellRv = new RemoteViews(context.getPackageName(), R.layout.cell_day_condensed_no_padding);
+                } else {
+                    cellRv = new RemoteViews(context.getPackageName(), R.layout.cell_day_no_padding);
+                }
+            } else {
+                if (enableCondensedFont) {
+                    cellRv = new RemoteViews(context.getPackageName(), R.layout.cell_day_condensed);
+                } else {
+                    cellRv = new RemoteViews(context.getPackageName(), R.layout.cell_day);
+                }
+            }
+
             //Рамка
-            cellRv = new RemoteViews(context.getPackageName(), R.layout.cell_day);
             if (isToday) {
                 color = Color.alpha(colorToday) == 0 ? colorCommon : colorToday;
                 //todo: сделать различные варианты выделения "сегодня": рамка, подчёркивание
