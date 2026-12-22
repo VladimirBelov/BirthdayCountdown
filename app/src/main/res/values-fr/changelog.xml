@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 21.12.2026, 21:13
+  ~  * Created by Vladimir Belov on 22.12.2026, 19:01
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 21.12.2026, 20:57
+  ~  * Last modified 22.12.2026, 18:54
   ~  */
   -->
 
@@ -14,7 +14,7 @@
     <item>#1.9.4</item>
     <item>La liste des événements du jour dans le calendrier est désormais interactive : vous pouvez appuyer sur un événement pour effectuer une action</item>
     <item>🤖 Optimisation pour Android 17 (les widgets de liste ont été réécrits)</item>
-    <item>"🌗 Ajout de l'affichage des phases de la Lune au widget de calendrier"</item>
+    <item>"🌗 Ajout de l'affichage des phases de la Lune au widget calendrier ainsi que d'options supplémentaires de police et d'espacement"</item>
     <item>Corrections de bugs</item>
 
     <item>#1.9.3</item>
