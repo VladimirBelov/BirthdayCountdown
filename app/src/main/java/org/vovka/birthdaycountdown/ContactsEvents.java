@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 17.12.2026, 23:33
+ *  * Created by Vladimir Belov on 23.12.2026, 14:57
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 17.12.2026, 23:11
+ *  * Last modified 23.12.2026, 11:38
  *
  */
 
@@ -87,6 +87,7 @@ import org.vovka.birthdaycountdown.utils.AppDateUtils;
 import org.vovka.birthdaycountdown.utils.DeviceTools;
 import org.vovka.birthdaycountdown.utils.ImageUtils;
 import org.vovka.birthdaycountdown.utils.StringUtils;
+import org.vovka.birthdaycountdown.utils.WidgetPhotoBudget;
 
 import java.io.BufferedInputStream;
 import java.io.BufferedReader;
@@ -6286,7 +6287,7 @@ public class ContactsEvents {
             // Early return, если bitmap не получен
             if (loadResult.bitmap == null) return new EventPhoto(null, null);
 
-            Bitmap bm = loadResult.bitmap;
+            Bitmap bm = ImageUtils.ensureSrgb(loadResult.bitmap);
             PhotoType type = loadResult.type;
             boolean addMourningTape = loadResult.addMourningTape;
             boolean makeSquared = suggestSquared;
@@ -6316,7 +6317,7 @@ public class ContactsEvents {
             }
 
             // Делаем квадратным, если нужно
-            if (makeSquared) {
+            if (makeSquared && bmHeight != bmWidth) {
                 if (bmHeight > bmWidth) {
                     //noinspection SuspiciousNameCombination
                     bm = Bitmap.createBitmap(bm, 0, (bmHeight - bmWidth) / 2, bmWidth, bmWidth);
@@ -6347,6 +6348,7 @@ public class ContactsEvents {
             return new EventPhoto(null, null);
         }
     }
+
 
     /** Загружает bitmap для события из различных источников
      * @param singleEventArray Данные события
@@ -6379,11 +6381,14 @@ public class ContactsEvents {
                     options.inJustDecodeBounds = true;
                     BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length, options);
 
-                    final int TARGET_SIZE = 512;
+                    final int TARGET_SIZE = WidgetPhotoBudget.MAX_PHOTO_SIDE_PX;
                     options.inSampleSize = ImageUtils.calculateInSampleSize(
                             options.outWidth, options.outHeight, TARGET_SIZE, TARGET_SIZE);
                     options.inJustDecodeBounds = false;
                     options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        options.inPreferredColorSpace = android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB);
+                    }
 
                     Bitmap bm = BitmapFactory.decodeByteArray(decodedBytes, 0, decodedBytes.length, options);
                     if (bm != null) return new BitmapLoadResult(bm, PhotoType.EVENT_PHOTO, false);
@@ -6454,10 +6459,15 @@ public class ContactsEvents {
                     photo_stream = ContactsContract.Contacts.openContactPhotoInputStream(contentResolver, contactUri, true);
                     if (photo_stream != null) {
                         buf = new BufferedInputStream(photo_stream);
-                        final int TARGET_SIZE = 512;
+
+                        final int TARGET_SIZE = WidgetPhotoBudget.MAX_PHOTO_SIDE_PX;
                         options.inSampleSize = ImageUtils.calculateInSampleSize(
                                 options.outWidth, options.outHeight, TARGET_SIZE, TARGET_SIZE);
                         options.inJustDecodeBounds = false;
+                        options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            options.inPreferredColorSpace = android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB);
+                        }
 
                         Bitmap bm = BitmapFactory.decodeStream(buf, null, options);
                         buf.close();

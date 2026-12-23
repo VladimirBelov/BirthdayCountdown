@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 03.12.2026, 13:13
+ *  * Created by Vladimir Belov on 23.12.2026, 14:57
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 03.12.2026, 12:24
+ *  * Last modified 23.12.2026, 14:53
  *
  */
 
@@ -1019,7 +1019,7 @@ public class WidgetConfigureActivity extends AppCompatActivity {
 
         if (itemId == R.id.menu_ok) {
             List<String> allSelectedItems = ((RecyclerListFragment) spinnerEventInfo.fragment).adapter.getAllSelectedItems();
-            allSelectedItems.remove(getString(R.string.pref_EventInfo_Border));
+            //allSelectedItems.remove(getString(R.string.pref_EventInfo_Border));
             if (allSelectedItems.isEmpty()) {
                 ToastExpander.showInfoMsg(getApplicationContext(), getString(R.string.msg_no_selection));
             } else {

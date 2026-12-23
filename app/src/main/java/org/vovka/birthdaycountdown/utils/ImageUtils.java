@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 17.12.2026, 18:19
+ *  * Created by Vladimir Belov on 23.12.2026, 14:57
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 17.12.2026, 13:35
+ *  * Last modified 23.12.2026, 11:36
  *
  */
 
@@ -23,6 +23,7 @@ import android.graphics.RectF;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.util.Base64;
 import android.util.Log;
 import android.util.SparseIntArray;
@@ -90,6 +91,7 @@ public class ImageUtils {
 
     //https://stackoverflow.com/questions/21633637/rounded-corners-android-image-buttons
     public static Bitmap toRoundCorner(@NonNull Bitmap bitmap, int pixelsX, int pixelsY) {
+        bitmap = ensureSrgb(bitmap);
         if (pixelsX <= 0 && pixelsY <= 0) return bitmap;
 
         Bitmap output = Bitmap.createBitmap(bitmap.getWidth(), bitmap.getHeight(), Bitmap.Config.ARGB_8888);
@@ -105,6 +107,26 @@ public class ImageUtils {
         paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.SRC_IN));
         canvas.drawBitmap(bitmap, rect, rect, paint);
         return output;
+    }
+
+    @NonNull
+    public static Bitmap ensureSrgb(@NonNull Bitmap bitmap) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            boolean isSrgb = bitmap.getColorSpace() == null || bitmap.getColorSpace().isSrgb();
+            boolean isArgb8888 = bitmap.getConfig() == Bitmap.Config.ARGB_8888;
+            if (!isSrgb || !isArgb8888) {
+                Bitmap srgb = Bitmap.createBitmap(
+                        bitmap.getWidth(),
+                        bitmap.getHeight(),
+                        Bitmap.Config.ARGB_8888,
+                        true,
+                        android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB)
+                );
+                new Canvas(srgb).drawBitmap(bitmap, 0, 0, null);
+                return srgb;
+            }
+        }
+        return bitmap;
     }
 
     /**
@@ -692,19 +714,26 @@ public class ImageUtils {
     public static Bitmap decodeSampledIconFile(@NonNull String path, int targetSizePx) {
         try {
             // 1. Читаем только размеры
-            BitmapFactory.Options opts = new BitmapFactory.Options();
-            opts.inJustDecodeBounds = true;
-            BitmapFactory.decodeFile(path, opts);
-            if (opts.outWidth <= 0 || opts.outHeight <= 0) return null;
-            // 2. Вычисляем inSampleSize
-            opts.inSampleSize = calculateInSampleSize(opts.outWidth, opts.outHeight, targetSizePx, targetSizePx);
-            opts.inJustDecodeBounds = false;
-            // 3. Явно указываем конфигурацию с поддержкой прозрачности
-            opts.inPreferredConfig = Bitmap.Config.ARGB_8888;
-            // 4. Сохраняем premultiplied alpha (стандартное поведение для корректного смешивания)
-            opts.inPremultiplied = true;
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            options.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(path, options);
+            if (options.outWidth <= 0 || options.outHeight <= 0) return null;
 
-            return BitmapFactory.decodeFile(path, opts);
+            // 2. Вычисляем inSampleSize
+            // 3. Явно указываем конфигурацию с поддержкой прозрачности
+            final int TARGET_SIZE = WidgetPhotoBudget.MAX_PHOTO_SIDE_PX;
+            options.inSampleSize = ImageUtils.calculateInSampleSize(
+                    options.outWidth, options.outHeight, TARGET_SIZE, TARGET_SIZE);
+            options.inJustDecodeBounds = false;
+            options.inPreferredConfig = Bitmap.Config.ARGB_8888;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                options.inPreferredColorSpace = android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB);
+            }
+
+            // 4. Сохраняем premultiplied alpha (стандартное поведение для корректного смешивания)
+            options.inPremultiplied = true;
+
+            return BitmapFactory.decodeFile(path, options);
         } catch (Exception e) {
             Log.e(TAG, "decodeSampledIconFile: " + path, e);
             return null;

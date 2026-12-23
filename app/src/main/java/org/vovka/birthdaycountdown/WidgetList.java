@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 02.12.2026, 15:42
+ *  * Created by Vladimir Belov on 23.12.2026, 14:57
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 02.12.2026, 15:01
+ *  * Last modified 23.12.2026, 14:22
  *
  */
 
@@ -184,17 +184,25 @@ public class WidgetList extends AppWidgetProvider {
                 } catch (Exception e) { /* */}
             }
 
-            //Иначе не скрывается caption_bar
-            views.setInt(R.id.caption_bar, Constants.METHOD_SET_BACKGROUND_COLOR,
-                    !prefWidgetCaption.isEmpty() || eventsData.preferences_debug_on ? colorWidgetBackground : 0);
-            views.setInt(R.id.widget_list, Constants.METHOD_SET_BACKGROUND_COLOR, colorWidgetBackground);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                views.setInt(R.id.caption_bar, Constants.METHOD_SET_BACKGROUND_COLOR, Color.TRANSPARENT);
+                views.setInt(R.id.widget_list, Constants.METHOD_SET_BACKGROUND_COLOR, Color.TRANSPARENT);
+                views.setInt(R.id.widget_frame, Constants.METHOD_SET_BACKGROUND_RES, R.drawable.widget_bg_rounded);
+                views.setColorStateList(R.id.widget_frame, "setBackgroundTintList", android.content.res.ColorStateList.valueOf(colorWidgetBackground));
+                views.setBoolean(R.id.widget_frame, "setClipToOutline", true);
+            } else {
+                //Иначе не скрывается caption_bar
+                views.setInt(R.id.caption_bar, Constants.METHOD_SET_BACKGROUND_COLOR,
+                        !prefWidgetCaption.isEmpty() || eventsData.preferences_debug_on ? colorWidgetBackground : 0);
+                views.setInt(R.id.widget_list, Constants.METHOD_SET_BACKGROUND_COLOR, colorWidgetBackground);
+            }
 
             //Если события есть - рисуем бордюр, иначе - прозрачность
             if (eventsToShow > 0 && (widgetPref_eventInfo.isEmpty() ? eventsData.preferences_widgets_event_info.contains(res.getString(R.string.pref_EventInfo_Border_ID))
                     : widgetPref_eventInfo.contains(res.getString(R.string.pref_EventInfo_Border_ID)))) {
-                views.setInt(R.id.widget_layout, Constants.METHOD_SET_BACKGROUND_RES, ImageUtils.getWidgetBorder(colorWidgetBorder, context, true));
+                views.setInt(R.id.widget_layout, Constants.METHOD_SET_BACKGROUND_RES, ImageUtils.getWidgetBorder(colorWidgetBorder, context, false));
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    views.setViewPadding(R.id.widget_frame, 10, 10, 10, 10);
+                    views.setViewPadding(R.id.widget_frame, 1, 1, 1, 1);
                 }
             } else {
                 views.setInt(R.id.widget_layout, Constants.METHOD_SET_BACKGROUND_RES, 0);

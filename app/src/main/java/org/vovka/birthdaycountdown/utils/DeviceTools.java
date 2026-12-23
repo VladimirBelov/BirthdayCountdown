@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 17.12.2026, 18:19
+ *  * Created by Vladimir Belov on 23.12.2026, 14:57
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 17.12.2026, 13:59
+ *  * Last modified 23.12.2026, 13:37
  *
  */
 
@@ -52,6 +52,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -104,6 +105,24 @@ public class DeviceTools {
 
     public static boolean isSamsung() {
         return Build.MANUFACTURER.equalsIgnoreCase("samsung");
+    }
+
+    @SuppressLint("PrivateApi")
+    public static boolean isHyperOS() {
+        String brand = Build.BRAND != null ? Build.BRAND.toLowerCase(Locale.ROOT) : "";
+        String manufacturer = Build.MANUFACTURER != null ? Build.MANUFACTURER.toLowerCase(Locale.ROOT) : "";
+        if (!brand.contains("xiaomi") && !brand.contains("redmi") && !brand.contains("poco")
+                && !manufacturer.contains("xiaomi")) {
+            return false;
+        }
+        try {
+            Class<?> clazz = Class.forName("android.os.SystemProperties");
+            Method get = clazz.getMethod("get", String.class, String.class);
+            String hyperVer = (String) get.invoke(null, "ro.mi.os.version.name", "");
+            return hyperVer != null && !hyperVer.isEmpty();
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public static boolean isWidgetSupportConfig() {

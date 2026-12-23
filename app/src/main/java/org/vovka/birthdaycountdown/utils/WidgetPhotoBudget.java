@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 03.12.2026, 13:13
+ *  * Created by Vladimir Belov on 23.12.2026, 14:57
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 03.12.2026, 12:23
+ *  * Last modified 23.12.2026, 13:38
  *
  */
 
@@ -66,7 +66,12 @@ public class WidgetPhotoBudget {
         DisplayMetrics dm = context.getResources().getDisplayMetrics();
         final int sw = Math.min(dm.widthPixels, dm.heightPixels);
         final int sh = Math.max(dm.widthPixels, dm.heightPixels);
-        long budgetBytes = Math.max(0, Math.max(1024L * 1024, Math.min(10L * 1024 * 1024, (6L * sw * sh) / 2)) - reservedBytes);
+        //long budgetBytes = Math.max(0, Math.max(1024L * 1024, Math.min(10L * 1024 * 1024, (6L * sw * sh) / 2)) - reservedBytes);
+        //long budgetBytes = Math.max(0, Math.max(512L * 1024, Math.min(2560L * 1024, (6L * sw * sh) / 4)) - reservedBytes);
+        long maxBudget = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM && DeviceTools.isHyperOS())
+                ? 1200L * 1024
+                : 10L * 1024 * 1024;
+        long budgetBytes = Math.max(0, Math.max(512L * 1024, Math.min(maxBudget, (6L * sw * sh) / 2)) - reservedBytes);
 
         // Читаем коэффициент фото напрямую из настройки (позиция 1, элемент 2)
         double resizeFactor = 1.0;
