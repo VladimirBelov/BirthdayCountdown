@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 22.12.2026, 19:01
+  ~  * Created by Vladimir Belov on 24.12.2026, 15:47
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 22.12.2026, 18:53
+  ~  * Last modified 24.12.2026, 15:43
   ~  */
   -->
 
@@ -15,6 +15,7 @@
         <item>Die Tagesereignisliste im Kalender ist jetzt interaktiv – Sie können auf ein Ereignis tippen, um eine Aktion auszuführen</item>
         <item>🤖 Optimierung für Android 17 (Listen-Widgets wurden neu geschrieben)</item>
         <item>🌗 Anzeige der Mondphasen sowie zusätzliche Schrift- und Abstandsoptionen zum Kalender-Widget hinzugefügt</item>
+        <item>Die Farbe der Trennlinien in Listen-Widgets entspricht jetzt der Rahmenfarbe</item>
         <item>Fehlerbehebungen</item>
 
         <item>#1.9.3</item>

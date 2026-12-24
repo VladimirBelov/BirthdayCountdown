@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 03.12.2026, 13:13
+ *  * Created by Vladimir Belov on 24.12.2026, 15:47
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 03.12.2026, 12:23
+ *  * Last modified 24.12.2026, 15:21
  *
  */
 
@@ -14,6 +14,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.TextUtils;
@@ -25,8 +26,10 @@ import android.view.View;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.text.HtmlCompat;
 
 import org.vovka.birthdaycountdown.utils.AppDateUtils;
@@ -82,6 +85,9 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
     private List<String> widgetPref;
     private List<String> widgetPref_eventInfo = new ArrayList<>();
     private int widgetPref_onClick = 0;
+    private boolean showDividers = false;
+    @ColorInt
+    private int colorWidgetBorder = 0;
     private int columnToExpand = 0;
     private ContactsEvents eventsData;
     /** Подсвечивать цветом события всю строку */
@@ -127,6 +133,18 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
                 try {
                     widgetPref_onClick = Integer.parseInt(widgetPref.get(12));
                 } catch (NumberFormatException ignored) { /**/ }
+            }
+
+            showDividers = widgetPref_eventInfo.contains(localizedResources.getString(R.string.pref_EventInfo_Dividers_ID));
+
+            colorWidgetBorder = ContextCompat.getColor(context, R.color.pref_Widgets_Color_WidgetBorder_default);
+            if (widgetPref.size() > 5 && !widgetPref.get(5).isEmpty()) {
+                try {
+                    String[] prefColors = widgetPref.get(5).split(Constants.REGEX_PLUS, -1);
+                    if (prefColors.length > 1 && !prefColors[1].isEmpty()) {
+                        colorWidgetBorder = Color.parseColor(prefColors[1]);
+                    }
+                } catch (Exception ignored) { /**/ }
             }
 
             final String prefSignature = TextUtils.join(",", widgetPref);
@@ -386,6 +404,16 @@ public class WidgetListDataProvider implements RemoteViewsService.RemoteViewsFac
                 views.setTextColor(id, eventsData.preferences_widgets_color_default);
                 views.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, sizeForWidgetElement);
                 views.setViewVisibility(id, View.VISIBLE);
+            }
+
+            //Цвет разделителей списка
+            if (showDividers && position < eventListView.size() - 1) {
+                int alpha = Math.round(Color.alpha(colorWidgetBorder) * 0.38f);
+                int dividerColor = Color.argb(alpha, Color.red(colorWidgetBorder), Color.green(colorWidgetBorder), Color.blue(colorWidgetBorder));
+                views.setInt(R.id.item_divider, Constants.METHOD_SET_BACKGROUND_COLOR, dividerColor);
+                views.setViewVisibility(R.id.item_divider, View.VISIBLE);
+            } else {
+                views.setViewVisibility(R.id.item_divider, View.GONE);
             }
 
             Intent clickIntent = new Intent();

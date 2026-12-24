@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 24.12.2026, 14:33
+ *  * Created by Vladimir Belov on 24.12.2026, 15:47
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 24.12.2026, 14:01
+ *  * Last modified 24.12.2026, 15:11
  *
  */
 
@@ -78,12 +78,7 @@ public class WidgetPhotoList extends AppWidgetProvider {
                 widgetPref_eventInfo = Arrays.asList(widgetPref.get(4).split(Constants.REGEX_PLUS));
             }
 
-            RemoteViews views;
-            if (widgetPref_eventInfo.contains(res.getString(R.string.pref_EventInfo_Dividers_ID))) {
-                views = new RemoteViews(context.getPackageName(), R.layout.widgetlist_dividers);
-            } else {
-                views = new RemoteViews(context.getPackageName(), R.layout.widgetlist);
-            }
+            RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widgetlist);
 
             //Кнопка настроек
             if (DeviceTools.isWidgetSupportConfig() && !widgetPref_eventInfo.contains(res.getString(R.string.pref_EventInfo_ButtonConfig_ID))) {

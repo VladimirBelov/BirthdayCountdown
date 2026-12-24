@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 23.12.2026, 16:22
+ *  * Created by Vladimir Belov on 24.12.2026, 15:47
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 23.12.2026, 16:19
+ *  * Last modified 24.12.2026, 14:59
  *
  */
 
@@ -78,13 +78,7 @@ public class WidgetList extends AppWidgetProvider {
                 widgetPref_eventInfo = Arrays.asList(widgetPref.get(4).split(Constants.REGEX_PLUS));
             }
 
-            RemoteViews views;
-            // https://stackoverflow.com/questions/9953892/how-to-put-divider-at-particular-position-in-an-android-list-view
-            if (widgetPref_eventInfo.contains(res.getString(R.string.pref_EventInfo_Dividers_ID))) {
-                views = new RemoteViews(eventsData.getContext().getPackageName(), R.layout.widgetlist_dividers);
-            } else {
-                views = new RemoteViews(eventsData.getContext().getPackageName(), R.layout.widgetlist);
-            }
+            RemoteViews views = new RemoteViews(eventsData.getContext().getPackageName(), R.layout.widgetlist);
 
             //Кнопка настроек
             if (DeviceTools.isWidgetSupportConfig() && !widgetPref_eventInfo.contains(res.getString(R.string.pref_EventInfo_ButtonConfig_ID))) {

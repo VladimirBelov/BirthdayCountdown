@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 29.05.2026, 21:47
+  ~  * Created by Vladimir Belov on 24.12.2026, 15:47
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 29.05.2026, 21:08
+  ~  * Last modified 24.12.2026, 15:26
   ~  */
   -->
 
@@ -11,47 +11,64 @@
     android:id="@+id/eventEntry"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="horizontal">
+    android:orientation="vertical">
 
-    <ImageView
-        android:id="@+id/eventPhoto"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="top"
-        android:contentDescription="@string/hint_ContactIcon"
-        android:layout_marginEnd="4dp"
-        android:scaleType="fitCenter" />
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/eventPhoto"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:contentDescription="@string/hint_ContactIcon"
+            android:layout_marginEnd="4dp"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/eventCaption1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="3"
+            android:gravity="start"
+            android:fontFamily="sans-serif-condensed"
+            android:contentDescription="@string/hint_EventDetails"
+            android:textColor="@color/white" />
+
+        <TextView
+            android:id="@+id/eventCaption2"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="start"
+            android:paddingStart="1dp"
+            android:fontFamily="sans-serif-condensed"
+            android:contentDescription="@string/hint_EventDetails"
+            android:textColor="@color/white" />
+
+        <TextView
+            android:id="@+id/eventCaption3"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="start"
+            android:paddingStart="1dp"
+            android:fontFamily="sans-serif-condensed"
+            android:contentDescription="@string/hint_EventDetails"
+            android:textColor="@color/white" />
+
+    </LinearLayout>
 
     <TextView
-        android:id="@+id/eventCaption1"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="3"
-        android:gravity="start"
-        android:fontFamily="sans-serif-condensed"
-        android:contentDescription="@string/hint_EventDetails"
-        android:textColor="@color/white" />
-
-    <TextView
-        android:id="@+id/eventCaption2"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="start"
-        android:paddingStart="1dp"
-        android:fontFamily="sans-serif-condensed"
-        android:contentDescription="@string/hint_EventDetails"
-        android:textColor="@color/white" />
-
-    <TextView
-        android:id="@+id/eventCaption3"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="start"
-        android:paddingStart="1dp"
-        android:fontFamily="sans-serif-condensed"
-        android:contentDescription="@string/hint_EventDetails"
-        android:textColor="@color/white" />
+        android:id="@+id/item_divider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="8dp"
+        android:layout_marginTop="3dp"
+        android:layout_marginBottom="2dp"
+        android:visibility="gone" />
 
 </LinearLayout>

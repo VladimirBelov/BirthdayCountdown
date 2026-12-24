@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 22.12.2026, 19:01
+  ~  * Created by Vladimir Belov on 24.12.2026, 15:47
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 22.12.2026, 18:57
+  ~  * Last modified 24.12.2026, 15:45
   ~  */
   -->
 
@@ -15,6 +15,7 @@
         <item>"L'elenco degli eventi del giorno nel calendario è ora interattivo: è possibile toccare un evento per eseguire un'azione"</item>
         <item>🤖 Ottimizzazione per Android 17 (i widget di elenco sono stati riscritti)</item>
         <item>🌗 Aggiunta la visualizzazione delle fasi lunari al widget calendario e opzioni aggiuntive per carattere e spaziatura</item>
+        <item>Il colore dei divisori nei widget elenco ora corrisponde al colore del bordo</item>
         <item>Correzioni di bug</item>
 
         <item>#1.9.3</item>

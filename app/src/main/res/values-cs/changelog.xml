@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 22.12.2026, 19:01
+  ~  * Created by Vladimir Belov on 24.12.2026, 15:47
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 22.12.2026, 18:55
+  ~  * Last modified 24.12.2026, 15:45
   ~  */
   -->
 
@@ -15,6 +15,7 @@
         <item>Seznam událostí dne v kalendáři je nyní interaktivní – můžete klepnout na událost a provést akci</item>
         <item>🤖 Optimalizace pro Android 17 (seznamové widgety byly přepsány)</item>
         <item>🌗 Do widgetu kalendáře bylo přidáno zobrazení fází Měsíce a další možnosti písma a odsazení</item>
+        <item>Barva oddělovačů v seznamových widgetech nyní odpovídá barvě ohraničení</item>
         <item>Opravy chyb</item>
 
         <item>#1.9.3</item>
