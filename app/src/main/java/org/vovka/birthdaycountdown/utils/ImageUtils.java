@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 23.12.2026, 14:57
+ *  * Created by Vladimir Belov on 24.12.2026, 14:33
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 23.12.2026, 11:36
+ *  * Last modified 24.12.2026, 14:23
  *
  */
 
@@ -663,6 +663,7 @@ public class ImageUtils {
         colorToBorderMap.put(ContextCompat.getColor(context, R.color.widget_border_green), R.drawable.widget_border_green);
         colorToBorderMap.put(ContextCompat.getColor(context, R.color.widget_border_indigo), R.drawable.widget_border_indigo);
         colorToBorderMap.put(ContextCompat.getColor(context, R.color.widget_border_red), R.drawable.widget_border_red);
+        colorToBorderMap.put(ContextCompat.getColor(context, R.color.widget_border_black), R.drawable.widget_border_black);
 
         // Базовые (строго из drawable/, без квалификаторов)
         colorToBaseBorderMap.put(ContextCompat.getColor(context, R.color.widget_border_grey), R.drawable.widget_border_base_grey);
@@ -673,6 +674,7 @@ public class ImageUtils {
         colorToBaseBorderMap.put(ContextCompat.getColor(context, R.color.widget_border_green), R.drawable.widget_border_base_green);
         colorToBaseBorderMap.put(ContextCompat.getColor(context, R.color.widget_border_indigo), R.drawable.widget_border_base_indigo);
         colorToBaseBorderMap.put(ContextCompat.getColor(context, R.color.widget_border_red), R.drawable.widget_border_base_red);
+        colorToBaseBorderMap.put(ContextCompat.getColor(context, R.color.widget_border_black), R.drawable.widget_border_base_black);
     }
 
     /** Возвращает ресурс бордюра для виджетов

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 23.12.2026, 14:57
+  ~  * Created by Vladimir Belov on 24.12.2026, 14:33
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 23.12.2026, 13:43
+  ~  * Last modified 24.12.2026, 14:23
   ~  */
   -->
 
@@ -95,8 +95,8 @@
                             android:dividerHeight="0.5dp"
                             android:paddingStart="4dp"
                             android:paddingTop="1dp"
-                        android:paddingEnd="1dp"
-                        android:paddingBottom="1dp" />
+                            android:paddingEnd="1dp"
+                            android:paddingBottom="1dp" />
 
                         <TextView
                             android:id="@+id/empty_view"

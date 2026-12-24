@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 15.12.2026, 21:29
+  ~  * Created by Vladimir Belov on 24.12.2026, 14:33
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 15.12.2026, 18:58
+  ~  * Last modified 24.12.2026, 14:23
   ~  */
   -->
 
@@ -162,6 +162,7 @@
     <color name="widget_border_green">#C82ED70E</color>
     <color name="widget_border_indigo">#0019C8</color>
     <color  name="widget_border_red">@color/dark_red</color>
+    <color  name="widget_border_black">@color/black</color>
     <string-array name="widget_border_values" translatable="false">
         <item>@color/widget_border_grey</item>
         <item>@color/widget_border_white</item>
@@ -171,6 +172,7 @@
         <item>@color/widget_border_green</item>
         <item>@color/widget_border_indigo</item>
         <item>@color/widget_border_red</item>
+        <item>@color/widget_border_black</item>
     </string-array>
 
     <color name="widget_calendar_grid_white">@color/white_semi</color>
