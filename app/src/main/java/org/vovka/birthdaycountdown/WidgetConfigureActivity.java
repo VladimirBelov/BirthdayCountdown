@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 23.12.2026, 14:57
+ *  * Created by Vladimir Belov on 25.12.2026, 23:41
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 23.12.2026, 14:53
+ *  * Last modified 25.12.2026, 23:27
  *
  */
 
@@ -324,6 +324,12 @@ public class WidgetConfigureActivity extends AppCompatActivity {
             editCustomZeroEvents = findViewById(R.id.editCustomZeroEventsMessage);
             pickerColorWidgetBackground = findViewById(R.id.colorWidgetBackground);
             pickerColorWidgetBorder = findViewById(R.id.colorWidgetBorder);
+
+            if (isListWidget && pickerColorWidgetBorder != null) {
+                pickerColorWidgetBorder.setTitle(R.string.widget_list_config_color_border_label);
+                pickerColorWidgetBorder.setSummary(R.string.widget_list_config_color_border_description);
+                pickerColorWidgetBorder.setDialogTitle(getString(R.string.widget_list_config_color_border_label));
+            }
 
             //Спиннер типов событий
             spinnerEventTypes = findViewById(R.id.spinnerEventTypes);

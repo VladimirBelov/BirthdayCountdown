@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 09.12.2026, 14:54
+ *  * Created by Vladimir Belov on 25.12.2026, 23:41
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 09.12.2026, 00:13
+ *  * Last modified 25.12.2026, 23:26
  *
  */
 package org.vovka.birthdaycountdown;
@@ -39,6 +39,7 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.view.ContextThemeWrapper;
 
@@ -675,6 +676,38 @@ class ColorPicker extends FrameLayout implements View.OnClickListener {
 
     public void setDialogTitle(String title) {
         mSelectDialogTitle = title;
+    }
+
+    @SuppressLint("DiscouragedApi")
+    public void setTitle(@StringRes int titleResId) {
+        setTitle(getResources().getString(titleResId));
+    }
+
+    @SuppressLint("DiscouragedApi")
+    public void setTitle(String title) {
+        int id = getResources().getIdentifier(Constants.EXTRA_TITLE, Constants.RES_TYPE_ID, Constants.RES_PACKAGE_ANDROID);
+        if (id > 0) {
+            TextView view = findViewById(id);
+            if (view != null) {
+                view.setText(title);
+            }
+        }
+    }
+
+    @SuppressLint("DiscouragedApi")
+    public void setSummary(@StringRes int summaryResId) {
+        setSummary(getResources().getString(summaryResId));
+    }
+
+    @SuppressLint("DiscouragedApi")
+    public void setSummary(String summary) {
+        int id = getResources().getIdentifier("summary", Constants.RES_TYPE_ID, Constants.RES_PACKAGE_ANDROID);
+        if (id > 0) {
+            TextView view = findViewById(id);
+            if (view != null) {
+                view.setText(summary);
+            }
+        }
     }
 
     public void setDialogIcon(@DrawableRes int iconRes) {

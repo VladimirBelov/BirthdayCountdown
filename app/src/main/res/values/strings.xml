@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 24.12.2026, 15:47
+  ~  * Created by Vladimir Belov on 25.12.2026, 23:41
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 24.12.2026, 15:32
+  ~  * Last modified 25.12.2026, 23:38
   ~  */
   -->
 
@@ -992,8 +992,11 @@
     <string name="widget_config_color_back_label">Widget background color</string>
     <string name="widget_config_color_back_description">Background color for widget</string>
 
-    <string name="widget_config_color_border_label">Border and divider color</string>
-    <string name="widget_config_color_border_description">Widget border and divider color</string>
+    <string name="widget_config_color_border_label">Border color</string>
+    <string name="widget_config_color_border_description">Widget border color</string>
+
+    <string name="widget_list_config_color_border_label">Border and divider color</string>
+    <string name="widget_list_config_color_border_description">Widget border and divider color</string>
 
     <string name="widget_config_color_grid_label">Grid color</string>
     <string name="widget_config_color_grid_description">Grid color for days</string>

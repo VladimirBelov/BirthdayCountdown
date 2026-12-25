@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 24.12.2026, 15:47
+  ~  * Created by Vladimir Belov on 25.12.2026, 23:41
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 24.12.2026, 15:33
+  ~  * Last modified 25.12.2026, 23:35
   ~  */
   -->
 
@@ -992,8 +992,11 @@
     <string name="widget_config_color_back_label">Cor de fundo do widget</string>
     <string name="widget_config_color_back_description">Cor de fundo do widget</string>
 
-    <string name="widget_config_color_border_label">Cor da borda e divisores</string>
-    <string name="widget_config_color_border_description">Cor da borda e dos divisores do widget</string>
+    <string name="widget_config_color_border_label">Cor da borda</string>
+    <string name="widget_config_color_border_description">Cor da borda do widget</string>
+
+    <string name="widget_list_config_color_border_label">Cor da borda e divisores</string>
+    <string name="widget_list_config_color_border_description">Cor da borda e dos divisores do widget</string>
 
     <string name="widget_config_color_moon_label">Cor da Lua</string>
     <string name="widget_config_color_moon_description">Cor para o símbolo da Lua</string>

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ~ /**
-  ~  * Created by Vladimir Belov on 24.12.2026, 15:47
+  ~  * Created by Vladimir Belov on 25.12.2026, 23:41
   ~  * Copyright (c) 2018 - 2026. All rights reserved.
-  ~  * Last modified 24.12.2026, 15:34
+  ~  * Last modified 25.12.2026, 23:35
   ~  */
   -->
 
@@ -992,8 +992,11 @@
     <string name="widget_config_color_back_label">Barva pozadí widgetu</string>
     <string name="widget_config_color_back_description">Barva pozadí widgetu</string>
 
-    <string name="widget_config_color_border_label">Barva ohraničení a oddělovačů</string>
-    <string name="widget_config_color_border_description">Barva ohraničení widgetu a oddělovačů</string>
+    <string name="widget_config_color_border_label">Barva ohraničení</string>
+    <string name="widget_config_color_border_description">Barva ohraničení widgetu</string>
+
+    <string name="widget_list_config_color_border_label">Barva ohraničení a oddělovačů</string>
+    <string name="widget_list_config_color_border_description">Barva ohraničení widgetu a oddělovačů</string>
 
     <string name="widget_config_color_moon_label">Barva Měsíce</string>
     <string name="widget_config_color_moon_description">Barva pro symbol Měsíce</string>
