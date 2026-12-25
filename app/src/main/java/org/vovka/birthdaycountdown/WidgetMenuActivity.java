@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 17.12.2026, 18:19
+ *  * Created by Vladimir Belov on 25.12.2026, 23:15
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 17.12.2026, 17:58
+ *  * Last modified 25.12.2026, 23:08
  *
  */
 package org.vovka.birthdaycountdown;
@@ -18,7 +18,6 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Bundle;
@@ -27,6 +26,7 @@ import android.provider.ContactsContract;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -113,9 +113,21 @@ public class WidgetMenuActivity extends Activity {
             View menuView = LayoutInflater.from(dialogThemeContext).inflate(R.layout.widget_menu, root, false);
             setContentView(menuView);
 
-            int dialogBg = ImageUtils.resolveThemeColor(dialogThemeContext, android.R.attr.background);
+            /*int dialogBg = ImageUtils.resolveThemeColor(dialogThemeContext, android.R.attr.background);
             if (dialogBg != 0) {
                 getWindow().setBackgroundDrawable(new ColorDrawable(dialogBg));
+            }*/
+
+            // Берём скруглённый фон окна из темы диалога (AlertDialog.*)
+            TypedValue outValue = new TypedValue();
+            if (dialogThemeContext.getTheme().resolveAttribute(android.R.attr.windowBackground, outValue, true)) {
+                Drawable windowBg = ContextCompat.getDrawable(dialogThemeContext, outValue.resourceId);
+                int dialogBg = ImageUtils.resolveThemeColor(dialogThemeContext, android.R.attr.background);
+                if (windowBg != null && dialogBg != 0) {
+                    windowBg = windowBg.mutate();
+                    windowBg.setTint(dialogBg);
+                    getWindow().setBackgroundDrawable(windowBg);
+                }
             }
 
             WindowManager.LayoutParams layoutParams = getWindow().getAttributes();
