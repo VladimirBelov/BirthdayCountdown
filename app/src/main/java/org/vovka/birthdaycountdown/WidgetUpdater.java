@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 17.12.2026, 18:19
+ *  * Created by Vladimir Belov on 26.12.2026, 00:03
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 17.12.2026, 13:35
+ *  * Last modified 26.12.2026, 00:01
  *
  */
 
@@ -759,7 +759,7 @@ class WidgetUpdater {
                         }
                     } else if (iconValue.startsWith(Constants.ICON_PREFIX_FILE)) {
                         String path = iconValue.substring(Constants.ICON_PREFIX_FILE.length());
-                        Bitmap bm = ImageUtils.decodeSampledIconFile(path, 96);
+                        Bitmap bm = ImageUtils.decodeSampledIconFile(path);
                         if (bm != null) {
                             views.setImageViewBitmap(id_widget_EventIcon, bm);
                             iconSet = true;

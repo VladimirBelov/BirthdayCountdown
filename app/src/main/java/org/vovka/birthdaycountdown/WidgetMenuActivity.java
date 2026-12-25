@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 25.12.2026, 23:15
+ *  * Created by Vladimir Belov on 26.12.2026, 00:03
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 25.12.2026, 23:08
+ *  * Last modified 25.12.2026, 23:53
  *
  */
 package org.vovka.birthdaycountdown;
@@ -112,11 +112,6 @@ public class WidgetMenuActivity extends Activity {
             ViewGroup root = findViewById(android.R.id.content);
             View menuView = LayoutInflater.from(dialogThemeContext).inflate(R.layout.widget_menu, root, false);
             setContentView(menuView);
-
-            /*int dialogBg = ImageUtils.resolveThemeColor(dialogThemeContext, android.R.attr.background);
-            if (dialogBg != 0) {
-                getWindow().setBackgroundDrawable(new ColorDrawable(dialogBg));
-            }*/
 
             // Берём скруглённый фон окна из темы диалога (AlertDialog.*)
             TypedValue outValue = new TypedValue();

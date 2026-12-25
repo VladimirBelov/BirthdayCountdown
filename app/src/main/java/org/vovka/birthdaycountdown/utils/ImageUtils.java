@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 24.12.2026, 14:33
+ *  * Created by Vladimir Belov on 26.12.2026, 00:03
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 24.12.2026, 14:23
+ *  * Last modified 26.12.2026, 00:01
  *
  */
 
@@ -713,17 +713,16 @@ public class ImageUtils {
      * Декодирование файла-иконки с уменьшением (чтобы не грузить 4K-картинку в иконку 48dp)
      */
     @Nullable
-    public static Bitmap decodeSampledIconFile(@NonNull String path, int targetSizePx) {
+    public static Bitmap decodeSampledIconFile(@NonNull String path) {
         try {
             // 1. Читаем только размеры
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(path, options);
             if (options.outWidth <= 0 || options.outHeight <= 0) return null;
-
-            // 2. Вычисляем inSampleSize
-            // 3. Явно указываем конфигурацию с поддержкой прозрачности
             final int TARGET_SIZE = WidgetPhotoBudget.MAX_PHOTO_SIDE_PX;
+
+            // 2. Явно указываем конфигурацию с поддержкой прозрачности
             options.inSampleSize = ImageUtils.calculateInSampleSize(
                     options.outWidth, options.outHeight, TARGET_SIZE, TARGET_SIZE);
             options.inJustDecodeBounds = false;
@@ -732,7 +731,7 @@ public class ImageUtils {
                 options.inPreferredColorSpace = android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB);
             }
 
-            // 4. Сохраняем premultiplied alpha (стандартное поведение для корректного смешивания)
+            // 3. Сохраняем premultiplied alpha (стандартное поведение для корректного смешивания)
             options.inPremultiplied = true;
 
             return BitmapFactory.decodeFile(path, options);

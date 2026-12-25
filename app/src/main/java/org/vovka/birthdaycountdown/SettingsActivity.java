@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 17.12.2026, 18:19
+ *  * Created by Vladimir Belov on 26.12.2026, 00:03
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 17.12.2026, 14:13
+ *  * Last modified 26.12.2026, 00:01
  *
  */
 
@@ -5667,7 +5667,7 @@ public class SettingsActivity extends AppCompatPreferenceActivity implements Sha
 
             String currentIcon = eventsData.getEventIconForType(eventType);
             if (currentIcon.startsWith(Constants.ICON_PREFIX_FILE)) {
-                Bitmap fileIcon = eventsData.getEventIconBitmap(eventType, 256);
+                Bitmap fileIcon = eventsData.getEventIconBitmap(eventType);
                 if (fileIcon != null) {
                     iconImages.add(fileIcon);
                 } else {

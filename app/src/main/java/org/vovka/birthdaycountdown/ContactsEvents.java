@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 23.12.2026, 14:57
+ *  * Created by Vladimir Belov on 26.12.2026, 00:03
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 23.12.2026, 11:38
+ *  * Last modified 26.12.2026, 00:01
  *
  */
 
@@ -6398,18 +6398,18 @@ public class ContactsEvents {
 
         // 2. Пытаемся получить из других источников
         if (eventType.equals(Constants.EventType_Unrecognized)) {
-            Bitmap bm = getEventIconBitmap(Constants.EventType_Unrecognized, 256);
+            Bitmap bm = getEventIconBitmap(Constants.EventType_Unrecognized);
             if (bm != null) return new BitmapLoadResult(bm, PhotoType.ICON, false);
         }
         if ((eventSubType.equals(Constants.EventType_Calendar)
                 || eventSubType.equals(Constants.EventType_File)
                 || eventSubType.equals(Constants.EventType_Other))
                 && TextUtils.isEmpty(singleEventArray[Position_photo_uri])) {
-            Bitmap bm = getEventIconBitmap(eventType, 256);
+            Bitmap bm = getEventIconBitmap(eventType);
             if (bm != null) return new BitmapLoadResult(bm, PhotoType.ICON, false);
         }
         if (eventSubType.equals(Constants.EventType_Holiday)) {
-            Bitmap bm = getEventIconBitmap(eventType, 256);
+            Bitmap bm = getEventIconBitmap(eventType);
             if (bm != null) return new BitmapLoadResult(bm, PhotoType.ICON, false);
         }
 
@@ -6423,7 +6423,7 @@ public class ContactsEvents {
             String iconValue = singleEventArray[Position_eventIcon];
             if (iconValue != null && iconValue.startsWith(Constants.ICON_PREFIX_FILE)) {
                 String path = iconValue.substring(Constants.ICON_PREFIX_FILE.length());
-                Bitmap bm = ImageUtils.decodeSampledIconFile(path, 256);
+                Bitmap bm = ImageUtils.decodeSampledIconFile(path);
                 if (bm != null) return new BitmapLoadResult(bm, PhotoType.ICON, false);
             }
         }
@@ -6509,7 +6509,7 @@ public class ContactsEvents {
 
         // 5. Пытаемся получить иконку типа события
         if (preferences_IconPackNumber == 99) {
-            Bitmap iconBm = getEventIconBitmap(eventSubType, 256);
+            Bitmap iconBm = getEventIconBitmap(eventSubType);
             if (iconBm != null) {
                 return new BitmapLoadResult(iconBm, PhotoType.ICON, addMourningTape);
             }
@@ -13319,10 +13319,10 @@ public class ContactsEvents {
 
     /**
      * Возвращает Bitmap иконки (для large icon, виджетов, share).
-     * @param targetSizePx целевой размер в пикселях (для экономии памяти)
+     * @param eventType Тип события
      */
     @Nullable
-    public Bitmap getEventIconBitmap(@NonNull String eventType, int targetSizePx) {
+    public Bitmap getEventIconBitmap(@NonNull String eventType) {
         String value = preferences_event_icons.get(eventType);
 
         // 1. Если настройки нет или она пустая — сразу берем дефолт
@@ -13348,7 +13348,7 @@ public class ContactsEvents {
         // 3. Редкий случай: пользователь выбрал свой файл
         else if (value.startsWith(Constants.ICON_PREFIX_FILE)) {
             String path = value.substring(Constants.ICON_PREFIX_FILE.length());
-            Bitmap bm = ImageUtils.decodeSampledIconFile(path, targetSizePx);
+            Bitmap bm = ImageUtils.decodeSampledIconFile(path);
 
             if (bm != null) {
                 return bm;

@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 17.12.2026, 18:19
+ *  * Created by Vladimir Belov on 26.12.2026, 00:03
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 17.12.2026, 16:28
+ *  * Last modified 26.12.2026, 00:01
  *
  */
 
@@ -1028,67 +1028,67 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
             // Birthday
             eventNames.add(getString(R.string.event_type_birthday));
             eventTypes.add(Constants.EventType_BirthDay);
-            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_BirthDay, 256));
+            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_BirthDay));
 
             // Anniversary
             eventNames.add(getString(R.string.event_type_anniversary));
             eventTypes.add(Constants.EventType_Anniversary);
-            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Anniversary, 256));
+            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Anniversary));
 
             // Nameday
             eventNames.add(getString(R.string.event_type_nameday));
             eventTypes.add(Constants.EventType_NameDay);
-            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_NameDay, 256));
+            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_NameDay));
 
             // Crowning
             eventNames.add(getString(R.string.event_type_crowning));
             eventTypes.add(Constants.EventType_Crowning);
-            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Crowning, 256));
+            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Crowning));
 
             // Death
             eventNames.add(getString(R.string.event_type_death));
             eventTypes.add(Constants.EventType_Death);
-            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Death, 256));
+            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Death));
 
             // Other
             eventNames.add(getString(R.string.event_type_other));
             eventTypes.add(Constants.EventType_Other);
-            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Other, 256));
+            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Other));
 
             // Holiday
             eventNames.add(getString(R.string.event_type_holiday));
             eventTypes.add(Constants.EventType_Holiday);
-            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Holiday, 256));
+            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Holiday));
 
             // Custom1
             eventNames.add(eventsData.preferences_customevent1_caption.isEmpty()
                     ? getString(R.string.event_type_custom) : eventsData.preferences_customevent1_caption);
             eventTypes.add(Constants.EventType_Custom1);
-            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Custom1, 256));
+            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Custom1));
 
             // Custom2
             eventNames.add(eventsData.preferences_customevent2_caption.isEmpty()
                     ? getString(R.string.event_type_custom) : eventsData.preferences_customevent2_caption);
             eventTypes.add(Constants.EventType_Custom2);
-            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Custom2, 256));
+            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Custom2));
 
             // Custom3
             eventNames.add(eventsData.preferences_customevent3_caption.isEmpty()
                     ? getString(R.string.event_type_custom) : eventsData.preferences_customevent3_caption);
             eventTypes.add(Constants.EventType_Custom3);
-            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Custom3, 256));
+            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Custom3));
 
             // Custom4
             eventNames.add(eventsData.preferences_customevent4_caption.isEmpty()
                     ? getString(R.string.event_type_custom) : eventsData.preferences_customevent4_caption);
             eventTypes.add(Constants.EventType_Custom4);
-            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Custom4, 256));
+            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Custom4));
 
             // Custom5
             eventNames.add(eventsData.preferences_customevent5_caption.isEmpty()
                     ? getString(R.string.event_type_custom) : eventsData.preferences_customevent5_caption);
             eventTypes.add(Constants.EventType_Custom5);
-            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Custom5, 256));
+            eventIcons.add(eventsData.getEventIconBitmap(Constants.EventType_Custom5));
 
             ListAdapter adapter = new ImageSelectAdapter(this, eventNames, eventIcons,
                     ImageSelectAdapter.Scale.SQUARED, ta);
