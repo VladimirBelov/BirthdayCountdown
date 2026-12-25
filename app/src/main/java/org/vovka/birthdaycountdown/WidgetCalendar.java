@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 21.12.2026, 21:13
+ *  * Created by Vladimir Belov on 25.12.2026, 22:47
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 21.12.2026, 16:46
+ *  * Last modified 25.12.2026, 22:41
  *
  */
 
@@ -118,6 +118,7 @@ public class WidgetCalendar extends AppWidgetProvider {
     @ColorInt private int colorGrid;
     @ColorInt private int colorMoon;
     private String eventColorDot;
+    private boolean isSouthernHemisphere;
 
     @Override
     public void onUpdate(Context context, AppWidgetManager appWidgetManager, int[] appWidgetIds) {
@@ -374,6 +375,7 @@ public class WidgetCalendar extends AppWidgetProvider {
             enableMoonPhases = prefElements.contains(res.getString(R.string.widget_config_elements_moon_phases));
             disableInternalPadding = prefElements.contains(res.getString(R.string.widget_config_elements_no_padding));
             enableCondensedFont = prefElements.contains(res.getString(R.string.widget_config_elements_condensed_font));
+            isSouthernHemisphere = enableMoonPhases && AppDateUtils.isSouthernHemisphere();
 
             boolean isPre192Config = !prefElements.contains(Constants.migration192);
             if (isPre192Config) {
@@ -1135,7 +1137,7 @@ public class WidgetCalendar extends AppWidgetProvider {
                 cellRv.setTextViewText(android.R.id.text1, Integer.toString(cal.get(Calendar.DAY_OF_MONTH)));
 
                 if (enableMoonPhases) {
-                    String moonSymbol = AppDateUtils.getKeyMoonPhaseSymbol(cal.getTimeInMillis());
+                    String moonSymbol = AppDateUtils.getKeyMoonPhaseSymbol(cal.getTimeInMillis(), isSouthernHemisphere);
                     if (!moonSymbol.isEmpty()) {
                         if (moonSymbol.equals("◯")) moonSymbol += "\u200A"; //Чуть-чуть не вмещается
                         cellRv.setViewVisibility(R.id.text_prefix, View.VISIBLE);

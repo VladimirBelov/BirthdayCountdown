@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 16.12.2026, 14:51
+ *  * Created by Vladimir Belov on 25.12.2026, 22:47
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 16.12.2026, 14:43
+ *  * Last modified 25.12.2026, 22:38
  *
  */
 
@@ -1188,6 +1188,7 @@ public class AppDateUtils {
      * Вычисляет эклиптическую разность долгот Луны и Солнца (фазу от 0.0 до 1.0)
      * с учётом главных орбитальных неравенств (по алгоритму Жана Меёса).
      * Точность — порядка нескольких минут.
+     * @param timeMillis Дата, для которой отпределяется разность долгот
      */
     public static double getMoonPhase(long timeMillis) {
         // Юлианская дата (JD) и юлианские столетия от эпохи J2000.0
@@ -1236,11 +1237,31 @@ public class AppDateUtils {
     }
 
     /**
-     * Возвращает монохромный символ ключевой фазы Луны, если она наступает в течение заданных суток,
-     * или пустую строку в остальные дни.
+     * Государства Южного полушария
+     */
+    private static final java.util.Set<String> SOUTHERN_COUNTRIES = new java.util.HashSet<>(java.util.Arrays.asList(
+            "AU", "NZ", "AR", "CL", "BR", "ZA", "PE", "UY", "PY", "BO", "NA", "BW", "ZW", "MZ", "MG"
+    ));
+
+    /**
+     * Определяет, находится ли устройство в Южном полушарии (по часовому поясу или стране локали).
+     * Вызывать один раз перед циклом отрисовки.
+     */
+    public static boolean isSouthernHemisphere() {
+        String tz = java.util.TimeZone.getDefault().getID();
+        if (tz.startsWith("Australia/") || tz.startsWith("Antarctica/")) {
+            return true;
+        }
+        return SOUTHERN_COUNTRIES.contains(java.util.Locale.getDefault().getCountry());
+    }
+
+    /**
+     * Возвращает монохромный символ ключевой фазы Луны с учётом полушария.
+     * @param dayStartMillis Дата, для которой определяется фаза Луны
+     * @param isSouthern Расчёт для Южного полушария
      */
     @NonNull
-    public static String getKeyMoonPhaseSymbol(long dayStartMillis) {
+    public static String getKeyMoonPhaseSymbol(long dayStartMillis, boolean isSouthern) {
         double startPhase = getMoonPhase(dayStartMillis);
         double endPhase = getMoonPhase(dayStartMillis + ONE_DAY_MS - 1);
 
@@ -1248,24 +1269,28 @@ public class AppDateUtils {
             return "◯"; // ◯ Новолуние
         }
         if (startPhase <= 0.25 && endPhase > 0.25) {
+            // Первая четверть: в Северном освещена справа (☽), в Южном — слева (☾)
             //noinspection UnnecessaryUnicodeEscape
-            return "\u263D\uFE0E"; // ☽ Первая четверть
+            return isSouthern ? "\u263E\uFE0E" : "\u263D\uFE0E";
         }
         if (startPhase <= 0.50 && endPhase > 0.50) {
             return "⬤"; // ⬤ Полнолуние
         }
         if (startPhase <= 0.75 && endPhase > 0.75) {
+            // Последняя четверть: в Северном освещена слева (☾), в Южном — справа (☽)
             //noinspection UnnecessaryUnicodeEscape
-            return "\u263E\uFE0E"; // ☾ Последняя четверть
+            return isSouthern ? "\u263D\uFE0E" : "\u263E\uFE0E";
         }
         return "";
     }
 
     /**
-     * Возвращает эмодзи фазы Луны для заданного дня (с приоритетом 4 ключевых фаз в пределах суток).
+     * Возвращает эмодзи фазы Луны для заданного дня с учётом полушария.
+     * @param dayMillis Дата, для которой определяется фаза Луны
+     * @param isSouthern Расчёт для Южного полушария
      */
     @NonNull
-    public static String getMoonPhaseEmoji(long dayMillis) {
+    public static String getMoonPhaseEmoji(long dayMillis, boolean isSouthern) {
         Calendar calStart = Calendar.getInstance();
         calStart.setTimeInMillis(dayMillis);
         clearTime(calStart);
@@ -1276,17 +1301,16 @@ public class AppDateUtils {
 
         // 1. Сначала проверяем попадание 4 ключевых фаз в эти сутки
         if (startPhase > endPhase) return "\uD83C\uDF11"; // 🌑 Новолуние
-        if (startPhase <= 0.25 && endPhase > 0.25) return "\uD83C\uDF13"; // 🌓 Первая четверть
+        if (startPhase <= 0.25 && endPhase > 0.25) return isSouthern ? "\uD83C\uDF17" : "\uD83C\uDF13"; // 🌗 / 🌓 Первая четверть
         if (startPhase <= 0.50 && endPhase > 0.50) return "\uD83C\uDF15"; // 🌕 Полнолуние
-        if (startPhase <= 0.75 && endPhase > 0.75) return "\uD83C\uDF17"; // 🌗 Последняя четверть
+        if (startPhase <= 0.75 && endPhase > 0.75) return isSouthern ? "\uD83C\uDF13" : "\uD83C\uDF17"; // 🌓 / 🌗 Последняя четверть
 
         // 2. Для остальных дней возвращаем промежуточную фазу на середину дня
         double midPhase = getMoonPhase(startMillis + ONE_DAY_MS / 2);
-        if (midPhase < 0.25) return "\uD83C\uDF12"; // 🌒 Растущий серп
-        if (midPhase < 0.50) return "\uD83C\uDF14"; // 🌔 Растущая луна
-        if (midPhase < 0.75) return "\uD83C\uDF16"; // 🌖 Убывающая луна
-        return "\uD83C\uDF18"; // 🌘 Убывающий серп
+        if (midPhase < 0.25) return isSouthern ? "\uD83C\uDF18" : "\uD83C\uDF12"; // 🌘 / 🌒 Растущий серп
+        if (midPhase < 0.50) return isSouthern ? "\uD83C\uDF16" : "\uD83C\uDF14"; // 🌖 / 🌔 Растущая луна
+        if (midPhase < 0.75) return isSouthern ? "\uD83C\uDF14" : "\uD83C\uDF16"; // 🌔 / 🌖 Убывающая луна
+        return isSouthern ? "\uD83C\uDF12" : "\uD83C\uDF18"; // 🌒 / 🌘 Убывающий серп
     }
-
 
 }

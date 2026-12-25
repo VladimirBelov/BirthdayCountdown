@@ -1,8 +1,8 @@
 /*
  * *
- *  * Created by Vladimir Belov on 16.12.2026, 12:31
+ *  * Created by Vladimir Belov on 25.12.2026, 22:47
  *  * Copyright (c) 2018 - 2026. All rights reserved.
- *  * Last modified 16.12.2026, 12:17
+ *  * Last modified 25.12.2026, 22:42
  *
  */
 package org.vovka.birthdaycountdown;
@@ -693,7 +693,7 @@ public class WidgetCalendarPopup extends Activity {
             if (!TextUtils.isEmpty(dayCaption)) {
                 if (enableMoonPhases && dayMills != null) {
                     try {
-                        String moonEmoji = AppDateUtils.getMoonPhaseEmoji(Long.parseLong(dayMills));
+                        String moonEmoji = AppDateUtils.getMoonPhaseEmoji(Long.parseLong(dayMills), AppDateUtils.isSouthernHemisphere());
                         viewCaption.setText(dayCaption.trim().concat(" ").concat(moonEmoji));
                     } catch (NumberFormatException e) {
                         viewCaption.setText(dayCaption);
